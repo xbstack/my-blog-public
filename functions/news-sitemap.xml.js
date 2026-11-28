@@ -2,9 +2,10 @@
 // Public feed contains only validated approved metadata, never the editorial ledger.
 const SITE='https://www.xbstack.com';
 const WINDOW=48*60*60*1000;
+const DEFAULT_PUBLICATION_NAME='xbstack.com';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-export function renderNewsSitemap(records, now=Date.now()) {
-  if(!Array.isArray(records)||!Number.isFinite(now)) throw Error('invalid manifest');
+export function renderNewsSitemap(records, now=Date.now(), publicationName=DEFAULT_PUBLICATION_NAME) {
+  if(!Array.isArray(records)||!Number.isFinite(now)||typeof publicationName!=='string'||!publicationName.trim()) throw Error('invalid manifest');
   const seen=new Set();
   const items=[];
   for(const r of records){
@@ -13,7 +14,7 @@ export function renderNewsSitemap(records, now=Date.now()) {
     seen.add(r.route);
     const age=now-Date.parse(r.publishedAt);
     if(age<0||age>=WINDOW)continue;
-    items.push('<url><loc>'+esc(SITE+r.route)+'</loc><news:news><news:publication><news:name>XBSTACK</news:name><news:language>'+(r.language==='zh'?'zh-cn':'en')+'</news:language></news:publication><news:publication_date>'+esc(r.publishedAt)+'</news:publication_date><news:title>'+esc(r.title)+'</news:title></news:news></url>');
+    items.push('<url><loc>'+esc(SITE+r.route)+'</loc><news:news><news:publication><news:name>'+esc(publicationName)+'</news:name><news:language>'+(r.language==='zh'?'zh-cn':'en')+'</news:language></news:publication><news:publication_date>'+esc(r.publishedAt)+'</news:publication_date><news:title>'+esc(r.title)+'</news:title></news:news></url>');
   }
   if(items.length>1000) throw Error('news sitemap limit exceeded');
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'+items.join('\n')+'</urlset>\n';
@@ -26,7 +27,8 @@ export async function onRequest({request,env}) {
     if(!response.ok)throw Error('manifest unavailable');
     const data=await response.json();
     if(data.version!==1)throw Error('manifest version');
-    const xml=renderNewsSitemap(data.entries);
+    if(typeof data.publication!=='string'||!data.publication.trim())throw Error('manifest publication');
+    const xml=renderNewsSitemap(data.entries,Date.now(),data.publication);
     return new Response(request.method==='HEAD'?null:xml,{status:200,headers});
   }catch{
     return new Response(request.method==='HEAD'?null:'News sitemap temporarily unavailable',{status:503,headers:{...headers,'Content-Type':'text/plain; charset=utf-8','Retry-After':'300'}});
