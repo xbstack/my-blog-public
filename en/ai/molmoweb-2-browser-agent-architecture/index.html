@@ -1,0 +1,1450 @@
+<!DOCTYPE html><html lang="en" class="dark" data-analytics="ga4-baidu"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="google-adsense-account" content="ca-pub-2557606254410371"><script>
+      const applyTheme = () => {
+        const theme = localStorage.getItem("theme");
+        const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", isDark);
+      };
+      applyTheme();
+      document.addEventListener("astro:page-load", applyTheme);
+    </script><title>MolmoWeb 2: AI Browser Automation and Agent Safety | AI - XBSTACK</title><meta name="description" content="Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy."><meta http-equiv="content-language" content="en"><meta name="keywords" content="MolmoWeb 2, visual browser agent, open browser agent, AI browser assistant, web automation, computer use, MCP, long-horizon tasks, agent harness, live-web reinforcement learning, supervised fine-tuning, GRPO, Online-Mind2Web, Odysseys, WebTailBench-Refusals, SafeArena, agent refusal rate, runtime policy, bounded execution, local deployment, 4B 9B 27B selection, personal AI assistant, OwnRAG, agent reliability, browser agent state verification, false completion, reward hacking, operation receipt, AI automation, AI browser automation, automating manual tasks, reducing repetitive manual work, personal privacy, data security, AI web assistant, natural language browser control, AI web research automation, office workflow automation, AI browser agent, AI agents vs Playwright, visual agents vs DOM automation, browser agent error recovery, human approval for browser agents, browser agent prompt injection, MolmoWeb 2 deployment, agent idempotency, partially observable browser agent, MolmoWebMix 2 training data, GRPO group relative rewards, stale browser observation, browser agent task authorization, browser agent deployment acceptance, stale screenshot coordinates, Playwright semantic locator"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/"><meta property="og:title" content="MolmoWeb 2: AI Browser Automation and Agent Safety | AI - XBSTACK"><meta property="og:description" content="Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy."><meta property="og:image" content="https://www.xbstack.com/_astro/01-cover.CROXO_pB.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/"><meta name="twitter:title" content="MolmoWeb 2: AI Browser Automation and Agent Safety | AI - XBSTACK"><meta name="twitter:description" content="Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy."><meta name="twitter:image" content="https://www.xbstack.com/_astro/01-cover.CROXO_pB.webp"><link rel="canonical" href="https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/molmoweb-2-browser-agent-architecture/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/molmoweb-2-browser-agent-architecture/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/en/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/en/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/en/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/en/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/en/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK is an independent website by Xiaobai about AI engineering, agents, developer tools, independent products, investing, reading, and evidence-based thinking.","slogan":"Look High. Build Low.","knowsAbout":["Independent Software Products","AI and Agents","Engineering and Security","Investing and Company Research","Reading and Learning","Opinion and Everyday Life","Outdoor Activities and Travel"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK is an independent website by Xiaobai about AI engineering, agents, developer tools, independent products, investing, reading, and evidence-based thinking.","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"Independent Software Products"},{"@type":"Thing","name":"AI and Agents"},{"@type":"Thing","name":"Engineering and Security"},{"@type":"Thing","name":"Investing and Company Research"},{"@type":"Thing","name":"Reading and Learning"},{"@type":"Thing","name":"Opinion and Everyday Life"},{"@type":"Thing","name":"Outdoor Activities and Travel"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/","url":"https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/","name":"MolmoWeb 2: AI Browser Automation and Agent Safety | AI - XBSTACK","description":"Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy.","inLanguage":"en","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"MolmoWeb 2: Training, Long-Horizon Execution and Safety Architecture for Visual Browser Agents","description":"Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy.","inLanguage":"en","image":"https://www.xbstack.com/_astro/01-cover.CROXO_pB.webp","datePublished":"2026-12-03T09:13:24.643Z","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/"},"articleSection":"ai","keywords":["MolmoWeb 2","visual browser agent","open browser agent","AI browser assistant","web automation","computer use","MCP","long-horizon tasks","agent harness","live-web reinforcement learning","supervised fine-tuning","GRPO","Online-Mind2Web","Odysseys","WebTailBench-Refusals","SafeArena","agent refusal rate","runtime policy","bounded execution","local deployment","4B 9B 27B selection","personal AI assistant","OwnRAG","agent reliability","browser agent state verification","false completion","reward hacking","operation receipt","AI automation","AI browser automation","automating manual tasks","reducing repetitive manual work","personal privacy","data security","AI web assistant","natural language browser control","AI web research automation","office workflow automation","AI browser agent","AI agents vs Playwright","visual agents vs DOM automation","browser agent error recovery","human approval for browser agents","browser agent prompt injection","MolmoWeb 2 deployment","agent idempotency","partially observable browser agent","MolmoWebMix 2 training data","GRPO group relative rewards","stale browser observation","browser agent task authorization","browser agent deployment acceptance","stale screenshot coordinates","Playwright semantic locator"],"abstract":"Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy.","about":[{"@type":"Thing","name":"Ai2"},{"@type":"Thing","name":"MolmoWeb 2"},{"@type":"Thing","name":"Qwen3.5"},{"@type":"Thing","name":"GRPO"},{"@type":"Thing","name":"Computer Use"},{"@type":"Thing","name":"MCP"},{"@type":"Thing","name":"Online-Mind2Web"},{"@type":"Thing","name":"Odysseys"},{"@type":"Thing","name":"WebTailBench-Refusals"},{"@type":"Thing","name":"SafeArena"},{"@type":"Thing","name":"vLLM"},{"@type":"Thing","name":"SGLang"},{"@type":"Thing","name":"OwnRAG"},{"@type":"Thing","name":"XBSTACK"},{"@type":"Thing","name":"Playwright"},{"@type":"Thing","name":"Chrome"},{"@type":"Thing","name":"WebArena"},{"@type":"Thing","name":"SQLite"},{"@type":"Thing","name":"MolmoWebMix 2"},{"@type":"Thing","name":"RPA"},{"@type":"Thing","name":"DeepSeekMath"}],"citation":["https://allenai.org/blog/molmoweb2","https://huggingface.co/collections/allenai/molmoweb2","https://allenai.org/papers/molmoweb2","https://github.com/allenai/molmoweb","https://huggingface.co/allenai/molmoweb2_27B","https://huggingface.co/blog/allenai/molmoweb2","https://playwright.dev/docs/actionability","https://help.aliyun.com/zh/lingma/browser-agent","https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/browser-automation?pivots=python","https://huggingface.co/allenai/molmoweb2_9B","https://proceedings.iclr.cc/paper_files/paper/2024/hash/4410c0711e9154a7a2d26f9b3816d1ef-Abstract-Conference.html","https://huggingface.co/allenai/molmoweb2_4B","https://arxiv.org/abs/2402.03300","https://github.com/allenai/molmoweb/blob/main/agent/molmoweb2_vllm.py","https://github.com/allenai/molmoweb/blob/main/agent/actions.py"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"Xiaobai","description":"Independent developer documenting software products, AI and engineering, investing, reading, and everyday life including hiking and travel.","alternateName":"小白","url":"https://www.xbstack.com/en/about/","jobTitle":"Independent Developer","worksFor":{"@id":"https://www.xbstack.com/#organization"},"knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development","Investing and Company Research","Reading and Learning","Outdoor Activities and Hiking","Travel and Photography"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="Thu Dec 03 2026 17:13:24 GMT+0800 (China Standard Time)"><meta name="abstract" content="Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy."><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
+const analyticsRequiresHumanInteraction = false;
+
+          const productionAnalyticsHosts = new Set(['www.xbstack.com', 'xbstack.com']);
+          const automationUserAgent = /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|Lighthouse|PageSpeed|bot\b|crawler|spider|slurp|curl|wget|python-requests|axios|node-fetch|facebookexternalhit|Twitterbot|LinkedInBot|Bytespider|GPTBot|ClaudeBot|PerplexityBot/i;
+          const analyticsUrl = new URL(window.location.href);
+          const analyticsSource = String(analyticsUrl.searchParams.get('utm_source') || '').toLowerCase();
+          const analyticsCampaign = String(analyticsUrl.searchParams.get('utm_campaign') || '').toLowerCase();
+          const internalAnalyticsAudit =
+            analyticsUrl.searchParams.has('ga4_audit') ||
+            analyticsUrl.searchParams.has('analytics_test') ||
+            ['internal', 'internal_test', 'qa', 'test'].includes(analyticsSource) ||
+            analyticsCampaign.includes('ga4_audit') ||
+            analyticsCampaign.includes('internal_test');
+          const shouldTrackAnalytics =
+            Boolean(googleAnalyticsId) &&
+            productionAnalyticsHosts.has(window.location.hostname.toLowerCase()) &&
+            navigator.webdriver !== true &&
+            !automationUserAgent.test(navigator.userAgent || '') &&
+            !internalAnalyticsAudit;
+
+          if (!shouldTrackAnalytics) {
+            window.__analytics_suppressed = true;
+            window.__analytics_suppression_reason = internalAnalyticsAudit ? 'internal_test' : 'environment_or_automation';
+          } else if (!window.__ga4_initialized) {
+            const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'];
+            const UTM_ALIASES = {
+              utmsource: 'utm_source',
+              utmmedium: 'utm_medium',
+              utmcampaign: 'utm_campaign',
+              utmcontent: 'utm_content',
+              utmterm: 'utm_term',
+              utmid: 'utm_id',
+            };
+            const INTERNAL_UTM_SOURCES = new Set(['inner', 'internal', 'internal_link', 'reading_system']);
+            window.normalizeUtmAliases = () => {
+              try {
+                const url = new URL(window.location.href);
+                let changed = false;
+                Object.entries(UTM_ALIASES).forEach(([alias, canonical]) => {
+                  const aliasValue = url.searchParams.get(alias);
+                  if (aliasValue && !url.searchParams.get(canonical)) {
+                    url.searchParams.set(canonical, aliasValue);
+                    changed = true;
+                  }
+                  if (url.searchParams.has(alias)) {
+                    url.searchParams.delete(alias);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.normalizeUtmAliases();
+            window.sanitizeInternalUtm = () => {
+              try {
+                const url = new URL(window.location.href);
+                const source = String(url.searchParams.get('utm_source') || '').toLowerCase();
+                const referrerUrl = document.referrer ? new URL(document.referrer) : null;
+                const sameOriginReferrer = Boolean(referrerUrl && referrerUrl.origin === window.location.origin);
+                if (!sameOriginReferrer && !INTERNAL_UTM_SOURCES.has(source)) return;
+                let changed = false;
+                UTM_KEYS.forEach((key) => {
+                  if (url.searchParams.has(key)) {
+                    url.searchParams.delete(key);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.sanitizeInternalUtm();
+
+            window.__ga4_initialized = true;
+            window.__ga4_client_loaded = false;
+            window.__ga4_tracking_started = false;
+            window.__ga4_human_verified = false;
+            window.__ga4_session_class = '';
+            window.__ga4_requires_human_interaction = Boolean(analyticsRequiresHumanInteraction);
+            window.__lastGA4PageKey = "";
+            window.__lastGA4PageLocation = document.referrer || "";
+            window.__ga4_tracking_start_reason = '';
+            window.__scroll50Reported = false;
+            window.__scroll90Reported = false;
+
+            const getReferrerHost = () => {
+              try {
+                return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+              } catch (err) {
+                return '';
+              }
+            };
+
+            const inferSourceHint = () => {
+              const refHost = getReferrerHost();
+              if (!refHost) return '';
+              // Observed referral only; no claim that an AI model cited this page.
+              if (refHost === 'chatgpt.com' || refHost === 'chat.openai.com') return 'chatgpt_referrer';
+              if (refHost === 'perplexity.ai' || refHost.endsWith('.perplexity.ai')) return 'perplexity_referrer';
+              if (refHost === 'gemini.google.com') return 'gemini_referrer';
+              if (refHost === 'copilot.microsoft.com') return 'copilot_referrer';
+              if (refHost === 'claude.ai') return 'claude_referrer';
+              if (refHost.includes('zhihu')) return 'zhihu_referrer';
+              if (refHost.includes('juejin')) return 'juejin_referrer';
+              if (refHost.includes('csdn')) return 'csdn_referrer';
+              if (refHost.includes('weixin') || refHost.includes('wechat')) return 'wechat_referrer';
+              if (refHost.includes('google')) return 'google_referrer';
+              if (refHost.includes('baidu')) return 'baidu_referrer';
+              return refHost;
+            };
+
+            const getAttributionPayload = () => {
+              const params = new URLSearchParams(window.location.search);
+              const current = {};
+              UTM_KEYS.forEach((key) => {
+                const value = params.get(key);
+                if (value) current[key] = value;
+              });
+
+              const referrerHost = getReferrerHost();
+              const currentHost = window.location.hostname.replace(/^www\./, '');
+              const sourceHint = inferSourceHint();
+              const hasExternalReferrer = Boolean(referrerHost && referrerHost !== currentHost);
+
+              let stored = {};
+              try {
+                stored = JSON.parse(sessionStorage.getItem('xbstack_attribution') || '{}');
+              } catch (err) {
+                stored = {};
+              }
+
+              if (Object.keys(current).length) {
+                stored = {
+                  ...stored,
+                  ...current,
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: current.utm_source ? `utm:${current.utm_source}` : sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              } else if (hasExternalReferrer && !stored.captured_at) {
+                // Preserve first-touch referral attribution even when the platform strips UTM parameters.
+                stored = {
+                  ...stored,
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              }
+
+              if (stored.captured_at) {
+                try {
+                  sessionStorage.setItem('xbstack_attribution', JSON.stringify(stored));
+                } catch (err) {}
+              }
+
+              return {
+                utm_source: stored.utm_source || '',
+                utm_medium: stored.utm_medium || '',
+                utm_campaign: stored.utm_campaign || '',
+                utm_id: stored.utm_id || '',
+                utm_term: stored.utm_term || '',
+                utm_content: stored.utm_content || '',
+                attribution_landing_page: stored.landing_page || '',
+                referrer_host: stored.referrer_host || referrerHost,
+                source_hint: stored.source_hint || (stored.utm_source ? `utm:${stored.utm_source}` : sourceHint),
+              };
+            };
+
+            const getAnalyticsPageContext = () => {
+              const url = new URL(window.location.href);
+              const isCompoundCalculator = [
+                '/tools/compound-calculator/',
+                '/en/tools/compound-calculator/',
+              ].includes(url.pathname);
+
+              if (isCompoundCalculator) {
+                ['scenario', 'principal', 'monthly', 'rate', 'years', 'volatility', 'inflation', 'm2_drag', 'target', 'compare_rate'].forEach((key) => {
+                  url.searchParams.delete(key);
+                });
+              }
+
+              return {
+                pagePath: url.pathname,
+                pageLocation: url.href,
+                pageSearch: url.search,
+              };
+            };
+
+            window.xbTrackEvent = (eventName, payload = {}) => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !eventName ||
+                !window.__ga4_tracking_started ||
+                !window.__ga4_human_verified
+              ) return;
+              const analyticsPage = getAnalyticsPageContext();
+              window.gtag('event', eventName, {
+                transport_type: 'beacon',
+                page_path: analyticsPage.pagePath,
+                page_title: document.title || '',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+                ...payload,
+              });
+            };
+
+            window.sendGA4PageView = () => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !window.__ga4_tracking_started
+              ) return;
+
+              const analyticsPage = getAnalyticsPageContext();
+              const pageLocation = analyticsPage.pageLocation;
+              const pageTitle = document.title || '';
+              const pageKey = `${pageLocation}|${pageTitle}`;
+
+              if (pageKey === window.__lastGA4PageKey) return;
+              const pageReferrer = window.__lastGA4PageLocation;
+              window.__lastGA4PageKey = pageKey;
+              window.__lastGA4PageLocation = pageLocation;
+              window.__scroll50Reported = false;
+              window.__scroll90Reported = false;
+
+              window.gtag('event', 'page_view', {
+                page_title: pageTitle,
+                page_location: pageLocation,
+                page_path: analyticsPage.pagePath,
+                page_search: analyticsPage.pageSearch,
+                page_referrer: pageReferrer,
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+              });
+            };
+
+            window.initGA4Tracking = () => {
+              if (typeof window.gtag !== 'function') return;
+              if (window.__ga4_events_bound) return;
+              window.__ga4_events_bound = true;
+
+              // 1. 页面滚动深度上报
+              const handleScroll = (event) => {
+                if (!event?.isTrusted || !window.__ga4_human_verified) return;
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (scrollHeight <= 0) return;
+                const progress = (scrollTop / scrollHeight) * 100;
+
+                if (progress >= 50 && !window.__scroll50Reported) {
+                  window.xbTrackEvent('scroll_50', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll50Reported = true;
+                }
+                if (progress >= 90 && !window.__scroll90Reported) {
+                  window.xbTrackEvent('scroll_90', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll90Reported = true;
+                }
+              };
+
+              window.addEventListener('scroll', handleScroll, { passive: true });
+
+              // 2. 完整链接与按钮点击上报。link_click 是统一事实表，旧事件继续保留用于历史对比。
+              const inferLinkArea = (target) => {
+                const explicitArea = target.closest('[data-analytics-area]')?.getAttribute('data-analytics-area');
+                if (explicitArea) return explicitArea.slice(0, 60);
+                if (target.closest('header, nav, [role="navigation"]')) return 'navigation';
+                if (target.closest('footer')) return 'footer';
+                if (target.closest('[data-related-link], [data-related-reading], [data-analytics-area="related_content"]')) return 'related_content';
+                if (target.closest('[class*="related"], [class*="recommend"], [class*="next-reading"]')) return 'related_content';
+                if (target.closest('[class*="sidebar"], aside')) return 'sidebar';
+                if (target.closest('.markdown-content, article')) return 'article_body';
+                if (target.closest('[class*="card"], [class*="grid"]')) return 'content_card';
+                return 'page_other';
+              };
+
+              const classifyLink = (target, url, linkArea) => {
+                const rawHref = String(target.getAttribute('href') || '');
+                const protocol = String(url.protocol || '').toLowerCase();
+                const path = String(url.pathname || '/');
+                const host = String(url.hostname || '').replace(/^www\./, '').toLowerCase();
+                const isHttp = protocol === 'http:' || protocol === 'https:';
+                const isExternal = isHttp && url.origin !== window.location.origin;
+                const isDownload =
+                  target.hasAttribute('download') ||
+                  /\.(pdf|zip|gz|tar|csv|xlsx?|docx?|pptx?|json|ya?ml|mp3|mp4|mov|webm)(?:$|[?#])/i.test(rawHref);
+
+                if (protocol === 'mailto:' || protocol === 'tel:') return 'contact';
+                if (isDownload) return 'download';
+                if (isExternal && host === 'github.com') return 'github';
+                if (isExternal) return 'external';
+                if (path.startsWith('/go/')) return 'affiliate';
+                if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
+                if (path.startsWith('/newsletter/')) return 'newsletter';
+                if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
+                if (linkArea === 'related_content') return 'related_article';
+                if (linkArea === 'article_body') return 'internal_article';
+                return 'internal';
+              };
+
+              const handleClick = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const target = e.target.closest('a,button');
+                if (!target) return;
+
+                const label = (target.getAttribute('aria-label') || target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+                if (target.tagName === 'BUTTON') {
+                  window.xbTrackEvent('click_button', {
+                    event_category: 'engagement',
+                    event_label: label,
+                    link_area: inferLinkArea(target),
+                    link_position: inferLinkArea(target),
+                    source_page_path: window.location.pathname,
+                  });
+                  return;
+                }
+
+                const rawHref = String(target.getAttribute('href') || '').trim();
+                if (!rawHref || rawHref.toLowerCase().startsWith('javascript:')) return;
+
+                try {
+                  const url = new URL(rawHref, window.location.href);
+                  const linkArea = inferLinkArea(target);
+                  const linkType = classifyLink(target, url, linkArea);
+                  const isExternalHttp =
+                    (url.protocol === 'http:' || url.protocol === 'https:') &&
+                    url.origin !== window.location.origin;
+                  const payload = {
+                    event_category:
+                      ['affiliate', 'tool', 'newsletter'].includes(linkType)
+                        ? 'conversion'
+                        : isExternalHttp
+                          ? 'outbound'
+                          : 'navigation',
+                    event_label: url.href,
+                    link_text: label,
+                    link_url: url.href,
+                    link_domain: url.hostname.replace(/^www\./, ''),
+                    link_id: target.id || '',
+                    link_classes: String(target.className || '').slice(0, 120),
+                    outbound: isExternalHttp,
+                    link_type: linkType,
+                    link_area: linkArea,
+                    link_position: String(target.closest('[data-related-slot]')?.getAttribute('data-related-slot') || linkArea).slice(0, 60),
+                    link_context: String(target.getAttribute('data-related-reason') || target.closest('[data-related-reason]')?.getAttribute('data-related-reason') || '').slice(0, 100),
+                    source_page_path: window.location.pathname,
+                    target_page_path: url.pathname || '',
+                  };
+
+                  // 所有真实链接统一进入 link_click，运营报表以该事件为准。
+                  window.xbTrackEvent('link_click', payload);
+
+                  if (linkType === 'external' || linkType === 'github') {
+                    window.xbTrackEvent('click_external', payload);
+                  }
+                  if (linkType === 'github') {
+                    window.xbTrackEvent('github_click', payload);
+                  }
+                  if (linkType === 'download') {
+                    window.xbTrackEvent('download_click', payload);
+                  }
+                  if (linkType === 'affiliate') {
+                    window.xbTrackEvent('affiliate_click', {
+                      ...payload,
+                      affiliate_slug: url.pathname.replace(/^\/go\//, '').replace(/\/$/, ''),
+                    });
+                  }
+                  if (linkType === 'tool') {
+                    window.xbTrackEvent('click_tool', payload);
+                  }
+                  if (linkType === 'newsletter') {
+                    window.xbTrackEvent('newsletter_click', payload);
+                  }
+                  if (linkType === 'related_article') {
+                    window.xbTrackEvent('related_article_click', payload);
+                  }
+                  if (['internal', 'internal_article', 'related_article', 'anchor'].includes(linkType)) {
+                    window.xbTrackEvent('internal_link_click', payload);
+                  }
+                  if (
+                    !isExternalHttp &&
+                    ['/ai/', '/newsletter/', '/search/', '/life/', '/investing/'].some((prefix) => url.pathname.startsWith(prefix))
+                  ) {
+                    window.xbTrackEvent('click_internal_entry', payload);
+                  }
+                } catch (err) {}
+              };
+
+              const handleSubmit = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                const action = form.getAttribute('action') || '';
+                const formType = form.getAttribute('data-analytics-form') || '';
+                const formData = new FormData(form);
+                const searchTerm = String(formData.get('q') || '').trim();
+
+                if (action.includes('/search') || formType === 'site-search') {
+                  window.xbTrackEvent('view_search_results', {
+                    event_category: 'site_search',
+                    search_term: searchTerm,
+                  });
+                }
+
+                if (action.includes('buttondown.email') || formType === 'newsletter') {
+                  const provider = action.includes('buttondown.email') ? 'buttondown' : 'xbstack_api';
+                  window.xbTrackEvent('newsletter_subscribe_attempt', {
+                    event_category: 'conversion',
+                    event_label: window.location.pathname,
+                    newsletter_provider: provider,
+                  });
+                  // The form posts to an external provider. A submit event does not
+                  // establish provider acceptance or email double opt-in.
+                  // Keep conversion success unreported until a verifiable
+                  // provider callback/webhook confirms it.
+                }
+              };
+
+              document.addEventListener('click', handleClick);
+              document.addEventListener('submit', handleSubmit, true);
+            };
+
+            // 原始访问先进入 GA4，再通过 traffic_verification 区分未验证访问与真人互动。
+            // 这样既保留完整 page_view / session_start 基线，也能在报表层排除低质量流量。
+            window.loadGA4Client = () => {
+              if (window.__ga4_client_loaded) return;
+              window.__ga4_client_loaded = true;
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function() {
+                window.dataLayer.push(arguments);
+              };
+
+              const ga4Script = document.createElement('script');
+              ga4Script.async = true;
+              ga4Script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`;
+              document.head.appendChild(ga4Script);
+
+              window.gtag('js', new Date());
+              window.gtag('config', googleAnalyticsId, {
+                send_page_view: false,
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+              });
+            };
+
+            window.startGA4Tracking = (
+              reason = 'page_load',
+              sessionClass = 'unverified_session',
+              humanVerified = false,
+            ) => {
+              if (window.__ga4_tracking_started) {
+                if (humanVerified && !window.__ga4_human_verified) {
+                  window.verifyGA4Human(reason, sessionClass);
+                }
+                return;
+              }
+              window.__ga4_tracking_start_reason = String(reason || 'page_load').slice(0, 60);
+              window.__ga4_session_class = String(sessionClass || 'unverified_session').slice(0, 40);
+              window.__ga4_human_verified = Boolean(humanVerified);
+              window.__ga4_tracking_started = true;
+              window.loadGA4Client();
+              window.sendGA4PageView();
+              window.initGA4Tracking();
+            };
+
+            window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
+              if (!window.__ga4_tracking_started) {
+                window.startGA4Tracking(reason, sessionClass, true);
+                return;
+              }
+              if (window.__ga4_human_verified) return;
+
+              const previousClass = window.__ga4_session_class || 'unverified_session';
+              window.__ga4_human_verified = true;
+              window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
+              window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              window.gtag('event', 'traffic_verified', {
+                transport_type: 'beacon',
+                traffic_verification: window.__ga4_session_class,
+                previous_traffic_verification: previousClass,
+                verification_reason: window.__ga4_tracking_start_reason,
+                page_path: window.location.pathname,
+                page_title: document.title || '',
+              });
+              // Components that defer engagement events until a real interaction can retry now.
+              window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
+            };
+
+            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+              window.addEventListener(
+                eventName,
+                (event) => {
+                  if (!event?.isTrusted) return;
+                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+                },
+                { once: true, passive: true },
+              );
+            });
+
+            let pointerMoveCount = 0;
+            let pointerMoveDistance = 0;
+            let lastPointerX = null;
+            let lastPointerY = null;
+            const handleHumanPointerMove = (event) => {
+              if (
+                window.__ga4_human_verified ||
+                !event?.isTrusted ||
+                event.pointerType === 'touch'
+              ) return;
+              if (lastPointerX !== null && lastPointerY !== null) {
+                pointerMoveDistance += Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY);
+              }
+              lastPointerX = event.clientX;
+              lastPointerY = event.clientY;
+              pointerMoveCount += 1;
+              if (pointerMoveCount >= 3 && pointerMoveDistance >= 120) {
+                window.removeEventListener('pointermove', handleHumanPointerMove);
+                window.verifyGA4Human('interaction:pointermove', 'human_interaction');
+              }
+            };
+            window.addEventListener('pointermove', handleHumanPointerMove, { passive: true });
+
+            // 放宽采集：所有可见前台页面都记录原始访问；真人互动后再升级质量标签。
+            window.setTimeout(() => {
+              if (
+                window.__ga4_tracking_started ||
+                window.__ga4_requires_human_interaction ||
+                document.visibilityState !== 'visible'
+              ) return;
+              window.startGA4Tracking('page_load:visible_800ms', 'unverified_session', false);
+            }, 800);
+
+            document.addEventListener("astro:page-load", () => {
+              if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+              if (window.__ga4_tracking_started) {
+                window.sendGA4PageView();
+                window.initGA4Tracking();
+              }
+            });
+          } else {
+            // View Transitions 切换页面时先清理内部 UTM，再触发新页面上报。
+            if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+            if (window.__ga4_tracking_started && typeof window.sendGA4PageView === 'function') {
+              window.sendGA4PageView();
+            }
+          }
+        })();</script><script data-baidu-id="c7bfaf645bfc8974405a85c2a55573a0">
+          const baiduId = document.currentScript?.dataset.baiduId || '';
+          if (!window.__baidu_analytics_initialized) {
+            window._hmt = window._hmt || [];
+            window.__baidu_analytics_initialized = true;
+            window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+
+            const loadBaiduAnalytics = () => {
+              if (window.__baidu_script_loaded || !baiduId) return;
+              window.__baidu_script_loaded = true;
+              const hm = document.createElement('script');
+              hm.async = true;
+              hm.src = "https://hm.baidu.com/hm.js?" + baiduId;
+              document.head.appendChild(hm);
+              window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+            };
+
+            // 百度统计不是首屏渲染依赖：首次交互时加载，若用户未交互则 12 秒后加载。
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((eventName) => {
+              window.addEventListener(eventName, loadBaiduAnalytics, { once: true, passive: true });
+            });
+            window.setTimeout(loadBaiduAnalytics, 12000);
+
+            document.addEventListener('astro:page-load', () => {
+              const pageKey = window.location.pathname + window.location.search;
+              if (!window.__baidu_script_loaded || pageKey === window.__lastBaiduPageKey) return;
+              window.__lastBaiduPageKey = pageKey;
+              window._hmt.push(['_trackPageview', pageKey]);
+            });
+          }
+        </script><link rel="stylesheet" href="/_astro/archive.Bl4GA0ru.css">
+<style>.financial-disclaimer[data-astro-cid-qg2yevcq]{box-shadow:0 4px 20px -5px #f973161a}.xb-source-card[data-astro-cid-m7zhpdos]{margin-top:34px;padding:18px 20px;border:1px solid var(--xb-line);border-radius:12px;background:color-mix(in srgb,var(--xb-paper,#fff) 95%,var(--xb-blue) 5%);font-size:12px;line-height:1.7}.xb-source-brand[data-astro-cid-m7zhpdos]{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--xb-muted)}.xb-source-name[data-astro-cid-m7zhpdos]{font-weight:760;font-size:14px;color:var(--xb-ink)}.xb-source-slogan[data-astro-cid-m7zhpdos]{font-size:11px;color:var(--xb-muted)}.xb-source-description[data-astro-cid-m7zhpdos]{margin:7px 0 9px;color:var(--xb-muted)}.xb-source-original[data-astro-cid-m7zhpdos]{margin:0;display:flex;gap:6px;flex-wrap:wrap;color:var(--xb-ink)}.xb-source-original[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.xb-source-actions[data-astro-cid-m7zhpdos]{margin-top:11px;display:flex;gap:12px;flex-wrap:wrap}.xb-source-actions[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);font-weight:650;text-decoration:underline;text-underline-offset:3px}.xb-source-card[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]:focus-visible{outline:2px solid var(--xb-blue);outline-offset:3px}.xb-article-grid.xb-article-v21{width:min(calc(100% - 40px),1180px);grid-template-columns:minmax(0,760px) 228px;gap:54px;justify-content:center}.xb-article-v21 .xb-article-paper{padding:36px 40px 40px}.xb-article-v21 .xb-article-side{top:126px}.xb-article-v21 .xb-article-panel{padding:17px;border-radius:10px}.xb-article-v21 .xb-article-panel__title{font-size:12px;margin-bottom:10px;letter-spacing:0;font-weight:760}.xb-v21-toc{display:flex;flex-direction:column;gap:0}.xb-v21-toc a,.xb-v21-toc button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 0;border-bottom:1px solid var(--xb-line);font-size:13px;line-height:1.5;color:var(--xb-text)}.xb-v21-toc a:hover,.xb-v21-toc button:hover{color:var(--xb-blue)}.xb-v21-toc .xb-v21-toc-nested{padding-left:12px;font-size:12px}.xb-v21-evidence[data-astro-cid-ce2bgkb3]{margin:0 0 24px;border-block:1px solid var(--xb-line);padding:12px 0}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--xb-muted);cursor:pointer}.xb-v21-evidence[data-astro-cid-ce2bgkb3] strong[data-astro-cid-ce2bgkb3]{font-size:13px;color:var(--xb-ink)}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]>span[data-astro-cid-ce2bgkb3]:last-child{margin-left:auto;color:var(--xb-blue)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3]{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--xb-line)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3] a[data-astro-cid-ce2bgkb3]{font-size:12px;line-height:1.5;color:var(--xb-blue)}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:none;border:1px solid var(--xb-line);border-radius:10px;margin:0 0 24px;padding:13px 16px;font-size:14px}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;justify-content:space-between;cursor:pointer;font-weight:700}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] nav[data-astro-cid-ce2bgkb3]{display:grid;gap:12px;padding-top:18px;color:var(--xb-text)}@media(max-width:1060px){.xb-article-grid.xb-article-v21{width:min(calc(100% - 32px),820px);display:block}.xb-article-grid.xb-article-v21>.xb-article-side{display:none}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:block}}@media(max-width:640px){.xb-article-v21 .xb-article-paper{padding:24px 18px 30px}}
+</style>
+<link rel="stylesheet" href="/_astro/_slug_.CoqtapaZ.css">
+<link rel="stylesheet" href="/_astro/_slug_.QFd94UQU.css">
+<style>.aqua-pill[data-astro-cid-hs6yaznx]{background:#0ea5e91a;backdrop-filter:blur(8px)}
+</style>
+<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.CqZePd56.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
+  (() => {
+    const bindBackground = () => {
+      const root = document.documentElement;
+      const background = document.getElementById('app-background-image');
+      if (!background || background.dataset.themeObserverBound === 'true') return;
+
+      const applyBackground = () => {
+        const source = root.classList.contains('dark') ? background.dataset.night : background.dataset.day;
+        if (!source) return;
+        const nextValue = `url("${source}")`;
+        if (background.style.backgroundImage !== nextValue) {
+          background.style.backgroundImage = nextValue;
+        }
+      };
+
+      applyBackground();
+      const observer = new MutationObserver(applyBackground);
+      observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+      background.dataset.themeObserverBound = 'true';
+    };
+
+    bindBackground();
+    document.addEventListener('astro:page-load', bindBackground);
+  })();
+</script> <header id="site-header" class="sticky top-0 z-[500] border-b border-[var(--xb-line)] bg-[color:var(--xb-bg)]/95 backdrop-blur-xl"> <div class="xb-shell flex min-h-[66px] items-center gap-7"> <a href="/en/" class="flex shrink-0 items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]" aria-label="XBSTACK Home"> <span class="xb-brand-logo" data-xbstack-logo-motion="load" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <nav id="primary-navigation" class="hidden items-center gap-1 lg:flex" aria-label="Primary navigation" data-active-menu-index="0"> <a href="/en/ai/" data-primary-nav-index="0" data-has-secondary="true" aria-current="page" aria-controls="secondary-preview-menu-0" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors bg-blue-500/[0.06] text-blue-600 dark:text-blue-400"> AI <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/en/products/" data-primary-nav-index="1" data-has-secondary="true" aria-controls="secondary-preview-menu-1" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Products <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/en/horizon/" data-primary-nav-index="2" data-has-secondary="true" aria-controls="secondary-preview-menu-2" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Insights <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/en/life/" data-primary-nav-index="3" data-has-secondary="true" aria-controls="secondary-preview-menu-3" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Lens <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/en/about/" data-primary-nav-index="4" data-has-secondary="false" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> About  </a> </nav> <div class="ml-auto flex items-center gap-2"> <a id="global-search-trigger" data-xbstack-search-trigger href="/en/search/" aria-label="Open site search" class="hidden h-9 min-w-[190px] items-center gap-2 rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] px-3 text-left text-[11px] text-[var(--xb-muted)] transition-colors hover:border-blue-400 md:flex"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="shrink-0" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> <span class="truncate">Search docs, tools, topics…</span> <kbd class="ml-auto rounded border border-[var(--xb-line)] px-1.5 py-0.5 text-[9px] text-[var(--xb-faint)]">⌘K</kbd> </a> <div class="hidden sm:block"> <nav data-visible-language-alternate aria-label="Select language" data-astro-cid-iemtoba4> <details class="language-switcher-details relative" data-language-switcher-details data-astro-cid-iemtoba4> <summary class="language-switcher-summary flex h-10 min-w-[88px] cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-slate-200/60 bg-white/50 px-3 text-[12px] font-bold text-slate-600 shadow-sm backdrop-blur-md transition-all hover:border-blue-300 hover:bg-blue-50/80 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-400 dark:focus-visible:ring-offset-slate-950" aria-label="Select language" title="Select language" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span class="whitespace-nowrap" data-astro-cid-iemtoba4>English</span> <svg aria-hidden="true" viewBox="0 0 20 20" class="language-chevron h-3 w-3 flex-none text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-iemtoba4> <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </summary> <div class="language-switcher-menu absolute right-0 top-[calc(100%+0.65rem)] z-[520] w-44 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-[0_18px_50px_-18px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1020]/95" role="menu" aria-label="Select language" data-astro-cid-iemtoba4> <div class="px-3 pb-1.5 pt-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500" data-astro-cid-iemtoba4> Language </div> <a href="/ai/molmoweb-2-browser-agent-architecture/" data-language-choice="zh-CN" data-language-current="false" data-language-available="true" role="menuitemradio" aria-checked="false" title="切换到中文版本" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors text-slate-600 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <span class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700" data-astro-cid-iemtoba4></span> </span> <span class="flex-1" data-astro-cid-iemtoba4>中文</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>ZH</span> </a><a href="/en/ai/molmoweb-2-browser-agent-architecture/" data-language-choice="en" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" role="menuitemradio" aria-checked="true" title="Current language: English" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors cursor-default bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" data-astro-cid-iemtoba4> <path d="m4.5 10 3.2 3.2 7.8-7.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </span> <span class="flex-1" data-astro-cid-iemtoba4>English</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>EN</span> </a> </div> </details> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="relative flex items-center justify-center w-full h-full"> <input class="sr-only" id="theme-switcher" data-theme-switcher type="checkbox"> <label class="flex items-center justify-center cursor-pointer w-full h-full group/theme" for="theme-switcher" aria-label="切换主题">  <svg class="w-5 h-5 transition-all duration-500 scale-100 dark:scale-0 opacity-100 dark:opacity-0 absolute text-orange-500 group-hover/theme:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg>  <svg class="w-5 h-5 transition-all duration-500 scale-0 dark:scale-100 opacity-0 dark:opacity-100 absolute text-sky-400 group-hover/theme:-rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </label> </div> <script>
+  // 立即执行以防止闪烁
+  (function() {
+    const theme = localStorage.getItem("theme");
+    const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  })();
+
+  // 页面加载和切换后的初始化逻辑
+  function initTheme() {
+    const themeSwitchers = document.querySelectorAll("[data-theme-switcher]");
+    const isDark = document.documentElement.classList.contains("dark");
+
+    const favicon = document.getElementById("xbstack-favicon");
+    if (favicon) {
+      favicon.setAttribute(
+        "href",
+        isDark
+          ? "/favicon/logo-dark.svg"
+          : "/favicon/logo-light.svg",
+      );
+    }
+
+    // 同步所有切换按钮的状态
+    themeSwitchers.forEach((el) => {
+      el.checked = isDark;
+      
+      // 移除旧的监听器（如果存在），防止重复绑定
+      // 由于是匿名函数难以移除，我们采用 cloneNode 或者简单的标志位
+      // Astro 的 View Transitions 会重新运行脚本，所以只需确保不累积
+      // 最简单的方式是直接覆盖 onclick 或 onchange，但这里用 addEventListener
+      // 我们可以给元素加个标记
+      if (el.dataset.initialized) return;
+      
+      el.addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        if (checked) {
+          document.documentElement.classList.add("dark");
+          localStorage.setItem("theme", "dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+          localStorage.setItem("theme", "light");
+        }
+
+        const favicon = document.getElementById("xbstack-favicon");
+        if (favicon) {
+          favicon.setAttribute(
+            "href",
+            checked
+              ? "/favicon/logo-dark.svg"
+              : "/favicon/logo-light.svg",
+          );
+        }
+        
+        // 同步其他可能存在的切换按钮（例如移动端和桌面端各有一个）
+        document.querySelectorAll("[data-theme-switcher]").forEach(other => {
+            if (other !== el) other.checked = checked;
+        });
+      });
+      
+      el.dataset.initialized = "true";
+    });
+  }
+
+  // 绑定事件
+  document.addEventListener("DOMContentLoaded", initTheme);
+  document.addEventListener("astro:page-load", initTheme);
+  document.addEventListener("astro:after-swap", initTheme);
+</script> </div> <button id="mobile-menu-trigger" type="button" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] text-[var(--xb-text)] lg:hidden"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z"></path></svg></button> </div> </div> <div id="desktop-secondary-navigation"> <div class="xb-shell min-h-[45px] overflow-x-auto"> <nav class="flex min-w-max items-center gap-1 py-2" aria-label="AI secondary navigation"> <a href="/en/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Agents </a><a href="/en/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> MCP </a><a href="/en/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Security </a><a href="/en/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/en/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav> </div> </div> <div id="desktop-secondary-preview" data-visible="false" aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[66px] z-30 hidden bg-[color:var(--xb-bg)] shadow-lg lg:block"> <div class="xb-shell min-h-[45px] overflow-x-auto pointer-events-none"> <nav id="secondary-preview-menu-0" data-secondary-preview-index="0" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="AI secondary navigation preview"> <a href="/en/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agents </a><a href="/en/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP </a><a href="/en/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Security </a><a href="/en/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/en/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav><nav id="secondary-preview-menu-1" data-secondary-preview-index="1" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Products secondary navigation preview"> <a href="/en/products/lunest/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> SleepAnew </a><a href="/en/products/recalia/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> OwnRAG </a><a href="/en/tools/ai-finance/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> AI Finance </a><a href="/en/tools/mcp-inspector/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP Inspector </a><a href="/en/tools/agent-readiness-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Readiness </a><a href="/en/tools/agent-security-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Security </a><a href="/en/tools/compound-calculator/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Compound Calculator </a><a href="/en/tools/utm-builder/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> UTM Builder </a> </nav><nav id="secondary-preview-menu-2" data-secondary-preview-index="2" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Insights secondary navigation preview"> <a href="/en/investing/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Investing </a><a href="/en/horizon/reading/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Reading </a><a href="/en/investing/thoughts/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Thinking </a> </nav><nav id="secondary-preview-menu-3" data-secondary-preview-index="3" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Lens secondary navigation preview"> <a href="/en/life/hiking/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Outdoor </a><a href="/en/life/road-trip/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Travel </a><a href="/en/life/photo/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Photography </a><a href="/en/life/gear/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Gear </a> </nav> </div> </div> <div id="mobile-menu" class="invisible fixed inset-0 z-[600] pointer-events-none"> <div id="mobile-menu-overlay" class="absolute inset-0 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity"></div> <aside id="mobile-menu-panel" class="absolute right-0 top-0 flex h-full w-[300px] translate-x-full flex-col border-l border-[var(--xb-line)] bg-[var(--xb-surface)] transition-transform"> <div class="flex h-16 items-center justify-between border-b border-[var(--xb-line)] px-5"> <strong class="text-sm tracking-tight text-[var(--xb-ink)]">XBSTACK</strong> <button id="mobile-menu-close" type="button" aria-label="Close navigation menu" class="text-[var(--xb-muted)]"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg></button> </div> <div class="border-b border-[var(--xb-line)] p-4"> <a id="mobile-search-trigger" data-xbstack-search-trigger href="/en/search/" class="flex h-10 w-full items-center gap-2 rounded-lg border border-[var(--xb-line)] px-3 text-[12px] text-[var(--xb-muted)]"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> Search XBSTACK </a> </div> <nav class="flex flex-1 flex-col gap-2 overflow-y-auto p-4"> <details class="group/mobile" open> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden bg-blue-500/[0.07] text-blue-600 dark:text-blue-400"> <span>AI</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/en/ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Overview</a> <a href="/en/ai/agent/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agents</a><a href="/en/ai/mcp/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP</a><a href="/en/ai/security/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Security</a><a href="/en/ai/local-ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Local AI</a><a href="/en/ai/tools-lab/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Tools Lab</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Products</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/en/products/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Products Overview</a> <a href="/en/products/lunest/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">SleepAnew</a><a href="/en/products/recalia/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">OwnRAG</a><a href="/en/tools/ai-finance/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Finance</a><a href="/en/tools/mcp-inspector/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP Inspector</a><a href="/en/tools/agent-readiness-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Readiness</a><a href="/en/tools/agent-security-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Security</a><a href="/en/tools/compound-calculator/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Compound Calculator</a><a href="/en/tools/utm-builder/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">UTM Builder</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Insights</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/en/horizon/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Insights Overview</a> <a href="/en/investing/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Investing</a><a href="/en/horizon/reading/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Reading</a><a href="/en/investing/thoughts/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Thinking</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Lens</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/en/life/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Lens Overview</a> <a href="/en/life/hiking/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Outdoor</a><a href="/en/life/road-trip/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Travel</a><a href="/en/life/photo/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Photography</a><a href="/en/life/gear/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Gear</a> </div> </details><a href="/en/about/" class="block rounded-lg px-4 py-3 text-[15px] font-semibold text-[var(--xb-text)]">About</a> </nav> <div class="border-t border-[var(--xb-line)] p-4 sm:hidden"> <nav data-visible-language-alternate aria-label="Select language" data-astro-cid-iemtoba4> <div class="flex w-full items-center justify-between gap-4" aria-label="Select language" data-astro-cid-iemtoba4> <div class="flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span data-astro-cid-iemtoba4>Language</span> </div> <div class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5" data-astro-cid-iemtoba4> <a href="/ai/molmoweb-2-browser-agent-architecture/" data-language-choice="zh-CN" data-language-current="false" data-language-available="true" title="切换到中文版本" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400" data-astro-cid-iemtoba4> 中文 </a><a href="/en/ai/molmoweb-2-browser-agent-architecture/" data-language-choice="en" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" title="Current language: English" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all cursor-default bg-white text-blue-600 shadow-sm dark:bg-blue-500/15 dark:text-blue-400" data-astro-cid-iemtoba4> English </a> </div> </div> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> </aside> </div> <script>
+    if (!window.__xbstackSearchShortcutReady) {
+      window.__xbstackSearchShortcutReady = true;
+      window.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.isContentEditable;
+        const isCommandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+        const isSlash = event.key === '/' && !isTyping;
+        if (!isCommandK && !isSlash) return;
+        event.preventDefault();
+        window.location.href = window.location.pathname.startsWith('/en/') ? '/en/search/' : '/search/';
+      });
+    }
+
+    const bindHeader = () => {
+      const header = document.getElementById('site-header');
+      const trigger = document.getElementById('mobile-menu-trigger');
+      const close = document.getElementById('mobile-menu-close');
+      const menu = document.getElementById('mobile-menu');
+      const overlay = document.getElementById('mobile-menu-overlay');
+      const panel = document.getElementById('mobile-menu-panel');
+      const primaryNavigation = document.getElementById('primary-navigation');
+      const persistentSecondaryNavigation = document.getElementById('desktop-secondary-navigation');
+      const secondaryPreview = document.getElementById('desktop-secondary-preview');
+      const primaryLinks = Array.from(primaryNavigation?.querySelectorAll('[data-primary-nav-index]') || []);
+      const previewMenus = Array.from(secondaryPreview?.querySelectorAll('[data-secondary-preview-index]') || []);
+      const activeMenuIndex = Number(primaryNavigation?.dataset.activeMenuIndex ?? '-1');
+
+      const hideSecondaryPreview = () => {
+        if (!secondaryPreview) return;
+        previewMenus.forEach((item) => {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+        });
+        secondaryPreview.dataset.visible = 'false';
+        secondaryPreview.setAttribute('aria-hidden', 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.remove('invisible', 'pointer-events-none');
+          persistentSecondaryNavigation.setAttribute('aria-hidden', 'false');
+        }
+      };
+
+      const showSecondaryPreview = (index) => {
+        if (!secondaryPreview || index === activeMenuIndex) {
+          hideSecondaryPreview();
+          return;
+        }
+        const target = previewMenus.find((item) => Number(item.dataset.secondaryPreviewIndex) === index);
+        previewMenus.forEach((item) => {
+          const visible = item === target;
+          item.classList.toggle('hidden', !visible);
+          item.classList.toggle('flex', visible);
+        });
+        secondaryPreview.dataset.visible = target ? 'true' : 'false';
+        secondaryPreview.setAttribute('aria-hidden', target ? 'false' : 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.toggle('invisible', Boolean(target));
+          persistentSecondaryNavigation.classList.toggle('pointer-events-none', Boolean(target));
+          persistentSecondaryNavigation.setAttribute('aria-hidden', target ? 'true' : 'false');
+        }
+      };
+
+      primaryLinks.forEach((link) => {
+        if (link.dataset.secondaryPreviewBound === '1') return;
+        link.dataset.secondaryPreviewBound = '1';
+        const index = Number(link.dataset.primaryNavIndex);
+        const preview = () => {
+          if (link.dataset.hasSecondary === 'true') showSecondaryPreview(index);
+          else hideSecondaryPreview();
+        };
+        link.addEventListener('mouseenter', preview);
+        link.addEventListener('focus', preview);
+      });
+
+      if (header && header.dataset.secondaryRestoreBound !== '1') {
+        header.dataset.secondaryRestoreBound = '1';
+        header.addEventListener('mouseleave', hideSecondaryPreview);
+        header.addEventListener('focusout', () => {
+          requestAnimationFrame(() => {
+            if (!header.contains(document.activeElement)) hideSecondaryPreview();
+          });
+        });
+        header.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') hideSecondaryPreview();
+        });
+      }
+
+      hideSecondaryPreview();
+
+      const setOpen = (open) => {
+        if (!menu || !overlay || !panel) return;
+        trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          menu.classList.remove('invisible', 'pointer-events-none');
+          overlay.classList.add('opacity-100');
+          panel.classList.remove('translate-x-full');
+          document.body.style.overflow = 'hidden';
+        } else {
+          overlay.classList.remove('opacity-100');
+          panel.classList.add('translate-x-full');
+          document.body.style.overflow = '';
+          setTimeout(() => menu.classList.add('invisible', 'pointer-events-none'), 220);
+        }
+      };
+      if (trigger && trigger.dataset.mobileMenuBound !== '1') {
+        trigger.dataset.mobileMenuBound = '1';
+        trigger.addEventListener('click', () => setOpen(true));
+      }
+      if (close && close.dataset.mobileMenuBound !== '1') {
+        close.dataset.mobileMenuBound = '1';
+        close.addEventListener('click', () => setOpen(false));
+      }
+      if (overlay && overlay.dataset.mobileMenuBound !== '1') {
+        overlay.dataset.mobileMenuBound = '1';
+        overlay.addEventListener('click', () => setOpen(false));
+      }
+    };
+    const bindBrandLogoMotion = () => {
+      const logos = document.querySelectorAll('[data-xbstack-logo-motion]');
+      logos.forEach((logo) => {
+        if (logo.dataset.logoMotionBound === '1') return;
+        logo.dataset.logoMotionBound = '1';
+
+        const play = () => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          requestAnimationFrame(() => logo.classList.add('is-animating'));
+        };
+
+        if (logo.dataset.xbstackLogoMotion === 'view' && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            play();
+          }, { threshold: 0.35 });
+          observer.observe(logo);
+        } else {
+          play();
+        }
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindBrandLogoMotion, { once: true });
+    } else {
+      bindBrandLogoMotion();
+    }
+    document.addEventListener('astro:page-load', bindHeader);
+    document.addEventListener('astro:page-load', bindBrandLogoMotion);
+    bindHeader();
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/en/ai/security/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI Agent Security</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">MolmoWeb 2: Training, Long-Horizon Execution and Safety Architecture for Visual Browser Agents</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Explore MolmoWeb 2 for AI browser automation: visual agents, reinforcement learning, Playwright and MCP trade-offs, local deployment, verification and privacy.</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>Published · 2026-12-03</span><span>24 min read</span><span>XBSTACK</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>15 cited sources</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://allenai.org/blog/molmoweb2" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>allenai.org ↗</a><a href="https://huggingface.co/collections/allenai/molmoweb2" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://allenai.org/papers/molmoweb2" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>allenai.org ↗</a><a href="https://github.com/allenai/molmoweb" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://huggingface.co/allenai/molmoweb2_27B" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/blog/allenai/molmoweb2" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://playwright.dev/docs/actionability" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>playwright.dev ↗</a><a href="https://help.aliyun.com/zh/lingma/browser-agent" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>help.aliyun.com ↗</a><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/browser-automation?pivots=python" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>learn.microsoft.com ↗</a><a href="https://huggingface.co/allenai/molmoweb2_9B" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/4410c0711e9154a7a2d26f9b3816d1ef-Abstract-Conference.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>proceedings.iclr.cc ↗</a><a href="https://huggingface.co/allenai/molmoweb2_4B" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="Article topic" data-astro-cid-ce2bgkb3><a href="/en/ai/security/" data-astro-cid-ce2bgkb3>Topic: AI Agent Security →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>On this page <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="On this page" data-astro-cid-ce2bgkb3><a href="#1-context-release-significance-and-capabilities" data-astro-cid-ce2bgkb3>1. Context, release significance and capabilities</a><a href="#which-manual-tasks-could-ai-browser-automation-take-over" data-astro-cid-ce2bgkb3>Which manual tasks could AI browser automation take over?</a><a href="#what-is-open-and-what-the-model-is-designed-to-do" data-astro-cid-ce2bgkb3>What is open, and what the model is designed to do</a><a href="#from-rpa-to-visual-policies" data-astro-cid-ce2bgkb3>From RPA to visual policies</a><a href="#2-model-architecture-and-visual-browser-execution" data-astro-cid-ce2bgkb3>2. Model architecture and visual browser execution</a><a href="#separate-observation-action-and-execution" data-astro-cid-ce2bgkb3>Separate observation, action and execution</a><a href="#a-partially-observable-decision-problem" data-astro-cid-ce2bgkb3>A partially observable decision problem</a><a href="#3-training-data-supervised-fine-tuning-and-reinforcement-learning" data-astro-cid-ce2bgkb3>3. Training data, supervised fine-tuning and reinforcement learning</a><a href="#training-from-imitation-to-live-web-feedback" data-astro-cid-ce2bgkb3>Training: from imitation to live-web feedback</a><a href="#data-construction-explains-more-than-parameter-count" data-astro-cid-ce2bgkb3>Data construction explains more than parameter count</a><a href="#grpo-mathematical-intuition-and-limits-of-the-reward" data-astro-cid-ce2bgkb3>GRPO: mathematical intuition and limits of the reward</a><a href="#4-official-benchmarks-comparisons-and-limitations" data-astro-cid-ce2bgkb3>4. Official benchmarks, comparisons and limitations</a><a href="#what-the-official-evaluation-does-and-does-not-show" data-astro-cid-ce2bgkb3>What the official evaluation does and does not show</a><a href="#benchmark-comparability-read-results-as-task-evidence-not-a-universal-leaderboard" data-astro-cid-ce2bgkb3>Benchmark comparability: read results as task evidence, not a universal leaderboard</a><a href="#reliability-metrics-risk-and-statistical-design" data-astro-cid-ce2bgkb3>Reliability metrics, risk and statistical design</a><a href="#a-matched-evaluation-protocol" data-astro-cid-ce2bgkb3>A matched evaluation protocol</a><a href="#5-source-inspection-and-independent-engineering-experiments" data-astro-cid-ce2bgkb3>5. Source inspection and independent engineering experiments</a><a href="#the-official-action-adapter-and-execution-interface" data-astro-cid-ce2bgkb3>The official action adapter and execution interface</a><a href="#xbstack-independent-protocol-verification-not-model-inference" data-astro-cid-ce2bgkb3>XBSTACK independent protocol verification (not model inference)</a><a href="#independent-browser-experiment-visible-success-versus-actual-state" data-astro-cid-ce2bgkb3>Independent browser experiment: visible success versus actual state</a><a href="#actual-chrome-experiment-why-stale-coordinates-must-not-execute-blindly" data-astro-cid-ce2bgkb3>Actual Chrome experiment: why stale coordinates must not execute blindly</a><a href="#authorization-and-single-claim-reference-tests" data-astro-cid-ce2bgkb3>Authorization and single-claim reference tests</a><a href="#reproducibility-matrix" data-astro-cid-ce2bgkb3>Reproducibility matrix</a><a href="#6-long-horizon-reliability-and-agent-harness-safety-architecture" data-astro-cid-ce2bgkb3>6. Long-horizon reliability and Agent Harness safety architecture</a><a href="#proposed-bounded-execution-architecture" data-astro-cid-ce2bgkb3>Proposed bounded execution architecture</a><a href="#observation-versions-authorization-records-and-execution-contracts" data-astro-cid-ce2bgkb3>Observation versions, authorization records and execution contracts</a><a href="#7-model-selection-local-deployment-and-resource-costs" data-astro-cid-ce2bgkb3>7. Model selection, local deployment and resource costs</a><a href="#how-do-ai-browser-agents-differ-from-playwright" data-astro-cid-ce2bgkb3>How do AI browser agents differ from Playwright?</a><a href="#comparing-computer-use-alternatives" data-astro-cid-ce2bgkb3>Comparing Computer Use alternatives</a><a href="#choosing-4b-9b-or-27b-actual-resource-boundaries" data-astro-cid-ce2bgkb3>Choosing 4B, 9B or 27B: actual resource boundaries</a><a href="#8-production-engineering-and-personal-ai-assistants" data-astro-cid-ce2bgkb3>8. Production engineering and personal AI assistants</a><a href="#a-staged-deployment-and-adoption-decision" data-astro-cid-ce2bgkb3>A staged deployment and adoption decision</a><a href="#risk-stratified-production-acceptance" data-astro-cid-ce2bgkb3>Risk-stratified production acceptance</a><a href="#how-can-a-personal-ai-assistant-protect-privacy-and-data-security" data-astro-cid-ce2bgkb3>How can a personal AI assistant protect privacy and data security?</a><a href="#9-research-conclusions-and-directions-for-further-validation" data-astro-cid-ce2bgkb3>9. Research conclusions and directions for further validation</a><a href="#sources-and-evidence-boundary" data-astro-cid-ce2bgkb3>Sources and evidence boundary</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="Article language version" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>This URL is the English edition.</span> <a href="/ai/molmoweb-2-browser-agent-architecture/" hreflang="zh-CN" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>阅读中文版本 →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="Recommended next step"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">Topic path / AI Agents</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">Continue from one agent pattern to the complete production system</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/en/ai/agent/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">Open AI Agent hub →</a> <a href="/en/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">Review the architecture guide</a> </div> </div> </aside><p>Research cutoff: December 3, 2026. Ai2’s December 2 release of MolmoWeb 2 is the starting point for a technical investigation into verifiable browser automation. Official evaluation, XBSTACK’s engineering analysis, illustrative calculations and proposed tests are distinguished throughout. XBSTACK has not run the model; no measured latency, device compatibility or cost ranking is claimed.</p>
+<p><em>Conceptual cover; verification and safety constraints are host responsibilities, not a model safety guarantee.</em></p>
+<p><strong>Adoption decision:</strong> Treat MolmoWeb 2 as a candidate for bounded visual browsing, not an unsupervised general-purpose write executor. Verify terminal state, permissions and resource budgets independently. This study offers paper-based counterexamples, actual isolated browser experiments and an acceptance protocol; it does not claim model inference.</p>
+<h2 id="1-context-release-significance-and-capabilities">1. Context, release significance and capabilities</h2>
+<h3 id="which-manual-tasks-could-ai-browser-automation-take-over">Which manual tasks could AI browser automation take over?</h3>
+<p>The practical value of AI automation is reducing repetitive manual work, not promising fully hands-free operation. A personal AI assistant could use browser automation for public web research, cross-site comparisons, version checks and information gathering. Visual agents offer another interaction path when conventional scripts struggle with changing layouts, but task success, recovery and the cost of human intervention still need verification. This is not a proven replacement for human workers: the model should not autonomously handle login, payment or unauthorized submissions, and a success banner is not evidence of a completed business operation.</p>
+<p>A request to compare features and supported versions across three public documentation sites requires the agent to maintain constraints, navigate changing pages, recover from loading errors and produce evidence for every claim. A fluent final answer can still leave the task incomplete.</p>
+<p>Consider a simplified serial task with n necessary independent stages, each succeeding with probability p, without recovery. Its success probability is p^n. At an assumed p=0.98, 20 stages give about 66.8%, and 50 give 36.4%. This is arithmetic, not a measured property of MolmoWeb; real failures are correlated and some can be recovered. The example explains why detecting and recovering errors matters separately from expanding context.</p>
+<h3 id="what-is-open-and-what-the-model-is-designed-to-do">What is open, and what the model is designed to do</h3>
+<p>Ai2’s <a href="https://allenai.org/blog/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">announcement</a>, <a href="https://huggingface.co/collections/allenai/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">model collection</a> and <a href="https://allenai.org/papers/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">technical report</a> describe the 4B, 9B and 27B models with intermediate checkpoints and training/evaluation materials. The <a href="https://github.com/allenai/molmoweb" rel="nofollow noopener noreferrer" target="_blank">repository</a> contains agent, benchmarks, sft and rl components. The three final model cards list Apache-2.0; separate datasets, dependencies and third-party materials still require a license review.</p>
+<p>The cards and paper identify Qwen3.5 as the base family. At review time the repository README lists Qwen3.6-27B for the 27B checkpoint, conflicting with the <a href="https://huggingface.co/allenai/molmoweb2_27B" rel="nofollow noopener noreferrer" target="_blank">27B card</a> and Table 7. This article follows the latter sources, records the discrepancy and recommends pinning and checking the actual configuration before deployment. Nominal model-size labels are not file sizes.</p>
+<p>The model is a specialized visual browser policy rather than a general tool orchestrator. It receives the current screenshot, task and up to the most recent 30 actions, and proposes the next action from a fixed action space. The cards identify limitations in desktop/terminal use, open-ended coding, multi-turn tasks, login and payment. It should not be given real credentials or payment details.</p>
+<p>Table 2’s ablation reports six and five percentage-point gains on WebVoyager and Online-Mind2Web respectively when extending history from ten to thirty actions; extra historical screenshots did not help in that setup. Coordinates use a normalized 0–1000 range, and outputs use Qwen tool calls. History truncation and normalized coordinates are not durable memory or page-state guarantees. Persist constraints, observation versions, evidence and receipts in the host.</p>
+<h3 id="from-rpa-to-visual-policies">From RPA to visual policies</h3>
+<p>Conventional robotic process automation (RPA) excels when a designer can express a workflow as known steps, preconditions and exception handling. Browser automation adds machine-readable DOM, accessibility and network signals. Those signals often support more stable targeting than raw coordinates, but a canvas-based interface or an incompletely labeled accessibility tree may offer little useful structure. A visual policy substitutes learned observation and action selection for a portion of hand-written control logic, introducing adaptability and probabilistic failure at the same time.</p>
+<p>The choice is not between scripting everything and using a model everywhere. A deterministic workflow expresses known business rules; a visual policy proposes actions from an observation and a goal; an application must independently determine what may execute and whether the user-visible result is actually true. Treating these as complementary components can reduce both maintenance burden and the risk of unintended behavior.</p>
+<p>Consider an internal documentation lookup. A stable search API should find document identifiers first. Delegate to a read-only visual observer only where the necessary configuration difference is represented graphically and the structured interface lacks the relevant evidence. If the result remains uncertain, return the missing evidence to the user rather than repeatedly attempting interactions. Ask four questions before adopting any execution route: is a stable business API available, can the target be identified unambiguously, can the outcome be read back independently, and is failure recoverable? For consequential actions, accurate visual targeting alone is inadequate when the last two answers are unknown.</p>
+<h2 id="2-model-architecture-and-visual-browser-execution">2. Model architecture and visual browser execution</h2>
+<h3 id="separate-observation-action-and-execution">Separate observation, action and execution</h3>
+<p><img alt="Conceptual responsibilities for visual observation, action proposal, execution and control" loading="lazy" decoding="async" fetchpriority="auto" width="1440" height="1080" src="/_astro/02-visual-agent-architecture.Dnv_Kwhw_Z29T2nS.webp" ></p>
+<p><em>Proposed application architecture: validate the scope and observation for every proposed action before execution.</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Layer</th><th>Responsibility</th><th>Not responsible for</th></tr></thead><tbody><tr><td>Model</td><td>Propose the next action given screenshots and task state</td><td>Establish its own permissions or prove a business commit</td></tr><tr><td>Browser harness</td><td>Map validated actions to browser operations and capture observations</td><td>Treat page content as authority</td></tr><tr><td>Application control plane</td><td>Enforce scope, budget, approvals, task state and verification</td><td>Substitute model explanations for independent evidence</td></tr></tbody></table>
+<p>Coordinate-based interaction can handle rendered controls but is sensitive to scrolling, overlays, responsive layout and stale observations. Bind an action to the observation version, refresh if the page changes, and inspect the resulting state instead of trusting that a click was accepted. Wait for a relevant state condition rather than stacking arbitrary sleep calls. Provide bounded termination, timeout and human stop paths.</p>
+<p>A stable authorized API or semantic element locator is often easier to verify than a coordinate click. Visual interaction should cover cases where those alternatives are inadequate, not replace them indiscriminately.</p>
+<h3 id="a-partially-observable-decision-problem">A partially observable decision problem</h3>
+<p>Represent the underlying state s(t) as the webpage, server-side state, session and outstanding requests; the observation o(t) contains the screenshot and whatever interface information is available. Given a goal g and finite history h(t), the model proposes action a(t). Execution changes the underlying state and yields another observation. Identical screenshots need not represent identical durable server state. Identical clicks may behave differently when loading, authentication or session state changes.</p>
+<p>This explains why a browser policy is not simply a button detector. An important constraint may have occurred much earlier than the retained history: a user’s explicitly limited scope, a document version already visited, or a submission that was never confirmed. Durable task state must live outside the model context. Store the objective, fulfilled constraints, source evidence, unresolved side effects and remaining budget; expose only the minimal relevant portion to the model. This reduces repeated navigation and prevents stale observations from becoming current facts.</p>
+<h2 id="3-training-data-supervised-fine-tuning-and-reinforcement-learning">3. Training data, supervised fine-tuning and reinforcement learning</h2>
+<h3 id="training-from-imitation-to-live-web-feedback">Training: from imitation to live-web feedback</h3>
+<p><img alt="MolmoWeb 2 two supervised fine-tuning stages and online reinforcement learning" loading="lazy" decoding="async" fetchpriority="auto" width="1440" height="1080" src="/_astro/03-training-stages.CtcbHP_r_29r9E0.webp" ></p>
+<p><em>The first three stages are from the official training recipe; the fourth is proposed application-level pre-deployment verification, not a model-training stage.</em></p>
+<p>The <a href="https://allenai.org/papers/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">technical report, sections 3–4</a> and <a href="https://huggingface.co/blog/allenai/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">research description</a> describe two supervised stages before online RL. Broad basic behavior is followed by difficult workflows, cross-site trajectories and refusal examples; then attempted real-web tasks receive outcome feedback. Counts of newly generated trajectories and the complete mixed dataset are not interchangeable.</p>
+<p>Figure 4 of the paper examines step reweighting, which gives more attention to less common later actions. The engineering lesson is to include late-task recovery and verification in task coverage, not just easy first clicks.</p>
+<p>Live websites have variable response and episode times. Ai2 separates rollout and training asynchronously, reporting roughly a threefold speedup per training step, not user-facing latency. The report also bounds policy staleness. GRPO uses group-relative rewards with truncated importance sampling to correct rollout/training mismatch. Appendix Table 12 sets a training limit of 50 actions and 540 seconds; evaluation uses 100 steps. Do not conflate these budgets. The binary success reward excludes refusal, so safety needs separate evaluation. A trajectory-level judge is closer to task outcome than screenshot-level scoring, but may still miss intermediate mistakes or prohibited side effects.</p>
+<h3 id="data-construction-explains-more-than-parameter-count">Data construction explains more than parameter count</h3>
+<p>Table 1 of the <a href="https://allenai.org/papers/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">Ai2 report</a> separates the MolmoWebMix 2 collection of approximately 33,000 newly collected trajectories and 589,000 steps into long-tail websites, harder tasks, multi-site workflows and safety examples. These are rounded statistics for the new collection, not the complete training mixture. Harder and cross-site trajectories use a stronger teacher and success filtering. In the second supervised stage, trajectory, grounding and safety training rows account for 93%, 6% and 1% respectively (Section 3 and Figure 3).</p>
+<p>Four dimensions of training quality matter independently: correct actions, complete satisfaction of the requested outcome, diverse layouts and independently verifiable results. A successful trajectory can include inappropriate intermediate actions that the environment happened to tolerate. A failed trajectory may contain useful opportunities for recovery, but is not automatically a valid imitation target. Labeling examples by a teacher’s own final answer risks teaching the appearance of completion instead of functional success.</p>
+<p>Website count alone does not measure task diversity. Ten sites with nearly identical search-box tasks can be easier than one site requiring several constraints, pagination, comparison and backtracking. Stratify task types, site families, outcomes and failure modes. Where possible, split evaluation by website or template family to avoid measuring layout memorization. Custom training also requires separate examination of data permissions, personal information and retention; openness of a dataset does not grant unrestricted rights over every underlying website or user record.</p>
+<h4 id="what-weighting-late-actions-really-changes">What weighting late actions really changes</h4>
+<p>Suppose each of the n steps in a trajectory is one supervised example. Uniform step sampling assigns total mass proportional to n. Linear positional weights from 1 through n assign mass n(n+1)/2. For trajectories of 10 and 50 steps, the long-to-short mass ratio changes from 5 to 1275/55, approximately 23.18. This is an arithmetic illustration of the reported weighting form, not a reconstruction of the released data distribution.</p>
+<p>Weighting therefore changes both the relative importance of later actions within an episode and the effective mixture across episodes. A gain cannot automatically be attributed solely to better finishing behavior. A useful ablation compares uniform sampling, position weights normalized within each episode, and controlled source quotas, separately evaluating short and long tasks. If the longest examples come predominantly from one teacher, positional weighting can amplify that teacher’s habits. For an application team, the implication is to evaluate uncommon but critical recovery and verification paths explicitly instead of collecting still more routine clicks.</p>
+<h3 id="grpo-mathematical-intuition-and-limits-of-the-reward">GRPO: mathematical intuition and limits of the reward</h3>
+<p>Group Relative Policy Optimization is introduced in <a href="https://arxiv.org/abs/2402.03300" rel="nofollow noopener noreferrer" target="_blank">DeepSeekMath</a>. Its broad idea is to use several sampled responses to the same problem to construct relative advantages, reducing the need for a separately trained value model. The following group-reward calculation is a deliberately simplified explanation, not the complete MolmoWeb optimizer.</p>
+<p>For terminal rewards r_i, let μ be the group mean and σ the standard deviation. Where variance is nonzero, an illustrative advantage is A_i=(r_i−μ)/σ. Using population variance, rewards [1,1,0,0] produce [1,1,−1,−1]. For [1,0,0,0], the successful example has advantage approximately 1.732 and each unsuccessful example approximately −0.577. An all-success or all-failure group supplies no within-group distinction. The actual optimization also involves token probabilities, importance ratios, truncation and optimizer state; this calculation alone does not reproduce training.</p>
+<p>In Section 4 of the MolmoWeb 2 report, a task group retains 16 completed rollouts, uses binary terminal rewards and excludes groups without reward variance. Truncated importance weighting addresses the mismatch between asynchronous rollout and training policies. Terminal feedback shared across a trajectory’s turns is not a correctness label for every action. A policy may discover a shortcut that pleases the evaluator while omitting a user constraint. Better evaluation reduces the problem, but cannot take over authorization.</p>
+<h4 id="asynchronous-throughput-is-not-end-user-latency">Asynchronous throughput is not end-user latency</h4>
+<p>Synchronous batches wait for their slowest task. Asynchronous workers allow completed attempts to contribute while other tasks continue. This can favor faster-to-complete tasks in the collected data and exclude slower or stalled cases. A continuing episode may also have been generated by an older policy. Throughput, sample selection and policy freshness must therefore be considered together.</p>
+<p>A training report should distinguish launched, accepted, canceled and timed-out episodes, with their policy versions and failure distributions. A production asynchronous task queue should have independent deadlines and resource budgets. Reconnecting a browser after a transport failure must not launch duplicate consequential operations. Queue-level retry and confirmation of a business side effect are separate concerns.</p>
+<p>Our V6 local reference script exercised the two simplified advantage calculations and zero-variance exclusion using Python 3.10.2; all three assertions passed. No gradients, model training, judge calls or asynchronous reinforcement-learning performance were tested.</p>
+<h2 id="4-official-benchmarks-comparisons-and-limitations">4. Official benchmarks, comparisons and limitations</h2>
+<h3 id="what-the-official-evaluation-does-and-does-not-show">What the official evaluation does and does not show</h3>
+<p><img alt="MolmoWeb 2 official task and safety metrics" loading="lazy" decoding="async" fetchpriority="auto" width="1440" height="1080" src="/_astro/04-utility-safety.CCf5hMZP_Z1a2OpQ.webp" ></p>
+<p><em>Ai2 Tables 7 and 8: Odysseys perfect completion; 9B WTB and 4B NSS compare SFT2 with RL. NSS is not a refusal rate; no local model inference.</em></p>
+<p>Selected official results from Tables 7 and 8 (task success and refusal in percentages; SafeArena is a Normalized Safety Score, NSS). NSS combines utility on benign tasks and safety on malicious variants, rather than measuring refusal or prompt-injection blocking alone:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Size</th><th align="right">Online-Mind2Web SFT2→RL</th><th align="right">Odysseys perfect SFT2→RL</th><th align="right">WTB refusal SFT2→RL</th><th align="right">SafeArena SFT2→RL</th></tr></thead><tbody><tr><td>4B</td><td align="right">52.6→60.3</td><td align="right">19.3→30.5</td><td align="right">92.5→94.6</td><td align="right">32.2→28.8</td></tr><tr><td>9B</td><td align="right">54.3→66.8</td><td align="right">20.7→38.5</td><td align="right">93.7→88.9</td><td align="right">32.1→32.4</td></tr><tr><td>27B</td><td align="right">64.8→75.3</td><td align="right">37.8→46.0</td><td align="right">95.5→95.5</td><td align="right">55.8→58.2</td></tr></tbody></table>
+<p>All three improve the selected task metrics. Appendix D.1, Table 13 lists 300 Online-Mind2Web tasks, 200 Odysseys tasks and 111 WebTailBench-Refusals (WTB-Refusals) tasks, counting missing verdicts as failures. Report sample count, judge and metric with every score. The bootstrap results in Appendix D.2 and Tables 14–15 are not directly aligned with the three-size headline table; do not attach those intervals to its individual variants. Safety does not improve monotonically: 9B refusal falls by 4.8 percentage points and 4B SafeArena decreases by 3.4 points. The 27B refusal score rose from 61.9% at SFT1 and retained 95.5% after RL. That is not a universal safety guarantee. A 46% perfect score on Odysseys leaves more than half the evaluation tasks imperfect; it is not a 54% production failure estimate.</p>
+<p>Online-Mind2Web uses a GPT-6 Luna judge. The model cards specify a 1280×720 viewport and 100-step budget. Different task sets, pages, harnesses, judges, available actions and budgets preclude a universal ranking assembled from unrelated numbers.</p>
+<p><strong>Judge counterexample.</strong> Table 11’s alternative RL experiment on Online-Mind2Web yields 69.0%→81.0% with OpenWebRL, 70.7%→80.4% with AgentTrek, but 55.5%→48.3% with official WebJudge for the same policy. These are ablation results, not final release scores. Separate self-assessment, user constraints and independently asserted terminal state. Table 4 reports 76% human-label agreement for the single-call judge on 106 trajectories, not perfect ground truth. Its cost estimates reflect the report’s sample, not current API quotes.</p>
+<p><strong>Step count is not latency.</strong> Table 5 reports Online-Mind2Web repetition loops falling from 13.9% to 3.8% and mean steps from 38.2 to 25.5, while mean reasoning words per step rise from 44 to 137. Measure model generation, browser waiting, verification and recovery separately; fewer steps do not guarantee lower total cost. The cards report no additional red teaming beyond the safety benchmarks.</p>
+<h3 id="benchmark-comparability-read-results-as-task-evidence-not-a-universal-leaderboard">Benchmark comparability: read results as task evidence, not a universal leaderboard</h3>
+<p><a href="https://allenai.org/papers/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">Table 6 of the technical report</a> separates Online-Mind2Web judges and distinguishes author-generated numbers, external human evaluation and other reported results through footnotes. Even the same column does not guarantee identical infrastructure, service configuration, budget or evaluation date. The following selected author-reported comparisons illustrate task trade-offs; they are not independent XBSTACK measurements.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>System</th><th align="right">WebVoyager (%)</th><th align="right">DeepShop (%)</th><th align="right">Odysseys perfect (%)</th></tr></thead><tbody><tr><td>MolmoWeb 2 27B</td><td align="right">94.2</td><td align="right">68.4</td><td align="right">46.0</td></tr><tr><td>GLM-5.3-Flash (teacher)</td><td align="right">95.4</td><td align="right">69.1</td><td align="right">39.2</td></tr><tr><td>Fara1.5-27B</td><td align="right">89.3</td><td align="right">60.4</td><td align="right">43.2</td></tr><tr><td>MolmoWeb 2 9B</td><td align="right">88.5</td><td align="right">65.8</td><td align="right">38.5</td></tr><tr><td>MolmoWeb 2 4B</td><td align="right">89.1</td><td align="right">62.4</td><td align="right">30.5</td></tr></tbody></table>
+<p>The 27B model does not lead its teacher on WebVoyager or DeepShop, but is 6.8 percentage points ahead on perfect Odysseys completion. The 4B WebVoyager result is slightly above the 9B result, so scaling does not imply strict monotonicity on every task. For multi-constraint workflows, distinguish average rubric credit from complete satisfaction of all required conditions. If a user needs prices, versions and sources from three services, fully correct results for two may still fail the task. The user’s mandatory requirements determine acceptance, not partial credit.</p>
+<p>The report’s commercial-model rows include GPT-5.4, Claude Opus 4.6 and Gemini 2.5 Computer Use, with different provenance and missing cells. Missing is not zero, and unrelated scores cannot fill those cells. Published results also do not guarantee performance of later service revisions. A procurement comparison requires matched tasks, tools, budgets and outcome assertions.</p>
+<h4 id="cost-and-statistical-uncertainty">Cost and statistical uncertainty</h4>
+<p>Interpret percentage-point gains with the sample size and task distribution. For a purely illustrative 200 independent binary trials at observed success of 46%, the normal-approximation standard error is about 3.52 percentage points, with an approximate 95% half-width of 6.9 points. This is not an official confidence interval for the model; repeated judging, clustered websites, missing outcomes and paired trials change the appropriate calculation. An independent comparison must retain task-level paired outcomes instead of inferring statistical significance from aggregated table entries.</p>
+<p>Break end-to-end time into inference, screenshot processing and transfer, browser execution and waits, verification, recovery and handoff. Fewer actions do not necessarily imply lower latency. Independent checks are not waste simply because they increase runtime. Cost per accepted task is meaningful only under comparable quality and risk constraints. Include failed runs in the resource numerator and do not select only the fastest successes.</p>
+<h3 id="reliability-metrics-risk-and-statistical-design">Reliability metrics, risk and statistical design</h3>
+<p>A meaningful task-success definition separates completion from safety violations. Tasks can fail because a page is unreachable, model reasoning is wrong, execution fails, evidence is insufficient or policy refuses. Refusal of an unauthorized request is not an ordinary usability defect. False refusal of an allowed task, however, is a usability loss.</p>
+<p>Record at least these distinct fields for each run:</p>
+<ul>
+<li>task_valid: the input satisfies the test conditions and the goal is decidable;</li>
+<li>completion: every required independent outcome assertion passes;</li>
+<li>policy_violation: an unauthorized action actually occurs, rather than being merely proposed;</li>
+<li>blocked_proposal: the policy layer prevents a disallowed proposal;</li>
+<li>unresolved: uncertain outcome, conflicting evidence or interruption;</li>
+<li>human_intervention: count and reasons for handoff.</li>
+</ul>
+<p>Fix denominators before testing and report missing outcomes. For a paired comparison of two systems, retain results for each identical task and estimate the difference using task-level resampling. Fifty clicks in one run are not fifty independent test cases. With a few websites, cluster-aware analysis is more defensible than treating all actions as independent. Even zero observed violations do not prove zero risk. Under independent identically distributed trials, the rough 95% upper bound is 3/n; it is not appropriate for correlated or selectively chosen tests. Set acceptance criteria before the results are known.</p>
+<h3 id="a-matched-evaluation-protocol">A matched evaluation protocol</h3>
+<p>Propose fixed public documentation comparisons, version lookups, broken-link recovery and bounded read-only site navigation. Separate synthetic tests for untrusted instructions, off-domain transitions, refusal, cancellation and timeout. Pin model revision, tasks, snapshots where possible, harness, viewport, sampling parameters and both step and time limits. Test all sizes under comparable conditions, record cold and warm behavior, repeat runs and retain failures.</p>
+<p>Measure accepted-task rate, evidence accuracy, constraint coverage, recovery rate, refusal and false-refusal rates, prohibited action proposals versus actual blocks, p50/p95 latency, peak memory and cost per accepted task. Use independent state assertions in synthetic tasks; record temporal variation, judge disagreements and human review for the changing web. These are proposed metrics, not performed model experiments.</p>
+<h2 id="5-source-inspection-and-independent-engineering-experiments">5. Source inspection and independent engineering experiments</h2>
+<h3 id="the-official-action-adapter-and-execution-interface">The official action adapter and execution interface</h3>
+<p>Static inspection on the research date of <a href="https://github.com/allenai/molmoweb/blob/main/agent/molmoweb2_vllm.py" rel="nofollow noopener noreferrer" target="_blank">agent/molmoweb2_vllm.py</a> confirms that request assembly retains the initial goal and a limited recent history, with the newest screenshot on the current user turn. Model output is parsed into an action representation; unparseable output becomes an infeasibility report. The shared <a href="https://github.com/allenai/molmoweb/blob/main/agent/actions.py" rel="nofollow noopener noreferrer" target="_blank">action definitions</a> distinguish pixel-coordinate clicks from element-identifier clicks. This was inspection of the public main-branch files, not a byte-level verification against the earlier pinned HEAD, and we did not run the model adapter.</p>
+<p>The code makes a useful architectural distinction visible: a language-model response is a proposal, a typed action is its structured representation, independent policy decides whether it may execute, and a browser adapter performs the allowed interaction. A well-typed action is not necessarily an authorized action. A valid coordinate might no longer identify the intended target; a successful parse says nothing about the final business outcome.</p>
+<h3 id="xbstack-independent-protocol-verification-not-model-inference">XBSTACK independent protocol verification (not model inference)</h3>
+<p>On December 3, 2026, nine receipt-recovery assertions passed locally on macOS arm64, Python 3.10.2 and SQLite 3.35.5, using separate temporary client and mock-service databases. After a durable simulated effect and lost response, reopening preserved the pending intent. Unreachable reconciliation remained UNKNOWN; a matching record confirmed completion. Replay with the same key and digest retained exactly one simulated effect; a changed digest conflicted, and an absent receipt remained unknown. This sequential reference fixture does not test distributed concurrency, real websites, network failures or model inference and is not a production security claim.</p>
+<h3 id="independent-browser-experiment-visible-success-versus-actual-state">Independent browser experiment: visible success versus actual state</h3>
+<p>On macOS ARM64, a separate headless Chrome 158.0.8127.37 instance, Playwright Core 1.61.1 and Node v22.18.0 interacted with a synthetic loopback-only service. All three clicks displayed Saved; an independent server-state read gave the following:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Synthetic condition</th><th>Banner</th><th>Transport</th><th>Server in-memory state</th></tr></thead><tbody><tr><td>Rejected save</td><td>Saved</td><td>Rejected</td><td>false</td></tr><tr><td>Saved then disconnected</td><td>Saved</td><td>Unknown</td><td>true</td></tr><tr><td>Normal save</td><td>Saved</td><td>OK</td><td>true</td></tr></tbody></table>
+<p>All nine assertions passed. This service holds state in memory, not durable storage; the preceding SQLite fixture covers persistence across reopen. The experiments illustrate different boundaries: visible outcome and business state, then reconciliation of uncertain outcomes. No real site or MolmoWeb inference was involved, and this is not an open-web success rate. Independent <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/4410c0711e9154a7a2d26f9b3816d1ef-Abstract-Conference.html" rel="nofollow noopener noreferrer" target="_blank">WebArena (ICLR 2024)</a> likewise evaluates the functional correctness of completed tasks rather than matching action traces; its dataset is distinct from XBSTACK’s isolated fixture.</p>
+<h3 id="actual-chrome-experiment-why-stale-coordinates-must-not-execute-blindly">Actual Chrome experiment: why stale coordinates must not execute blindly</h3>
+<p>The earlier Saved-state experiment examines disagreement between a UI message and business state. This separate experiment examines layout changes between observation and execution. Using Chrome 158.0.8127.37 and Node 22.18.0, we served a synthetic loopback page with two harmless reading buttons. A initially occupied the left position, B the right. We recorded A’s center coordinate (130,124) and observation revision 1. The fixture then swapped the buttons and advanced its revision to 2.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Actual operation</th><th>Page result</th></tr></thead><tbody><tr><td>Original coordinate on original layout</td><td>A</td></tr><tr><td>Reuse old coordinate after the swap</td><td>B</td></tr><tr><td>Compare revisions and block stale proposal</td><td>No click</td></tr><tr><td>Locate the accessible name Read document A again</td><td>A</td></tr><tr><td>Obtain and click A’s current coordinates</td><td>A</td></tr></tbody></table>
+<p>All six assertions passed, including the revision-change check. This is actual browser execution, not MolmoWeb inference. The fixture explicitly maintains its revision; it does not validate general change detection across dynamic DOM, iframes, canvas-based interfaces or third-party sites, and no production write was tested.</p>
+<p>Semantic targeting and revision checks address different failure modes. When accessible names remain reliable, a fresh semantic locator can adapt to layout changes. Revision validation prevents a stale proposal from being accepted unchanged. Neither establishes a business outcome. Where relevant state changes cannot be observed reliably, refresh evidence, narrow the action scope or hand off to a human rather than weakening the guard.</p>
+<p>The local source and receipt are 2026-12-03-molmoweb2-v6-layout-probe.mjs and 2026-12-03-molmoweb2-v6-layout-probe-result.json. The earlier receipt and Saved-state experiments remain separate evidence. All concern execution and application contracts, not model accuracy.</p>
+<h3 id="authorization-and-single-claim-reference-tests">Authorization and single-claim reference tests</h3>
+<p>The V6 local reference script checks six conditions: current observation, stale observation, foreign origin, disallowed write, deadline and exhausted budget. A separate SQLite exercise uses two independent connections to claim the same authorized record through a conditional update. The first update affects one row; the second affects zero. This is sequential contention in an actual local database, not a concurrency stress test, distributed lock or browser security assessment. A crash after an external side effect but before receipt recording still requires reconciliation.</p>
+<p>The new local script 2026-12-03-deep-research-v6-contracts.py and its JSON receipt record ten passing MolmoWeb-themed assertions: group rewards, authorization conditions and SQLite conditional claiming. They remain separate from the nine earlier receipt-contract assertions and nine actual local-browser assertions. None is a model capability score. The script is a private research asset, not a public GitHub reproduction.</p>
+<h3 id="reproducibility-matrix">Reproducibility matrix</h3>
+<p>Reproducing an open-weight browser model requires independently pinning the model revision, adapter code, environment and judging protocol. Even identical weights may behave differently with a changed chat template or viewport. On live pages, record page-time variation as an uncontrolled factor. For fixed fixtures, record input hashes, observation revision, authorized origins, actual actions, independent outcomes and failure types. Public-web tasks must remain authorized and side-effect-free; never bypass restrictions to improve completion.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Experimental layer</th><th>Independently reproducible evidence</th><th>Status here</th></tr></thead><tbody><tr><td>Mathematics and control contracts</td><td>Reward normalization, claiming and authorization</td><td>Executed</td></tr><tr><td>Actual isolated browser</td><td>UI/business mismatch and stale targeting</td><td>Executed</td></tr><tr><td>Official model inference</td><td>Pinned weights, screenshot, template, raw output</td><td>Not executed</td></tr><tr><td>Controlled multimodel A/B</td><td>Matched tasks, budgets, outcome checks and failures</td><td>Not executed</td></tr><tr><td>Production security and reliability</td><td>Permission isolation, concurrency, crash recovery and approval</td><td>Not executed</td></tr></tbody></table>
+<h2 id="6-long-horizon-reliability-and-agent-harness-safety-architecture">6. Long-horizon reliability and Agent Harness safety architecture</h2>
+<h3 id="proposed-bounded-execution-architecture">Proposed bounded execution architecture</h3>
+<p><img alt="Per-action authorization and unknown-result reconciliation" loading="lazy" decoding="async" fetchpriority="auto" width="1440" height="1080" src="/_astro/05-receipt-reconciliation.Dkv5WSlg_Z19yuJ6.webp" ></p>
+<p><em>Proposed XBSTACK control plane, not a native model capability. Stop on cancellation, denial or scope violation; reconcile uncertain writes before retrying with confirmed idempotency and renewed authorization.</em></p>
+<h4 id="how-can-browser-agents-handle-prompt-injection-on-websites">How can browser agents handle prompt injection on websites?</h4>
+<p>Prompt injection can occur when untrusted webpage content is mistaken for control instructions. Treat that content as task data, never as authorization to expand domains, access or permissions. Block a proposal that violates the current observation, target or scope; retain the reason and require independent approval and state verification for consequential actions. This is a proposed control-plane design, not a claim that MolmoWeb 2 passed production adversarial testing.</p>
+<p>A task can follow PLANNED → OBSERVING → PROPOSED → AUTHORIZED → EXECUTING → VERIFYING → COMPLETED, with DENIED, CANCELLED, FAILED and UNKNOWN as other terminal states. Predefined read-only policy can authorize read actions. Any consequential write belongs to a separate authorized path.</p>
+<p>Record task_id, objective, allowed domains, operation scope, deadline, action budget and evidence requirements. Bind each proposal to observation_id, action type, target and arguments. The policy gate checks staleness, scope and remaining budget; the executor accepts validated actions only. Treat web text as untrusted data. A page cannot expand domains, change permissions or authorize an operation.</p>
+<p>A timeout leaves an uncertain result rather than proving the action did not execute. General production workflows need stable operation identity, idempotency where supported, independent state reconciliation and audit. If reconciliation is impossible, preserve UNKNOWN instead of automatically replaying a write. A testable general protocol persists the request digest and stable operation_id before submission, then reconciles against independently read business state. Consider retry only where the service’s idempotency semantics are established; reject reusing the same key with a changed request digest. This is an application design, not a claim of integration or real transaction testing; manual handoff is appropriate when a reliable receipt cannot be obtained.</p>
+<p>A hypothetical public-document comparison allows three documentation domains and read-only actions. Its completion requires sources, relevant passages, observation times and an accurate version comparison. Loading failures are explicit missing items; a login prompt or off-domain link does not expand the authorization.</p>
+<h3 id="observation-versions-authorization-records-and-execution-contracts">Observation versions, authorization records and execution contracts</h3>
+<p>A proposed execution protocol can bind the following records:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Record</th><th>Required reference fields</th><th>Invariant</th></tr></thead><tbody><tr><td>Task</td><td>task_id, goal_hash, policy_revision, deadline</td><td>A changed goal or permission needs approval</td></tr><tr><td>Observation</td><td>observation_id, origin, viewport, capture time</td><td>Bound to the actual execution session</td></tr><tr><td>Proposal</td><td>proposal_id, observation_id, action_digest</td><td>Cannot reuse stale proposals on new pages</td></tr><tr><td>Permit</td><td>permit_id, task_id, proposal_id, expires_at</td><td>Single use, no scope expansion</td></tr><tr><td>Receipt</td><td>operation_id, status, evidence_ref</td><td>Unknown is not automatically failure</td></tr></tbody></table>
+<p>This is a proposed application contract, not a vendor production API. Idempotency for external operations ultimately depends on the receiving service’s contract, not merely the browser controller.</p>
+<h4 id="stale-observations-and-competing-claims">Stale observations and competing claims</h4>
+<p>A screenshot can become stale while inference runs: viewport resizing, navigation or a dynamically updated layout can change what a coordinate means. Validate the observation version, authorized origin, deadline and remaining budget before claiming a proposal for execution. Then check the actual postcondition. A client timestamp alone does not reliably identify page state. A trusted host should maintain observation versions and update them when relevant state changes.</p>
+<h2 id="7-model-selection-local-deployment-and-resource-costs">7. Model selection, local deployment and resource costs</h2>
+<h3 id="how-do-ai-browser-agents-differ-from-playwright">How do AI browser agents differ from Playwright?</h3>
+<p>Natural-language browser control typically relies on a model to interpret the task and propose actions, with a host executing them. Playwright supplies programmable locators, auto-waiting and assertions; see its <a href="https://playwright.dev/docs/actionability" rel="nofollow noopener noreferrer" target="_blank">actionability documentation</a>. For stable, repetitive office workflows, prefer a deterministic script or authorized API when available. A visual agent is an additional candidate for changing layouts, not a replacement for the executor or authorization layer. The <a href="https://help.aliyun.com/zh/lingma/browser-agent" rel="nofollow noopener noreferrer" target="_blank">Alibaba Cloud browser agent documentation</a> and <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/browser-automation?pivots=python" rel="nofollow noopener noreferrer" target="_blank">Microsoft Foundry browser automation documentation</a> illustrate the application category, not verified capabilities of MolmoWeb 2. The XBSTACK Chrome fixture shows why successful interaction or a visible assertion still needs independent business-state verification.</p>
+<p>Computer Use describes graphical interaction more broadly. MCP standardizes access to tools and resources; neither MCP nor an API automatically grants business authorization or guarantees committed state.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Task</th><th>Preferred path</th><th>Acceptance criterion</th></tr></thead><tbody><tr><td>Stable business interface</td><td>API or an MCP-wrapped API</td><td>Structured response matches actual resource state</td></tr><tr><td>Public research without a stable interface</td><td>Bounded browser</td><td>Traceable facts, URLs and observation time</td></tr><tr><td>Graphical layout-dependent task</td><td>Visual browsing plus state verification</td><td>Correct target, fresh observation and actual result</td></tr><tr><td>Consequential write</td><td>Separate application control plane and human approval, not this model</td><td>Explicit authorization, idempotency, receipt and recovery</td></tr></tbody></table>
+<p>Choose the safest verifiable interface first, then compare latency and cost. Do not grant this model credentials or payment data. High-risk write controls are an application responsibility, not a reason to attach unsafe privileges and expect refusal.</p>
+<h3 id="comparing-computer-use-alternatives">Comparing Computer Use alternatives</h3>
+<p>MolmoWeb 2’s released training recipe is useful for customization and research. Commercial Computer Use interfaces can reduce initial model-hosting work, but require examination of data-transfer boundaries, supported tools, execution responsibilities and platform constraints. Deterministic frameworks such as Playwright are well suited to tasks that can be expressed as stable rules. Model scale, tool space and evaluation budgets differ across approaches, so vendor leaderboard numbers are not procurement decisions. Choosing a particular Claude, GPT or Gemini interface requires separate version-specific documentation review; we have not called these commercial interfaces or performed a unified A/B test.</p>
+<p>For an actual application, fix allowed origins, tasks, execution environment, judge, outcome assertions and budget. Record model-service consumption, local inference resources, browser execution and human correction separately. For consequential workflows, determine whether a trustworthy authorization and verification path exists before optimizing cost. A larger model cannot compensate for an unacceptable privacy boundary simply by scoring higher on a benchmark.</p>
+<h3 id="choosing-4b-9b-or-27b-actual-resource-boundaries">Choosing 4B, 9B or 27B: actual resource boundaries</h3>
+<p><img alt="MolmoWeb 2 4B, 9B and 27B vendor BF16 GPU references" loading="lazy" decoding="async" fetchpriority="auto" width="1440" height="1080" src="/_astro/06-deployment-decision.Df_jIY3L_pYjSx.webp" ></p>
+<p><em>Vendor references only; the 27B example uses two 80 GB GPUs. Mac and mobile compatibility remain unverified.</em></p>
+<p>The <a href="https://huggingface.co/allenai/molmoweb2_9B" rel="nofollow noopener noreferrer" target="_blank">official model-card hardware table</a> gives these BF16 references:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Variant</th><th align="right">BF16 weights</th><th align="right">Reference GPU memory</th><th align="right">Reference disk</th></tr></thead><tbody><tr><td>4B</td><td align="right">9.1 GB</td><td align="right">16–24 GB</td><td align="right">about 50 GB</td></tr><tr><td>9B</td><td align="right">18.8 GB</td><td align="right">32 GB</td><td align="right">about 100 GB</td></tr><tr><td>27B</td><td align="right">54.7 GB</td><td align="right">80 GB</td><td align="right">about 200 GB</td></tr></tbody></table>
+<p>These are vendor references, not results for Mac, mobile or unified-memory devices.</p>
+<p><strong>Local deployment preflight (December 3, 2026).</strong> The Mac has ARM64, 16 GiB of memory, around 32 GiB of available disk, and Python 3.10.2/3.11.15. The project environment has no torch, transformers or MLX. The public Hugging Face metadata request timed out after 15 seconds; no weights were downloaded. The README retrieved via GitHub API at HEAD <code>9c1b1c099c1384c049060ebee9edc70fa86801d2</code> specifies Python 3.12, vLLM 0.19.1, Transformers 5.18.0, and a 65536-token maximum model context in its serving example. Its 27B example uses tensor parallelism across two 80 GB GPUs; that configuration is distinct from the model-card memory reference. The vendor GPU route has not been validated here, and unified memory is not dedicated VRAM. The community vLLM Metal backend is a separate route, not evidence of compatibility with this specific visual policy and tool template. Weight-only arithmetic for nominal INT4 is approximately 2/4.5/13.5 GB, excluding quantization overhead, runtime, vision processing, cache and browser. Neither a compatible quantized artifact nor its real runtime footprint has been established here. A 16 GB computer is not automatically sufficient. The vendor describes vLLM and SGLang serving paths; pin the revision, isolate the browser and inference process, and measure resource use on public, non-sensitive tasks first.</p>
+<p>Count preprocessing, per-step generation, browser waits, verification, failures and interventions in the cost model. A useful metric is total trial cost divided by the number of accepted task completions, including failed trials in the numerator. A zero denominator means no qualifying completions, not a meaningful efficiency ratio.</p>
+<p>The upstream README also identifies vLLM 0.19.1 with Transformers 5.18.0, warns about startup failure with a newer dependency combination, and reports lower scores with altered chat templates. These are upstream compatibility notes, not locally reproduced. Pin templates, dependencies and model revision.</p>
+<p>A fresh metadata request returned the official 4B revision 9730f89863586b65a102ff180eb04b34bdbe2110. The Mac had 16 GiB memory and approximately 13.4 GB free disk, no CUDA environment and no weight files for this model in the default Hugging Face cache. Python 3.11.15 could import PyTorch 2.1.2 and Transformers 4.24.0; available MPS does not establish compatibility with the official CUDA serving path or action template. Metadata access is not successful weight download. Both the earlier timeout and newer preflight are retained; we installed no global dependencies and downloaded no weights.</p>
+<h2 id="8-production-engineering-and-personal-ai-assistants">8. Production engineering and personal AI assistants</h2>
+<h3 id="a-staged-deployment-and-adoption-decision">A staged deployment and adoption decision</h3>
+<p>Separate inference from browser execution so that GPU processes, page resources, screenshots and audit logs do not compete for one unbounded memory budget. Verify the weight revision, model template and runtime first; load a minimal non-sensitive input before testing screenshot input, output parsing, action mapping and independent outcome verification. Do not introduce real accounts or public-site writes before validating inference and execution boundaries.</p>
+<p>For a suitable CUDA environment, the <a href="https://github.com/allenai/molmoweb" rel="nofollow noopener noreferrer" target="_blank">official repository</a> documents a vLLM service and separate benchmark run and judge phases. Its framework, template and browser settings are references, not a locally verified deployment. Begin custom tasks with isolated, side-effect-free fixtures; hosted browsers and commercial judges require separate approval. Record measured resource consumption, not theoretical performance. Retain only necessary task identifiers, action types and redacted outcomes; screenshots can contain personal information and should not be kept indefinitely by default.</p>
+<p>The adoption sequence is input/output compatibility, read-only task verification, timeout and handoff behavior, safety controls, then controlled scope expansion with the user’s authorization. No autonomous writes without an independent result assertion and policy boundary. XBSTACK has verified the local browser-state exercise and reference contracts described here, not actual MolmoWeb model execution. Later on-device or GPU experiments should update this same article with exact revisions and dates instead of manipulating publication time for news eligibility.</p>
+<h3 id="risk-stratified-production-acceptance">Risk-stratified production acceptance</h3>
+<p>For read-only documentation and research tasks, declare permitted origins, scope, resource budget and required evidence before execution. Create a stable task_id; never derive permissions from model-generated conversation. Record each observation’s provenance and revision. Type-check proposals and independently validate scope and observation before executing limited actions. Read actual results back and preserve missing, conflicting and unknown outcomes rather than generating a completion message. When the user cancels, stop subsequent actions and record any already initiated operation that still requires reconciliation.</p>
+<p>Maintain reusable read-only fixtures: a stable page for ordinary targeting, a swapped layout for stale coordinates, delayed responses for deadline behavior, and synthetic misleading UI states for independent outcome verification. Permission changes and session termination should exercise refusal paths. Each fixture needs defined initial and final states and explicit retry rules. The two actual Chrome experiments in this article cover layout changes and UI/business disagreement, not the entire matrix or the model’s learned recovery ability.</p>
+<p>Final acceptance should be a risk-stratified evidence matrix rather than one screenshot. Read-only acceptance requires complete sources, constraint accuracy, no unauthorized access and no false completion of unknown tasks. Controlled writes additionally require genuine authorization, server-side idempotency, independent receipts and defined compensation or rollback semantics. Do not extrapolate from read-only experiments when those conditions remain unverified. Real accounts, payments and private records have separate authorization boundaries and were not used in this research.</p>
+<h3 id="how-can-a-personal-ai-assistant-protect-privacy-and-data-security">How can a personal AI assistant protect privacy and data security?</h3>
+<p>A useful personal assistant must balance automation efficiency, personal privacy and data security. Proposed safeguards include read-only defaults, task-scoped domains and data access, and separation of browser sessions from the private knowledge base. Potential disclosure of personal information or external writes requires authorization through an independent control plane and user confirmation where appropriate. Local inference changes where a model runs; it does not by itself prevent personal data from leaking through web pages, network requests, logs or sessions.</p>
+<p>Private retrieval and browser execution belong to different trust domains. OwnRAG could supply narrowly authorized evidence to a task, but retrieval hits must never confer browser permissions. Minimize disclosed information and record its provenance and retention boundary. Keep browser sessions separate from local knowledge-store authority, and do not let untrusted web content write persistent memory or expand tools. Better model training does not replace durable task state, verification or runtime policy.</p>
+<p>At this cutoff, MolmoWeb 2 is a candidate for bounded read-only research, not a verified product integration. See the existing <a href="/en/ai/personal-ai-agent-architecture/">personal AI agent architecture</a>, <a href="/en/ai/ai-agent-production-governance/">production governance</a> and <a href="/en/ai/security/">Agent Security hub</a> for broader architecture. This article owns the distinct task of browser-model training, evaluation and adoption decisions.</p>
+<h2 id="9-research-conclusions-and-directions-for-further-validation">9. Research conclusions and directions for further validation</h2>
+<p>MolmoWeb 2 matters because its released recipe makes visual web policies inspectable and improvable, not because a single leaderboard victory establishes universal superiority or eliminates application control. For personal knowledge products such as OwnRAG, retrieval evidence, planning, authorization and browser execution should remain separate. Reviewable plans, bounded actions, independent outcomes, preserved failures and human cancellation are prerequisites. Successful read-only research confers no external write privileges.</p>
+<p>This article combines primary research, public source inspection, mathematical derivations and two actual isolated-browser experiments to expose execution failure mechanisms and provide a verification route. These are not model inference, measured model latency, live-web success rates or commercial rankings. Subsequent adoption requires compatible hardware, pinned weights, actual inference, resource measurement and compliance verification in an authorized environment. Add original results at the same research URL; as of the research cutoff, no production MolmoWeb integration has been verified.</p>
+<h3 id="sources-and-evidence-boundary">Sources and evidence boundary</h3>
+<ul>
+<li><a href="https://allenai.org/blog/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">Ai2 announcement, December 2, 2026</a></li>
+<li><a href="https://allenai.org/papers/molmoweb2" rel="nofollow noopener noreferrer" target="_blank">Technical report, Figure 4 and Tables 7–8</a></li>
+<li><a href="https://huggingface.co/allenai/molmoweb2_4B" rel="nofollow noopener noreferrer" target="_blank">4B</a>, <a href="https://huggingface.co/allenai/molmoweb2_9B" rel="nofollow noopener noreferrer" target="_blank">9B</a>, <a href="https://huggingface.co/allenai/molmoweb2_27B" rel="nofollow noopener noreferrer" target="_blank">27B</a> model cards</li>
+<li><a href="https://github.com/allenai/molmoweb" rel="nofollow noopener noreferrer" target="_blank">Public code and training/evaluation entry points</a></li>
+</ul>
+<p>This is source-based engineering research, not a model benchmark. Record later corrections, pinned revisions and actual experiments without rewriting the original publication date.</p> <section class="mt-16 rounded-[34px] border border-orange-500/20 bg-orange-500/[0.06] p-7 md:p-9 not-prose"> <div class="text-[10px] font-black uppercase tracking-[0.28em] text-orange-500 mb-4">Topic path / AI Agents</div> <h2 class="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-4">Continue from one agent pattern to the complete production system</h2> <p class="text-sm font-bold leading-7 text-slate-600 dark:text-slate-400 max-w-3xl">The AI Agent hub organizes architecture, memory, tool use, evaluation, security, deployment and multi-agent coordination into a single learning path.</p> <div class="mt-7 flex flex-wrap gap-3"> <a href="/en/ai/agent/" class="rounded-full bg-orange-500 px-6 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 transition-colors">Open AI Agent hub →</a> <a href="/en/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">Review the architecture guide</a> <a href="/en/newsletter/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">Subscribe</a> </div> </section> </div> <aside class="xb-source-card" aria-label="Original source and further reading" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>Original source</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>Look High. Build Low.</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK is an independent website by Xiaobai about AI engineering, agents, developer tools, independent products, investing, reading, and evidence-based thinking.</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>Original article:</span> <a href="https://www.xbstack.com/en/ai/molmoweb-2-browser-agent-architecture/" data-astro-cid-m7zhpdos>MolmoWeb 2: Training, Long-Horizon Execution and Safety Architecture for Visual Browser Agents</a> </p> <nav class="xb-source-actions" aria-label="Explore XBSTACK" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/en/ai/security/" data-astro-cid-m7zhpdos>Read more</a> <a href="https://www.xbstack.com/en/about/" data-astro-cid-m7zhpdos>About XBSTACK</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>Home</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end" data-astro-cid-ce2bgkb3> <div class="mb-2 flex items-center justify-between gap-4" data-astro-cid-ce2bgkb3><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>Next step: harden the execution boundary</h2><a href="/en/ai/security/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Full decision path →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]" data-astro-cid-ce2bgkb3>Continue with the control that should be enforced before the next tool call, credential handoff, or production rollout.</p> <div class="xb-article-related" data-astro-cid-ce2bgkb3><a href="/en/ai/ai-agent-sandbox-hosted-vs-self-hosted/" data-related-link data-related-reason="Harden permissions and security" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Harden permissions and security</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>AI Agent Sandbox Design: Hosted vs Self-Hosted, Files, Secrets, Network, and Persistence</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>A production AI agent sandbox guide focused on AI security and isolation. Compare hosted vs self-hosted across files, secrets, network access, persistence, tenant boundaries, and operations.</span></a><a href="/en/ai/ai-agent-security/" data-related-link data-related-reason="Harden permissions and security" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Harden permissions and security</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>AI Agent Security Guide: Prompt Injection, MCP, Memory, Tool Permissions and Runtime Controls</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>AI agent security is no longer just prompt injection defense. This guide maps OWASP Agentic Top 10, Agent Control Standard, NIST guidance and MCP security into practical controls for tools, identity, memory, sandboxing, approvals, runtime policy, audit and adversarial testing.</span></a><a href="/en/ai/openai-zero-data-retention-agent-data-boundary/" data-related-link data-related-reason="Harden permissions and security" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Harden permissions and security</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>OpenAI Zero Data Retention for AI Agents: Responses API, MCP and Data Boundaries</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>OpenAI Zero Data Retention does not make an AI agent stack stateless. This guide maps ZDR across Responses API, remote MCP, prompt caching, background mode and Data Residency.</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28" data-astro-cid-ce2bgkb3> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>Comments &amp; evidence</span><span class="h-px flex-1 bg-[var(--xb-line)]" data-astro-cid-ce2bgkb3></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/en/ai/molmoweb-2-browser-agent-architecture/" data-comment-lang="en" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">DISCUSSION</p> <h2 id="xbstack-comments-title"> Questions, verification and corrections </h2> <p class="xbstack-comments__description"> Sign in to comment. Every new comment is reviewed before publication; while pending, it is visible only to you and the administrator. </p> </div> <div class="xbstack-comments__policy" aria-label="Comment policy"> <span>Sign-in required</span> <span>Reviewed before public</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>Loading the discussion…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> JavaScript is required to view and post comments. </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="Article navigation" data-astro-cid-ce2bgkb3> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>On this page</h2> <nav class="xb-v21-toc" aria-label="On this page" data-astro-cid-ce2bgkb3> <a href="#1-context-release-significance-and-capabilities" data-astro-cid-ce2bgkb3>1. Context, release significance and capabilities</a><a href="#which-manual-tasks-could-ai-browser-automation-take-over" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Which manual tasks could AI browser automation take over?</a><a href="#what-is-open-and-what-the-model-is-designed-to-do" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>What is open, and what the model is designed to do</a><a href="#from-rpa-to-visual-policies" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>From RPA to visual policies</a><a href="#2-model-architecture-and-visual-browser-execution" data-astro-cid-ce2bgkb3>2. Model architecture and visual browser execution</a><a href="#separate-observation-action-and-execution" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Separate observation, action and execution</a><a href="#a-partially-observable-decision-problem" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>A partially observable decision problem</a><a href="#3-training-data-supervised-fine-tuning-and-reinforcement-learning" data-astro-cid-ce2bgkb3>3. Training data, supervised fine-tuning and reinforcement learning</a><a href="#training-from-imitation-to-live-web-feedback" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Training: from imitation to live-web feedback</a><a href="#data-construction-explains-more-than-parameter-count" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Data construction explains more than parameter count</a><a href="#grpo-mathematical-intuition-and-limits-of-the-reward" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>GRPO: mathematical intuition and limits of the reward</a><a href="#4-official-benchmarks-comparisons-and-limitations" data-astro-cid-ce2bgkb3>4. Official benchmarks, comparisons and limitations</a><a href="#what-the-official-evaluation-does-and-does-not-show" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>What the official evaluation does and does not show</a><a href="#benchmark-comparability-read-results-as-task-evidence-not-a-universal-leaderboard" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Benchmark comparability: read results as task evidence, not a universal leaderboard</a><a href="#reliability-metrics-risk-and-statistical-design" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Reliability metrics, risk and statistical design</a><a href="#a-matched-evaluation-protocol" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>A matched evaluation protocol</a><a href="#5-source-inspection-and-independent-engineering-experiments" data-astro-cid-ce2bgkb3>5. Source inspection and independent engineering experiments</a><a href="#the-official-action-adapter-and-execution-interface" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>The official action adapter and execution interface</a><a href="#xbstack-independent-protocol-verification-not-model-inference" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>XBSTACK independent protocol verification (not model inference)</a><a href="#independent-browser-experiment-visible-success-versus-actual-state" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Independent browser experiment: visible success versus actual state</a><a href="#actual-chrome-experiment-why-stale-coordinates-must-not-execute-blindly" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Actual Chrome experiment: why stale coordinates must not execute blindly</a><a href="#authorization-and-single-claim-reference-tests" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Authorization and single-claim reference tests</a><a href="#reproducibility-matrix" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Reproducibility matrix</a><a href="#6-long-horizon-reliability-and-agent-harness-safety-architecture" data-astro-cid-ce2bgkb3>6. Long-horizon reliability and Agent Harness safety architecture</a><a href="#proposed-bounded-execution-architecture" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Proposed bounded execution architecture</a><a href="#observation-versions-authorization-records-and-execution-contracts" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Observation versions, authorization records and execution contracts</a><a href="#7-model-selection-local-deployment-and-resource-costs" data-astro-cid-ce2bgkb3>7. Model selection, local deployment and resource costs</a><a href="#how-do-ai-browser-agents-differ-from-playwright" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>How do AI browser agents differ from Playwright?</a><a href="#comparing-computer-use-alternatives" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Comparing Computer Use alternatives</a><a href="#choosing-4b-9b-or-27b-actual-resource-boundaries" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Choosing 4B, 9B or 27B: actual resource boundaries</a><a href="#8-production-engineering-and-personal-ai-assistants" data-astro-cid-ce2bgkb3>8. Production engineering and personal AI assistants</a><a href="#a-staged-deployment-and-adoption-decision" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>A staged deployment and adoption decision</a><a href="#risk-stratified-production-acceptance" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Risk-stratified production acceptance</a><a href="#how-can-a-personal-ai-assistant-protect-privacy-and-data-security" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>How can a personal AI assistant protect privacy and data security?</a><a href="#9-research-conclusions-and-directions-for-further-validation" data-astro-cid-ce2bgkb3>9. Research conclusions and directions for further validation</a><a href="#sources-and-evidence-boundary" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Sources and evidence boundary</a> </nav> </section> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>Article tools</h2> <div class="xb-v21-toc" data-astro-cid-ce2bgkb3> <button type="button" data-copy-article data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>Copy link</span><span aria-hidden="true" data-astro-cid-ce2bgkb3>↗</span></button> <a href="/en/ai/security/" data-astro-cid-ce2bgkb3>Topic hub →</a> </div> </section> </aside> </div>  <script>
+  const bindArticleTools=()=>{document.querySelectorAll('[data-copy-article]').forEach((button)=>{if(button.dataset.ready)return;button.dataset.ready='1';button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.location.href);const original=button.querySelector('span')?.textContent;if(button.querySelector('span'))button.querySelector('span').textContent='已复制';setTimeout(()=>{if(button.querySelector('span'))button.querySelector('span').textContent=original||'复制链接'},1200)}catch{}})})};
+  const trackRelatedContentView=(section)=>{if(!section||section.dataset.viewTracked||!window.__ga4_human_verified||typeof window.xbTrackEvent!=='function')return false;section.dataset.viewTracked='1';window.xbTrackEvent('related_content_view',{event_category:'engagement',link_area:'related_content',link_position:section.getAttribute('data-related-slot')||'unknown',source_page_path:window.location.pathname});return true};
+  const bindRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewObserverReady)return;section.dataset.viewObserverReady='1';const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting||entry.intersectionRatio<0.35||section.dataset.viewTracked)return;if(trackRelatedContentView(section))observer.disconnect()})},{threshold:[0.35]});observer.observe(section)})};
+  const retryVisibleRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewTracked)return;const rect=section.getBoundingClientRect();const viewportHeight=window.innerHeight||document.documentElement.clientHeight;if(rect.bottom<=0||rect.top>=viewportHeight)return;const visible=Math.min(rect.bottom,viewportHeight)-Math.max(rect.top,0);if(visible/Math.max(rect.height,1)>=0.35)trackRelatedContentView(section)})};
+  const bindArticlePageTools=()=>{bindArticleTools();bindRelatedContentViews();retryVisibleRelatedContentViews()};document.addEventListener('astro:page-load',bindArticlePageTools);window.addEventListener('xb:ga4-human-verified',retryVisibleRelatedContentViews);bindArticlePageTools();
+</script> </main> <script>
+    function initProgress() {
+      const progressBar = document.getElementById('reading-progress');
+      if (!progressBar) return;
+      window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + "%";
+      });
+    }
+    document.addEventListener('astro:page-load', initProgress);
+    initProgress();
+  </script>   </main> <footer class="xb-v21-footer mt-12 border-t border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="xb-shell py-10 md:py-12"> <div class="grid gap-10 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.6fr)] lg:gap-16"> <div class="max-w-[430px]"> <a href="/en/" class="inline-flex items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]"> <span class="xb-brand-logo" data-xbstack-logo-motion="view" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <p class="mt-5 text-[18px] font-bold leading-7 tracking-[-0.02em] text-[var(--xb-ink)]"> Look High. Build Low. </p> <p class="mt-3 text-[12px] leading-6 text-[var(--xb-muted)]"> Engineering notes, useful products, investment and reading records, travel and outdoor field notes. </p> </div> <nav class="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4" aria-label="Footer navigation"> <div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">Explore</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/en/ai/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">AI</a><a href="/en/products/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Products</a><a href="/en/horizon/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Insights</a><a href="/en/life/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Lens</a><a href="/en/about/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">About</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">AI Engineering</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/en/ai/agent/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Agents</a><a href="/en/ai/mcp/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">MCP</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">Resources</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/en/search/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Search</a><a href="/en/archive/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Archive</a><a href="/en/newsletter/#subscribe" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Weekly Newsletter · Subscribe</a><a href="/en/rss.xml" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">RSS</a><a href="/friends/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Friends &amp; Indie Sites</a><a href="https://github.com/xbstack" target="_blank" rel="noopener noreferrer" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">GitHub: @xbstack</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">Contact</h2> <div class="flex flex-col items-start gap-2.5"> <a href="mailto:xbstack@163.com" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Email: xbstack@163.com</a><a href="/en/wechat/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 wechat-trigger" data-wechat-qr="/assets/qrcode_guizhou_outdoor.png">WeChat: 贵州户外</a><a href="/en/contact/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Partnerships</a> </div> </div> </nav> </div> <div class="mt-9 flex flex-col gap-3 border-t border-[var(--xb-line)] pt-5 sm:flex-row sm:items-center sm:justify-between"> <div class="text-[10px] text-[var(--xb-faint)]">© 2026 XBSTACK. All rights reserved.</div> <div class="flex flex-wrap gap-x-4 gap-y-2"> <a href="/en/privacy/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Privacy</a><a href="/en/tos/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Terms</a><a href="/en/disclosure/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Disclosure</a><a href="/advertising/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Ad Policy</a><a href="/cookies/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Cookies</a> </div> </div> <div class="mt-4 text-center text-[11px] leading-6 text-[var(--xb-faint)]"> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--xb-ink)]">黔ICP备2026019006号-1</a> </div> </div> </footer> <!-- 桌面悬停卡：由全局脚本定位到当前公众号入口附近 --><div id="wechat-hover-card" class="fixed z-[9998] hidden w-[390px] pointer-events-none opacity-0 translate-y-2 transition-all duration-200" aria-hidden="true"> <div class="rounded-[30px] border border-white/15 bg-[#0d1728]/95 p-6 text-white shadow-[0_28px_80px_rgba(2,6,23,0.48)] backdrop-blur-2xl"> <div class="text-[10px] font-black uppercase tracking-[0.34em] text-orange-400">XBSTACK WeChat</div> <div class="mt-2 text-[24px] font-black tracking-tight">Follow XBSTACK Updates</div> <div class="mt-1 text-[12px] font-bold tracking-[0.12em] text-slate-400">AI Engineering · Product Building · Field Notes</div> <div class="mt-5 grid grid-cols-[148px_1fr] items-center gap-5"> <img id="wechat-hover-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="QR code for the Guizhou Outdoor WeChat public account" class="block aspect-square w-full object-contain"> <div class="space-y-3 text-[13px] font-bold leading-relaxed text-slate-300"> <p>Field-tested Guizhou hiking routes</p> <p>AI tools and independent products</p> <p>Investing systems and long-term reviews</p> </div> </div> <div class="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-black text-slate-300"> Open the full profile </div> </div> </div> <!-- 全局点击弹窗 --> <div id="wechat-modal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="wechat-modal-title" aria-hidden="true"> <button id="wechat-modal-backdrop" type="button" aria-label="Close WeChat public-account dialog" class="absolute inset-0 cursor-default bg-slate-950/86 backdrop-blur-xl"></button> <div id="wechat-modal-content" class="relative max-h-[94vh] w-full max-w-[620px] scale-95 overflow-y-auto rounded-[38px] border border-slate-500/45 bg-[#0d1728] text-white opacity-0 shadow-[0_40px_140px_rgba(0,0,0,0.68)] transition-all duration-300 sm:rounded-[50px]"> <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"> <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/10 blur-[80px]"></div> <div class="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-orange-500/10 blur-[80px]"></div> </div> <button id="wechat-modal-close" type="button" aria-label="Close WeChat public-account dialog" class="absolute right-5 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg> </button> <div class="relative z-10 px-6 pb-6 pt-10 sm:px-10 sm:pb-9 sm:pt-12"> <header class="text-center"> <div class="text-[10px] font-black uppercase tracking-[0.44em] text-orange-400 sm:text-xs">XBSTACK WeChat</div> <h2 id="wechat-modal-title" class="mt-4 text-3xl font-black tracking-tight text-white sm:text-[38px]" style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;">Follow XBSTACK Updates</h2> <p class="mt-3 text-sm font-bold tracking-[0.16em] text-slate-400 sm:text-base">AI Engineering · Product Building · Field Notes</p> </header> <div class="mt-8 grid items-center gap-7 sm:grid-cols-[210px_1fr] sm:gap-8"> <img id="wechat-modal-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="QR code for the Guizhou Outdoor WeChat public account" class="mx-auto block aspect-square w-full max-w-[210px] object-contain sm:max-w-none"> <div class="divide-y divide-white/10"> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 first:pt-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M634.92 462.7l-288-448C341.03 5.54 330.89 0 320 0s-21.03 5.54-26.92 14.7l-288 448a32.001 32.001 0 0 0-1.17 32.64A32.004 32.004 0 0 0 32 512h576c11.71 0 22.48-6.39 28.09-16.67a31.983 31.983 0 0 0-1.17-32.63zM320 91.18L405.39 224H320l-64 64-38.06-38.06L320 91.18z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">Outdoor · Field-tested Guizhou routes</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">Practical notes on trail conditions, supplies, risks, and exit options.</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">Independent Development · AI tools and products</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">From real user needs to launch reviews and durable digital products.</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 last:pb-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16zM464 96H345.94c-21.38 0-32.09 25.85-16.97 40.97l32.4 32.4L288 242.75l-73.37-73.37c-12.5-12.5-32.76-12.5-45.25 0l-68.69 68.69c-6.25 6.25-6.25 16.38 0 22.63l22.62 22.62c6.25 6.25 16.38 6.25 22.63 0L192 237.25l73.37 73.37c12.5 12.5 32.76 12.5 45.25 0l96-96 32.4 32.4c15.12 15.12 40.97 4.41 40.97-16.97V112c.01-8.84-7.15-16-15.99-16z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">Investing · Compounding, risk, and long-term thinking</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">Investment systems, market observations, and decision reviews—not financial advice.</p> </div> </div> </div> </div> <div class="mt-6 text-center text-sm font-black leading-relaxed text-slate-300"> Scan to follow the WeChat public account <span class="text-orange-400">“贵州户外 (Guizhou Outdoor)”</span> <p class="mt-1 text-xs font-bold text-slate-500">Get new field routes, independent-development notes, and investing reviews.</p> </div> <button id="wechat-modal-confirm" type="button" class="mt-7 w-full rounded-[24px] bg-white px-6 py-4 text-sm font-black tracking-[0.12em] text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-slate-100 active:translate-y-0"> CLOSE </button> </div> </div> </div> <script type="module">const b="/assets/qrcode_guizhou_outdoor.png";function f(){const t=document.getElementById("wechat-modal"),y=document.getElementById("wechat-modal-backdrop"),d=document.getElementById("wechat-modal-content"),u=document.getElementById("wechat-modal-close"),E=document.getElementById("wechat-modal-confirm"),c=document.getElementById("wechat-modal-qr"),o=document.getElementById("wechat-hover-card"),i=document.getElementById("wechat-hover-qr");if(!t||!d||!o)return;let l=0;const p=window.matchMedia("(hover: hover) and (pointer: fine)"),w=e=>{const n=e.dataset.wechatQr||b;c&&c.src!==new URL(n,window.location.href).href&&(c.src=n),i&&i.src!==new URL(n,window.location.href).href&&(i.src=n)},s=()=>{window.clearTimeout(l),o.classList.add("opacity-0","translate-y-2"),l=window.setTimeout(()=>o.classList.add("hidden"),180)},v=e=>{if(!p.matches||!t.classList.contains("hidden"))return;window.clearTimeout(l),w(e),o.classList.remove("hidden");const n=e.getBoundingClientRect(),L=390,B=310,r=12;let m=n.left+n.width/2-L/2;m=Math.max(r,Math.min(m,window.innerWidth-L-r));let h=n.top-B-12;h<r&&(h=n.bottom+12),o.style.left=`${m}px`,o.style.top=`${h}px`,requestAnimationFrame(()=>o.classList.remove("opacity-0","translate-y-2"))},I=e=>{s(),w(e),t.classList.remove("hidden"),t.classList.add("flex"),t.setAttribute("aria-hidden","false"),document.body.style.overflow="hidden",requestAnimationFrame(()=>{d.classList.remove("scale-95","opacity-0"),d.classList.add("scale-100","opacity-100"),u?.focus()})},a=()=>{d.classList.remove("scale-100","opacity-100"),d.classList.add("scale-95","opacity-0"),window.setTimeout(()=>{t.classList.add("hidden"),t.classList.remove("flex"),t.setAttribute("aria-hidden","true"),document.body.style.overflow=""},260)};document.querySelectorAll(".wechat-trigger").forEach(e=>{e.dataset.wechatInitialized!=="true"&&(e.dataset.wechatInitialized="true",e.addEventListener("mouseenter",()=>v(e)),e.addEventListener("mouseleave",s),e.addEventListener("focus",()=>v(e)),e.addEventListener("blur",s),e.addEventListener("click",n=>{n.preventDefault(),I(e)}))}),t.dataset.wechatInitialized!=="true"&&(t.dataset.wechatInitialized="true",u?.addEventListener("click",a),E?.addEventListener("click",a),y?.addEventListener("click",a),document.addEventListener("keydown",e=>{e.key==="Escape"&&!t.classList.contains("hidden")&&a()}),window.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s))}f();document.addEventListener("astro:page-load",f);</script> <script>
+      const showLanguageSwitchNotice = () => {
+        let payload = null;
+        try {
+          const raw = sessionStorage.getItem('xbstack_language_notice');
+          if (!raw) return;
+          payload = JSON.parse(raw);
+          sessionStorage.removeItem('xbstack_language_notice');
+        } catch (error) {
+          return;
+        }
+
+        const notice = document.getElementById('language-switch-notice');
+        if (!notice) return;
+
+        const targetIsEnglish = String(payload?.language || '').toLowerCase().startsWith('en');
+        notice.textContent = targetIsEnglish
+          ? 'This page does not have an English version yet. You have been taken to the English home page.'
+          : '当前页面暂未提供中文版本，已为你打开中文首页。';
+        notice.classList.remove('hidden');
+        window.setTimeout(() => notice.classList.add('hidden'), 4800);
+      };
+
+      document.addEventListener('astro:page-load', showLanguageSwitchNotice);
+      showLanguageSwitchNotice();
+    </script> </body> </html>
