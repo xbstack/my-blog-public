@@ -1,0 +1,1656 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark" data-analytics="ga4-baidu"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="google-adsense-account" content="ca-pub-2557606254410371"><script>
+      const applyTheme = () => {
+        const theme = localStorage.getItem("theme");
+        const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", isDark);
+      };
+      applyTheme();
+      document.addEventListener("astro:page-load", applyTheme);
+    </script><title>VisionPsy2 490M vs 850M：端侧 AI、私人助理与隐私 | AI - XBSTACK</title><meta name="description" content="解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="VisionPsy2 是什么, VisionPsy2 490M, VisionPsy2 850M, 手机端 AI 视觉模型, 手机离线识图, 本地图片问答, 手机本地 AI, 离线 OCR, 中文 OCR, 图片文字识别, AI 文档理解, 扫描 PDF 识别, 端侧多模态 AI, 轻量视觉语言模型, 端侧 AI, 本地 AI 助理, 私人 AI 助理, 个人 AI 助手, 离线 AI 助理, 数据安全, 数据隐私, 隐私保护, 本地数据存储, 私人文档 AI, VisionPsy2 490M 和 850M 区别, 手机 AI 模型怎么选, 4GB 内存手机运行视觉模型, iPhone 13 本地视觉模型, VisionPsy2 中文识别, 手机离线 PDF 问答, 本地 AI 私人知识库, 多图问答, 图表理解, 扫描票据结构化抽取, 本地知识库图片检索, 离线多模态 RAG, 模型文件与内存占用, 手机 AI 内存溢出, 端侧 AI 私人助理怎么实现, 私人知识库数据安全, 本地 AI 会上传数据吗, 私人助理离线文档问答, 手机 AI 隐私保护, 私人合同图片识别, 中文票据 OCR 字段校验, 端侧多模型调度, 本地模型下载和完整性验证, 本地 AI 与云端 AI 回退, 私人助理图片提示注入, iOS Android 本地视觉模型部署, macOS Windows Linux GGUF 部署, 向量索引权限与删除, 离线 AI 助理引用原文, QVAC, Tether AI Research, VisionPsy2 GGUF, Qwen3.5, llama.cpp, QVAC SDK, Q4_K_M-imat, Q4_0, Q8_0 mmproj, 视觉投影文件, 词表剪枝, 非拉丁词元, OCRBench, DocVQA, CC-OCR, OmniDocBench, MUIRBench, TTFT, 峰值 RSS, EmbeddingGemma 2 740M, 视觉 token, KV cache, 视觉生成与向量检索, reasoning_content, 混合注意力, Gated DeltaNet, 线性注意力, 全注意力, 2-Sign Test, 知识蒸馏, MLP 结构剪枝, Tokenizer, CER 字符错误率, 视觉编码器, libmtmd, qwen3vl_merger, Metal, NDK JNI, Prefill Decode, 模型签名清单, BYOK, 数据出口控制, 图片提示注入, RRF 混合检索, 版本化证据, 引用校验"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/visionpsy-on-device-ai/"><meta property="og:title" content="VisionPsy2 490M vs 850M：端侧 AI、私人助理与隐私 | AI - XBSTACK"><meta property="og:description" content="解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。"><meta property="og:image" content="https://www.xbstack.com/_astro/01-cover.D6nBCbT0.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/visionpsy-on-device-ai/"><meta name="twitter:title" content="VisionPsy2 490M vs 850M：端侧 AI、私人助理与隐私 | AI - XBSTACK"><meta name="twitter:description" content="解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。"><meta name="twitter:image" content="https://www.xbstack.com/_astro/01-cover.D6nBCbT0.webp"><link rel="canonical" href="https://www.xbstack.com/ai/visionpsy-on-device-ai/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/visionpsy-on-device-ai/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/visionpsy-on-device-ai/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/visionpsy-on-device-ai/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/visionpsy-on-device-ai/","url":"https://www.xbstack.com/ai/visionpsy-on-device-ai/","name":"VisionPsy2 490M vs 850M：端侧 AI、私人助理与隐私 | AI - XBSTACK","description":"解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"VisionPsy2 490M 与 850M 深度研究：端侧 AI 私人助理、中文 OCR 与数据隐私","description":"解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。","inLanguage":"zh-CN","image":"https://www.xbstack.com/_astro/01-cover.D6nBCbT0.webp","datePublished":"2026-12-04T06:22:40.103Z","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/visionpsy-on-device-ai/"},"articleSection":"ai","keywords":["VisionPsy2 是什么","VisionPsy2 490M","VisionPsy2 850M","手机端 AI 视觉模型","手机离线识图","本地图片问答","手机本地 AI","离线 OCR","中文 OCR","图片文字识别","AI 文档理解","扫描 PDF 识别","端侧多模态 AI","轻量视觉语言模型","端侧 AI","本地 AI 助理","私人 AI 助理","个人 AI 助手","离线 AI 助理","数据安全","数据隐私","隐私保护","本地数据存储","私人文档 AI","VisionPsy2 490M 和 850M 区别","手机 AI 模型怎么选","4GB 内存手机运行视觉模型","iPhone 13 本地视觉模型","VisionPsy2 中文识别","手机离线 PDF 问答","本地 AI 私人知识库","多图问答","图表理解","扫描票据结构化抽取","本地知识库图片检索","离线多模态 RAG","模型文件与内存占用","手机 AI 内存溢出","端侧 AI 私人助理怎么实现","私人知识库数据安全","本地 AI 会上传数据吗","私人助理离线文档问答","手机 AI 隐私保护","私人合同图片识别","中文票据 OCR 字段校验","端侧多模型调度","本地模型下载和完整性验证","本地 AI 与云端 AI 回退","私人助理图片提示注入","iOS Android 本地视觉模型部署","macOS Windows Linux GGUF 部署","向量索引权限与删除","离线 AI 助理引用原文","QVAC","Tether AI Research","VisionPsy2 GGUF","Qwen3.5","llama.cpp","QVAC SDK","Q4_K_M-imat","Q4_0","Q8_0 mmproj","视觉投影文件","词表剪枝","非拉丁词元","OCRBench","DocVQA","CC-OCR","OmniDocBench","MUIRBench","TTFT","峰值 RSS","EmbeddingGemma 2 740M","视觉 token","KV cache","视觉生成与向量检索","reasoning_content","混合注意力","Gated DeltaNet","线性注意力","全注意力","2-Sign Test","知识蒸馏","MLP 结构剪枝","Tokenizer","CER 字符错误率","视觉编码器","libmtmd","qwen3vl_merger","Metal","NDK JNI","Prefill Decode","模型签名清单","BYOK","数据出口控制","图片提示注入","RRF 混合检索","版本化证据","引用校验"],"abstract":"解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。","about":[{"@type":"Thing","name":"QVAC"},{"@type":"Thing","name":"Tether AI Research"},{"@type":"Thing","name":"VisionPsy2-490M"},{"@type":"Thing","name":"VisionPsy2-850M"},{"@type":"Thing","name":"Qwen3.5-0.8B"},{"@type":"Thing","name":"GGUF"},{"@type":"Thing","name":"llama.cpp"},{"@type":"Thing","name":"QVAC SDK"},{"@type":"Thing","name":"Transformers"},{"@type":"Thing","name":"vLLM"},{"@type":"Thing","name":"EmbeddingGemma 2"},{"@type":"Thing","name":"OwnRAG"},{"@type":"Thing","name":"iPhone 13"},{"@type":"Thing","name":"Galaxy S26+"},{"@type":"Thing","name":"iPhone 17"},{"@type":"Thing","name":"VLMEvalKit"},{"@type":"Thing","name":"OCRBench"},{"@type":"Thing","name":"DocVQA"},{"@type":"Thing","name":"CC-OCR"},{"@type":"Thing","name":"OmniDocBench"},{"@type":"Thing","name":"MUIRBench"},{"@type":"Thing","name":"Q8_0 vision projector"},{"@type":"Thing","name":"FTS"},{"@type":"Thing","name":"RAG"},{"@type":"Thing","name":"On-Device AI"},{"@type":"Thing","name":"Personal AI Assistant"},{"@type":"Thing","name":"Private AI Assistant"},{"@type":"Thing","name":"Data Security"},{"@type":"Thing","name":"Data Privacy"},{"@type":"Thing","name":"Local RAG"},{"@type":"Thing","name":"Tokenizer"},{"@type":"Thing","name":"Gated DeltaNet"},{"@type":"Thing","name":"Hybrid Attention"},{"@type":"Thing","name":"2-Sign Test"},{"@type":"Thing","name":"Knowledge Distillation"},{"@type":"Thing","name":"Character Error Rate"},{"@type":"Thing","name":"libmtmd"},{"@type":"Thing","name":"qwen3vl_merger"},{"@type":"Thing","name":"Metal"},{"@type":"Thing","name":"Android NDK"},{"@type":"Thing","name":"JNI"},{"@type":"Thing","name":"BYOK"},{"@type":"Thing","name":"Image Prompt Injection"},{"@type":"Thing","name":"Signed Model Manifest"},{"@type":"Thing","name":"Evidence Validation"},{"@type":"Thing","name":"Data Egress Control"},{"@type":"Thing","name":"Reciprocal Rank Fusion"}],"citation":["https://huggingface.co/blog/qvac/visionpsy2-blog","https://github.com/tether-ai-research/qvac-visionpsy2","https://huggingface.co/qvac/VisionPsy2-850M/blob/b7281d837ca9cc9e76c956cdb37ee050ad0fffe8/config.json","https://huggingface.co/blog/qvac/visionpsy2-blog#beyond-standard-sft-the-post-training-pipeline-for-visionpsy2","https://huggingface.co/qvac/VisionPsy2-490M/blob/5a6e1d464f8cda4cbef532d097f936200f7da27c/config.json","https://github.com/tether-ai-research/qvac-visionpsy2#-benchmarks","https://huggingface.co/qvac/VisionPsy2-490M-GGUF","https://huggingface.co/qvac/VisionPsy2-850M-GGUF","https://huggingface.co/qvac/VisionPsy2-490M","https://huggingface.co/qvac/VisionPsy2-850M","https://huggingface.co/blog/qvac/visionpsy2-blog#real-world-mobile-hardware-efficiency","https://github.com/tether-ai-research/qvac-visionpsy2/tree/main/hf-inference","https://qvac.tether.io/blog/on-device-vision-ai-visionpsy2","https://tether.io/news/tethers-850m-vision-ai-model-outscored-larger-google-and-liquid-ai-models-in-tests/","https://github.com/tether-ai-research/qvac-visionpsy2/blob/main/llama-cpp-inference/README.md","https://docs.qvac.tether.io/sdk/ai-capabilities/multimodal/"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"独立开发者，持续记录软件产品与技术实践、人工智能、投资研究、阅读、生活、徒步与旅行。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","worksFor":{"@id":"https://www.xbstack.com/#organization"},"knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development","Investing and Company Research","Reading and Learning","Outdoor Activities and Hiking","Travel and Photography"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="Fri Dec 04 2026 14:22:40 GMT+0800 (China Standard Time)"><meta name="abstract" content="解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
+const analyticsRequiresHumanInteraction = false;
+
+          const productionAnalyticsHosts = new Set(['www.xbstack.com', 'xbstack.com']);
+          const automationUserAgent = /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|Lighthouse|PageSpeed|bot\b|crawler|spider|slurp|curl|wget|python-requests|axios|node-fetch|facebookexternalhit|Twitterbot|LinkedInBot|Bytespider|GPTBot|ClaudeBot|PerplexityBot/i;
+          const analyticsUrl = new URL(window.location.href);
+          const analyticsSource = String(analyticsUrl.searchParams.get('utm_source') || '').toLowerCase();
+          const analyticsCampaign = String(analyticsUrl.searchParams.get('utm_campaign') || '').toLowerCase();
+          const internalAnalyticsAudit =
+            analyticsUrl.searchParams.has('ga4_audit') ||
+            analyticsUrl.searchParams.has('analytics_test') ||
+            ['internal', 'internal_test', 'qa', 'test'].includes(analyticsSource) ||
+            analyticsCampaign.includes('ga4_audit') ||
+            analyticsCampaign.includes('internal_test');
+          const shouldTrackAnalytics =
+            Boolean(googleAnalyticsId) &&
+            productionAnalyticsHosts.has(window.location.hostname.toLowerCase()) &&
+            navigator.webdriver !== true &&
+            !automationUserAgent.test(navigator.userAgent || '') &&
+            !internalAnalyticsAudit;
+
+          if (!shouldTrackAnalytics) {
+            window.__analytics_suppressed = true;
+            window.__analytics_suppression_reason = internalAnalyticsAudit ? 'internal_test' : 'environment_or_automation';
+          } else if (!window.__ga4_initialized) {
+            const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'];
+            const UTM_ALIASES = {
+              utmsource: 'utm_source',
+              utmmedium: 'utm_medium',
+              utmcampaign: 'utm_campaign',
+              utmcontent: 'utm_content',
+              utmterm: 'utm_term',
+              utmid: 'utm_id',
+            };
+            const INTERNAL_UTM_SOURCES = new Set(['inner', 'internal', 'internal_link', 'reading_system']);
+            window.normalizeUtmAliases = () => {
+              try {
+                const url = new URL(window.location.href);
+                let changed = false;
+                Object.entries(UTM_ALIASES).forEach(([alias, canonical]) => {
+                  const aliasValue = url.searchParams.get(alias);
+                  if (aliasValue && !url.searchParams.get(canonical)) {
+                    url.searchParams.set(canonical, aliasValue);
+                    changed = true;
+                  }
+                  if (url.searchParams.has(alias)) {
+                    url.searchParams.delete(alias);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.normalizeUtmAliases();
+            window.sanitizeInternalUtm = () => {
+              try {
+                const url = new URL(window.location.href);
+                const source = String(url.searchParams.get('utm_source') || '').toLowerCase();
+                const referrerUrl = document.referrer ? new URL(document.referrer) : null;
+                const sameOriginReferrer = Boolean(referrerUrl && referrerUrl.origin === window.location.origin);
+                if (!sameOriginReferrer && !INTERNAL_UTM_SOURCES.has(source)) return;
+                let changed = false;
+                UTM_KEYS.forEach((key) => {
+                  if (url.searchParams.has(key)) {
+                    url.searchParams.delete(key);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.sanitizeInternalUtm();
+
+            window.__ga4_initialized = true;
+            window.__ga4_client_loaded = false;
+            window.__ga4_tracking_started = false;
+            window.__ga4_human_verified = false;
+            window.__ga4_session_class = '';
+            window.__ga4_requires_human_interaction = Boolean(analyticsRequiresHumanInteraction);
+            window.__lastGA4PageKey = "";
+            window.__lastGA4PageLocation = document.referrer || "";
+            window.__ga4_tracking_start_reason = '';
+            window.__scroll50Reported = false;
+            window.__scroll90Reported = false;
+
+            const getReferrerHost = () => {
+              try {
+                return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+              } catch (err) {
+                return '';
+              }
+            };
+
+            const inferSourceHint = () => {
+              const refHost = getReferrerHost();
+              if (!refHost) return '';
+              // Observed referral only; no claim that an AI model cited this page.
+              if (refHost === 'chatgpt.com' || refHost === 'chat.openai.com') return 'chatgpt_referrer';
+              if (refHost === 'perplexity.ai' || refHost.endsWith('.perplexity.ai')) return 'perplexity_referrer';
+              if (refHost === 'gemini.google.com') return 'gemini_referrer';
+              if (refHost === 'copilot.microsoft.com') return 'copilot_referrer';
+              if (refHost === 'claude.ai') return 'claude_referrer';
+              if (refHost.includes('zhihu')) return 'zhihu_referrer';
+              if (refHost.includes('juejin')) return 'juejin_referrer';
+              if (refHost.includes('csdn')) return 'csdn_referrer';
+              if (refHost.includes('weixin') || refHost.includes('wechat')) return 'wechat_referrer';
+              if (refHost.includes('google')) return 'google_referrer';
+              if (refHost.includes('baidu')) return 'baidu_referrer';
+              return refHost;
+            };
+
+            const getAttributionPayload = () => {
+              const params = new URLSearchParams(window.location.search);
+              const current = {};
+              UTM_KEYS.forEach((key) => {
+                const value = params.get(key);
+                if (value) current[key] = value;
+              });
+
+              const referrerHost = getReferrerHost();
+              const currentHost = window.location.hostname.replace(/^www\./, '');
+              const sourceHint = inferSourceHint();
+              const hasExternalReferrer = Boolean(referrerHost && referrerHost !== currentHost);
+
+              let stored = {};
+              try {
+                stored = JSON.parse(sessionStorage.getItem('xbstack_attribution') || '{}');
+              } catch (err) {
+                stored = {};
+              }
+
+              if (Object.keys(current).length) {
+                stored = {
+                  ...stored,
+                  ...current,
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: current.utm_source ? `utm:${current.utm_source}` : sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              } else if (hasExternalReferrer && !stored.captured_at) {
+                // Preserve first-touch referral attribution even when the platform strips UTM parameters.
+                stored = {
+                  ...stored,
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              }
+
+              if (stored.captured_at) {
+                try {
+                  sessionStorage.setItem('xbstack_attribution', JSON.stringify(stored));
+                } catch (err) {}
+              }
+
+              return {
+                utm_source: stored.utm_source || '',
+                utm_medium: stored.utm_medium || '',
+                utm_campaign: stored.utm_campaign || '',
+                utm_id: stored.utm_id || '',
+                utm_term: stored.utm_term || '',
+                utm_content: stored.utm_content || '',
+                attribution_landing_page: stored.landing_page || '',
+                referrer_host: stored.referrer_host || referrerHost,
+                source_hint: stored.source_hint || (stored.utm_source ? `utm:${stored.utm_source}` : sourceHint),
+              };
+            };
+
+            const getAnalyticsPageContext = () => {
+              const url = new URL(window.location.href);
+              const isCompoundCalculator = [
+                '/tools/compound-calculator/',
+                '/en/tools/compound-calculator/',
+              ].includes(url.pathname);
+
+              if (isCompoundCalculator) {
+                ['scenario', 'principal', 'monthly', 'rate', 'years', 'volatility', 'inflation', 'm2_drag', 'target', 'compare_rate'].forEach((key) => {
+                  url.searchParams.delete(key);
+                });
+              }
+
+              return {
+                pagePath: url.pathname,
+                pageLocation: url.href,
+                pageSearch: url.search,
+              };
+            };
+
+            window.xbTrackEvent = (eventName, payload = {}) => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !eventName ||
+                !window.__ga4_tracking_started ||
+                !window.__ga4_human_verified
+              ) return;
+              const analyticsPage = getAnalyticsPageContext();
+              window.gtag('event', eventName, {
+                transport_type: 'beacon',
+                page_path: analyticsPage.pagePath,
+                page_title: document.title || '',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+                ...payload,
+              });
+            };
+
+            window.sendGA4PageView = () => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !window.__ga4_tracking_started
+              ) return;
+
+              const analyticsPage = getAnalyticsPageContext();
+              const pageLocation = analyticsPage.pageLocation;
+              const pageTitle = document.title || '';
+              const pageKey = `${pageLocation}|${pageTitle}`;
+
+              if (pageKey === window.__lastGA4PageKey) return;
+              const pageReferrer = window.__lastGA4PageLocation;
+              window.__lastGA4PageKey = pageKey;
+              window.__lastGA4PageLocation = pageLocation;
+              window.__scroll50Reported = false;
+              window.__scroll90Reported = false;
+
+              window.gtag('event', 'page_view', {
+                page_title: pageTitle,
+                page_location: pageLocation,
+                page_path: analyticsPage.pagePath,
+                page_search: analyticsPage.pageSearch,
+                page_referrer: pageReferrer,
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+              });
+            };
+
+            window.initGA4Tracking = () => {
+              if (typeof window.gtag !== 'function') return;
+              if (window.__ga4_events_bound) return;
+              window.__ga4_events_bound = true;
+
+              // 1. 页面滚动深度上报
+              const handleScroll = (event) => {
+                if (!event?.isTrusted || !window.__ga4_human_verified) return;
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (scrollHeight <= 0) return;
+                const progress = (scrollTop / scrollHeight) * 100;
+
+                if (progress >= 50 && !window.__scroll50Reported) {
+                  window.xbTrackEvent('scroll_50', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll50Reported = true;
+                }
+                if (progress >= 90 && !window.__scroll90Reported) {
+                  window.xbTrackEvent('scroll_90', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll90Reported = true;
+                }
+              };
+
+              window.addEventListener('scroll', handleScroll, { passive: true });
+
+              // 2. 完整链接与按钮点击上报。link_click 是统一事实表，旧事件继续保留用于历史对比。
+              const inferLinkArea = (target) => {
+                const explicitArea = target.closest('[data-analytics-area]')?.getAttribute('data-analytics-area');
+                if (explicitArea) return explicitArea.slice(0, 60);
+                if (target.closest('header, nav, [role="navigation"]')) return 'navigation';
+                if (target.closest('footer')) return 'footer';
+                if (target.closest('[data-related-link], [data-related-reading], [data-analytics-area="related_content"]')) return 'related_content';
+                if (target.closest('[class*="related"], [class*="recommend"], [class*="next-reading"]')) return 'related_content';
+                if (target.closest('[class*="sidebar"], aside')) return 'sidebar';
+                if (target.closest('.markdown-content, article')) return 'article_body';
+                if (target.closest('[class*="card"], [class*="grid"]')) return 'content_card';
+                return 'page_other';
+              };
+
+              const classifyLink = (target, url, linkArea) => {
+                const rawHref = String(target.getAttribute('href') || '');
+                const protocol = String(url.protocol || '').toLowerCase();
+                const path = String(url.pathname || '/');
+                const host = String(url.hostname || '').replace(/^www\./, '').toLowerCase();
+                const isHttp = protocol === 'http:' || protocol === 'https:';
+                const isExternal = isHttp && url.origin !== window.location.origin;
+                const isDownload =
+                  target.hasAttribute('download') ||
+                  /\.(pdf|zip|gz|tar|csv|xlsx?|docx?|pptx?|json|ya?ml|mp3|mp4|mov|webm)(?:$|[?#])/i.test(rawHref);
+
+                if (protocol === 'mailto:' || protocol === 'tel:') return 'contact';
+                if (isDownload) return 'download';
+                if (isExternal && host === 'github.com') return 'github';
+                if (isExternal) return 'external';
+                if (path.startsWith('/go/')) return 'affiliate';
+                if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
+                if (path.startsWith('/newsletter/')) return 'newsletter';
+                if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
+                if (linkArea === 'related_content') return 'related_article';
+                if (linkArea === 'article_body') return 'internal_article';
+                return 'internal';
+              };
+
+              const handleClick = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const target = e.target.closest('a,button');
+                if (!target) return;
+
+                const label = (target.getAttribute('aria-label') || target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+                if (target.tagName === 'BUTTON') {
+                  window.xbTrackEvent('click_button', {
+                    event_category: 'engagement',
+                    event_label: label,
+                    link_area: inferLinkArea(target),
+                    link_position: inferLinkArea(target),
+                    source_page_path: window.location.pathname,
+                  });
+                  return;
+                }
+
+                const rawHref = String(target.getAttribute('href') || '').trim();
+                if (!rawHref || rawHref.toLowerCase().startsWith('javascript:')) return;
+
+                try {
+                  const url = new URL(rawHref, window.location.href);
+                  const linkArea = inferLinkArea(target);
+                  const linkType = classifyLink(target, url, linkArea);
+                  const isExternalHttp =
+                    (url.protocol === 'http:' || url.protocol === 'https:') &&
+                    url.origin !== window.location.origin;
+                  const payload = {
+                    event_category:
+                      ['affiliate', 'tool', 'newsletter'].includes(linkType)
+                        ? 'conversion'
+                        : isExternalHttp
+                          ? 'outbound'
+                          : 'navigation',
+                    event_label: url.href,
+                    link_text: label,
+                    link_url: url.href,
+                    link_domain: url.hostname.replace(/^www\./, ''),
+                    link_id: target.id || '',
+                    link_classes: String(target.className || '').slice(0, 120),
+                    outbound: isExternalHttp,
+                    link_type: linkType,
+                    link_area: linkArea,
+                    link_position: String(target.closest('[data-related-slot]')?.getAttribute('data-related-slot') || linkArea).slice(0, 60),
+                    link_context: String(target.getAttribute('data-related-reason') || target.closest('[data-related-reason]')?.getAttribute('data-related-reason') || '').slice(0, 100),
+                    source_page_path: window.location.pathname,
+                    target_page_path: url.pathname || '',
+                  };
+
+                  // 所有真实链接统一进入 link_click，运营报表以该事件为准。
+                  window.xbTrackEvent('link_click', payload);
+
+                  if (linkType === 'external' || linkType === 'github') {
+                    window.xbTrackEvent('click_external', payload);
+                  }
+                  if (linkType === 'github') {
+                    window.xbTrackEvent('github_click', payload);
+                  }
+                  if (linkType === 'download') {
+                    window.xbTrackEvent('download_click', payload);
+                  }
+                  if (linkType === 'affiliate') {
+                    window.xbTrackEvent('affiliate_click', {
+                      ...payload,
+                      affiliate_slug: url.pathname.replace(/^\/go\//, '').replace(/\/$/, ''),
+                    });
+                  }
+                  if (linkType === 'tool') {
+                    window.xbTrackEvent('click_tool', payload);
+                  }
+                  if (linkType === 'newsletter') {
+                    window.xbTrackEvent('newsletter_click', payload);
+                  }
+                  if (linkType === 'related_article') {
+                    window.xbTrackEvent('related_article_click', payload);
+                  }
+                  if (['internal', 'internal_article', 'related_article', 'anchor'].includes(linkType)) {
+                    window.xbTrackEvent('internal_link_click', payload);
+                  }
+                  if (
+                    !isExternalHttp &&
+                    ['/ai/', '/newsletter/', '/search/', '/life/', '/investing/'].some((prefix) => url.pathname.startsWith(prefix))
+                  ) {
+                    window.xbTrackEvent('click_internal_entry', payload);
+                  }
+                } catch (err) {}
+              };
+
+              const handleSubmit = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                const action = form.getAttribute('action') || '';
+                const formType = form.getAttribute('data-analytics-form') || '';
+                const formData = new FormData(form);
+                const searchTerm = String(formData.get('q') || '').trim();
+
+                if (action.includes('/search') || formType === 'site-search') {
+                  window.xbTrackEvent('view_search_results', {
+                    event_category: 'site_search',
+                    search_term: searchTerm,
+                  });
+                }
+
+                if (action.includes('buttondown.email') || formType === 'newsletter') {
+                  const provider = action.includes('buttondown.email') ? 'buttondown' : 'xbstack_api';
+                  window.xbTrackEvent('newsletter_subscribe_attempt', {
+                    event_category: 'conversion',
+                    event_label: window.location.pathname,
+                    newsletter_provider: provider,
+                  });
+                  // The form posts to an external provider. A submit event does not
+                  // establish provider acceptance or email double opt-in.
+                  // Keep conversion success unreported until a verifiable
+                  // provider callback/webhook confirms it.
+                }
+              };
+
+              document.addEventListener('click', handleClick);
+              document.addEventListener('submit', handleSubmit, true);
+            };
+
+            // 原始访问先进入 GA4，再通过 traffic_verification 区分未验证访问与真人互动。
+            // 这样既保留完整 page_view / session_start 基线，也能在报表层排除低质量流量。
+            window.loadGA4Client = () => {
+              if (window.__ga4_client_loaded) return;
+              window.__ga4_client_loaded = true;
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function() {
+                window.dataLayer.push(arguments);
+              };
+
+              const ga4Script = document.createElement('script');
+              ga4Script.async = true;
+              ga4Script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`;
+              document.head.appendChild(ga4Script);
+
+              window.gtag('js', new Date());
+              window.gtag('config', googleAnalyticsId, {
+                send_page_view: false,
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+              });
+            };
+
+            window.startGA4Tracking = (
+              reason = 'page_load',
+              sessionClass = 'unverified_session',
+              humanVerified = false,
+            ) => {
+              if (window.__ga4_tracking_started) {
+                if (humanVerified && !window.__ga4_human_verified) {
+                  window.verifyGA4Human(reason, sessionClass);
+                }
+                return;
+              }
+              window.__ga4_tracking_start_reason = String(reason || 'page_load').slice(0, 60);
+              window.__ga4_session_class = String(sessionClass || 'unverified_session').slice(0, 40);
+              window.__ga4_human_verified = Boolean(humanVerified);
+              window.__ga4_tracking_started = true;
+              window.loadGA4Client();
+              window.sendGA4PageView();
+              window.initGA4Tracking();
+            };
+
+            window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
+              if (!window.__ga4_tracking_started) {
+                window.startGA4Tracking(reason, sessionClass, true);
+                return;
+              }
+              if (window.__ga4_human_verified) return;
+
+              const previousClass = window.__ga4_session_class || 'unverified_session';
+              window.__ga4_human_verified = true;
+              window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
+              window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              window.gtag('event', 'traffic_verified', {
+                transport_type: 'beacon',
+                traffic_verification: window.__ga4_session_class,
+                previous_traffic_verification: previousClass,
+                verification_reason: window.__ga4_tracking_start_reason,
+                page_path: window.location.pathname,
+                page_title: document.title || '',
+              });
+              // Components that defer engagement events until a real interaction can retry now.
+              window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
+            };
+
+            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+              window.addEventListener(
+                eventName,
+                (event) => {
+                  if (!event?.isTrusted) return;
+                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+                },
+                { once: true, passive: true },
+              );
+            });
+
+            let pointerMoveCount = 0;
+            let pointerMoveDistance = 0;
+            let lastPointerX = null;
+            let lastPointerY = null;
+            const handleHumanPointerMove = (event) => {
+              if (
+                window.__ga4_human_verified ||
+                !event?.isTrusted ||
+                event.pointerType === 'touch'
+              ) return;
+              if (lastPointerX !== null && lastPointerY !== null) {
+                pointerMoveDistance += Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY);
+              }
+              lastPointerX = event.clientX;
+              lastPointerY = event.clientY;
+              pointerMoveCount += 1;
+              if (pointerMoveCount >= 3 && pointerMoveDistance >= 120) {
+                window.removeEventListener('pointermove', handleHumanPointerMove);
+                window.verifyGA4Human('interaction:pointermove', 'human_interaction');
+              }
+            };
+            window.addEventListener('pointermove', handleHumanPointerMove, { passive: true });
+
+            // 放宽采集：所有可见前台页面都记录原始访问；真人互动后再升级质量标签。
+            window.setTimeout(() => {
+              if (
+                window.__ga4_tracking_started ||
+                window.__ga4_requires_human_interaction ||
+                document.visibilityState !== 'visible'
+              ) return;
+              window.startGA4Tracking('page_load:visible_800ms', 'unverified_session', false);
+            }, 800);
+
+            document.addEventListener("astro:page-load", () => {
+              if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+              if (window.__ga4_tracking_started) {
+                window.sendGA4PageView();
+                window.initGA4Tracking();
+              }
+            });
+          } else {
+            // View Transitions 切换页面时先清理内部 UTM，再触发新页面上报。
+            if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+            if (window.__ga4_tracking_started && typeof window.sendGA4PageView === 'function') {
+              window.sendGA4PageView();
+            }
+          }
+        })();</script><script data-baidu-id="c7bfaf645bfc8974405a85c2a55573a0">
+          const baiduId = document.currentScript?.dataset.baiduId || '';
+          if (!window.__baidu_analytics_initialized) {
+            window._hmt = window._hmt || [];
+            window.__baidu_analytics_initialized = true;
+            window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+
+            const loadBaiduAnalytics = () => {
+              if (window.__baidu_script_loaded || !baiduId) return;
+              window.__baidu_script_loaded = true;
+              const hm = document.createElement('script');
+              hm.async = true;
+              hm.src = "https://hm.baidu.com/hm.js?" + baiduId;
+              document.head.appendChild(hm);
+              window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+            };
+
+            // 百度统计不是首屏渲染依赖：首次交互时加载，若用户未交互则 12 秒后加载。
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((eventName) => {
+              window.addEventListener(eventName, loadBaiduAnalytics, { once: true, passive: true });
+            });
+            window.setTimeout(loadBaiduAnalytics, 12000);
+
+            document.addEventListener('astro:page-load', () => {
+              const pageKey = window.location.pathname + window.location.search;
+              if (!window.__baidu_script_loaded || pageKey === window.__lastBaiduPageKey) return;
+              window.__lastBaiduPageKey = pageKey;
+              window._hmt.push(['_trackPageview', pageKey]);
+            });
+          }
+        </script><link rel="stylesheet" href="/_astro/archive.Bl4GA0ru.css">
+<style>.financial-disclaimer[data-astro-cid-qg2yevcq]{box-shadow:0 4px 20px -5px #f973161a}.xb-source-card[data-astro-cid-m7zhpdos]{margin-top:34px;padding:18px 20px;border:1px solid var(--xb-line);border-radius:12px;background:color-mix(in srgb,var(--xb-paper,#fff) 95%,var(--xb-blue) 5%);font-size:12px;line-height:1.7}.xb-source-brand[data-astro-cid-m7zhpdos]{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--xb-muted)}.xb-source-name[data-astro-cid-m7zhpdos]{font-weight:760;font-size:14px;color:var(--xb-ink)}.xb-source-slogan[data-astro-cid-m7zhpdos]{font-size:11px;color:var(--xb-muted)}.xb-source-description[data-astro-cid-m7zhpdos]{margin:7px 0 9px;color:var(--xb-muted)}.xb-source-original[data-astro-cid-m7zhpdos]{margin:0;display:flex;gap:6px;flex-wrap:wrap;color:var(--xb-ink)}.xb-source-original[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.xb-source-actions[data-astro-cid-m7zhpdos]{margin-top:11px;display:flex;gap:12px;flex-wrap:wrap}.xb-source-actions[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);font-weight:650;text-decoration:underline;text-underline-offset:3px}.xb-source-card[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]:focus-visible{outline:2px solid var(--xb-blue);outline-offset:3px}.xb-article-grid.xb-article-v21{width:min(calc(100% - 40px),1180px);grid-template-columns:minmax(0,760px) 228px;gap:54px;justify-content:center}.xb-article-v21 .xb-article-paper{padding:36px 40px 40px}.xb-article-v21 .xb-article-side{top:126px}.xb-article-v21 .xb-article-panel{padding:17px;border-radius:10px}.xb-article-v21 .xb-article-panel__title{font-size:12px;margin-bottom:10px;letter-spacing:0;font-weight:760}.xb-v21-toc{display:flex;flex-direction:column;gap:0}.xb-v21-toc a,.xb-v21-toc button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 0;border-bottom:1px solid var(--xb-line);font-size:13px;line-height:1.5;color:var(--xb-text)}.xb-v21-toc a:hover,.xb-v21-toc button:hover{color:var(--xb-blue)}.xb-v21-toc .xb-v21-toc-nested{padding-left:12px;font-size:12px}.xb-v21-evidence[data-astro-cid-ce2bgkb3]{margin:0 0 24px;border-block:1px solid var(--xb-line);padding:12px 0}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--xb-muted);cursor:pointer}.xb-v21-evidence[data-astro-cid-ce2bgkb3] strong[data-astro-cid-ce2bgkb3]{font-size:13px;color:var(--xb-ink)}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]>span[data-astro-cid-ce2bgkb3]:last-child{margin-left:auto;color:var(--xb-blue)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3]{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--xb-line)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3] a[data-astro-cid-ce2bgkb3]{font-size:12px;line-height:1.5;color:var(--xb-blue)}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:none;border:1px solid var(--xb-line);border-radius:10px;margin:0 0 24px;padding:13px 16px;font-size:14px}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;justify-content:space-between;cursor:pointer;font-weight:700}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] nav[data-astro-cid-ce2bgkb3]{display:grid;gap:12px;padding-top:18px;color:var(--xb-text)}@media(max-width:1060px){.xb-article-grid.xb-article-v21{width:min(calc(100% - 32px),820px);display:block}.xb-article-grid.xb-article-v21>.xb-article-side{display:none}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:block}}@media(max-width:640px){.xb-article-v21 .xb-article-paper{padding:24px 18px 30px}}
+</style>
+<link rel="stylesheet" href="/_astro/_slug_.CoqtapaZ.css">
+<link rel="stylesheet" href="/_astro/_slug_.QFd94UQU.css">
+<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.CqZePd56.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
+  (() => {
+    const bindBackground = () => {
+      const root = document.documentElement;
+      const background = document.getElementById('app-background-image');
+      if (!background || background.dataset.themeObserverBound === 'true') return;
+
+      const applyBackground = () => {
+        const source = root.classList.contains('dark') ? background.dataset.night : background.dataset.day;
+        if (!source) return;
+        const nextValue = `url("${source}")`;
+        if (background.style.backgroundImage !== nextValue) {
+          background.style.backgroundImage = nextValue;
+        }
+      };
+
+      applyBackground();
+      const observer = new MutationObserver(applyBackground);
+      observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+      background.dataset.themeObserverBound = 'true';
+    };
+
+    bindBackground();
+    document.addEventListener('astro:page-load', bindBackground);
+  })();
+</script> <header id="site-header" class="sticky top-0 z-[500] border-b border-[var(--xb-line)] bg-[color:var(--xb-bg)]/95 backdrop-blur-xl"> <div class="xb-shell flex min-h-[66px] items-center gap-7"> <a href="/" class="flex shrink-0 items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]" aria-label="XBSTACK Home"> <span class="xb-brand-logo" data-xbstack-logo-motion="load" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <nav id="primary-navigation" class="hidden items-center gap-1 lg:flex" aria-label="主导航" data-active-menu-index="0"> <a href="/ai/" data-primary-nav-index="0" data-has-secondary="true" aria-current="page" aria-controls="secondary-preview-menu-0" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors bg-blue-500/[0.06] text-blue-600 dark:text-blue-400"> AI <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/products/" data-primary-nav-index="1" data-has-secondary="true" aria-controls="secondary-preview-menu-1" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Products <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/horizon/" data-primary-nav-index="2" data-has-secondary="true" aria-controls="secondary-preview-menu-2" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Insights <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/life/" data-primary-nav-index="3" data-has-secondary="true" aria-controls="secondary-preview-menu-3" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Lens <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/about/" data-primary-nav-index="4" data-has-secondary="false" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> About  </a> </nav> <div class="ml-auto flex items-center gap-2"> <a id="global-search-trigger" data-xbstack-search-trigger href="/search/" aria-label="打开站内搜索" class="hidden h-9 min-w-[190px] items-center gap-2 rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] px-3 text-left text-[11px] text-[var(--xb-muted)] transition-colors hover:border-blue-400 md:flex"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="shrink-0" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> <span class="truncate">搜索文章、工具、主题…</span> <kbd class="ml-auto rounded border border-[var(--xb-line)] px-1.5 py-0.5 text-[9px] text-[var(--xb-faint)]">⌘K</kbd> </a> <div class="hidden sm:block"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <details class="language-switcher-details relative" data-language-switcher-details data-astro-cid-iemtoba4> <summary class="language-switcher-summary flex h-10 min-w-[88px] cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-slate-200/60 bg-white/50 px-3 text-[12px] font-bold text-slate-600 shadow-sm backdrop-blur-md transition-all hover:border-blue-300 hover:bg-blue-50/80 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-400 dark:focus-visible:ring-offset-slate-950" aria-label="选择语言" title="选择语言" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span class="whitespace-nowrap" data-astro-cid-iemtoba4>中文</span> <svg aria-hidden="true" viewBox="0 0 20 20" class="language-chevron h-3 w-3 flex-none text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-iemtoba4> <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </summary> <div class="language-switcher-menu absolute right-0 top-[calc(100%+0.65rem)] z-[520] w-44 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-[0_18px_50px_-18px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1020]/95" role="menu" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="px-3 pb-1.5 pt-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500" data-astro-cid-iemtoba4> 语言 </div> <a href="/ai/visionpsy-on-device-ai/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" role="menuitemradio" aria-checked="true" title="当前语言：中文" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors cursor-default bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" data-astro-cid-iemtoba4> <path d="m4.5 10 3.2 3.2 7.8-7.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </span> <span class="flex-1" data-astro-cid-iemtoba4>中文</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>ZH</span> </a><a href="/en/ai/visionpsy-on-device-ai/" data-language-choice="en" data-language-current="false" data-language-available="true" role="menuitemradio" aria-checked="false" title="Switch to the English version" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors text-slate-600 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <span class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700" data-astro-cid-iemtoba4></span> </span> <span class="flex-1" data-astro-cid-iemtoba4>English</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>EN</span> </a> </div> </details> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="relative flex items-center justify-center w-full h-full"> <input class="sr-only" id="theme-switcher" data-theme-switcher type="checkbox"> <label class="flex items-center justify-center cursor-pointer w-full h-full group/theme" for="theme-switcher" aria-label="切换主题">  <svg class="w-5 h-5 transition-all duration-500 scale-100 dark:scale-0 opacity-100 dark:opacity-0 absolute text-orange-500 group-hover/theme:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg>  <svg class="w-5 h-5 transition-all duration-500 scale-0 dark:scale-100 opacity-0 dark:opacity-100 absolute text-sky-400 group-hover/theme:-rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </label> </div> <script>
+  // 立即执行以防止闪烁
+  (function() {
+    const theme = localStorage.getItem("theme");
+    const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  })();
+
+  // 页面加载和切换后的初始化逻辑
+  function initTheme() {
+    const themeSwitchers = document.querySelectorAll("[data-theme-switcher]");
+    const isDark = document.documentElement.classList.contains("dark");
+
+    const favicon = document.getElementById("xbstack-favicon");
+    if (favicon) {
+      favicon.setAttribute(
+        "href",
+        isDark
+          ? "/favicon/logo-dark.svg"
+          : "/favicon/logo-light.svg",
+      );
+    }
+
+    // 同步所有切换按钮的状态
+    themeSwitchers.forEach((el) => {
+      el.checked = isDark;
+      
+      // 移除旧的监听器（如果存在），防止重复绑定
+      // 由于是匿名函数难以移除，我们采用 cloneNode 或者简单的标志位
+      // Astro 的 View Transitions 会重新运行脚本，所以只需确保不累积
+      // 最简单的方式是直接覆盖 onclick 或 onchange，但这里用 addEventListener
+      // 我们可以给元素加个标记
+      if (el.dataset.initialized) return;
+      
+      el.addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        if (checked) {
+          document.documentElement.classList.add("dark");
+          localStorage.setItem("theme", "dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+          localStorage.setItem("theme", "light");
+        }
+
+        const favicon = document.getElementById("xbstack-favicon");
+        if (favicon) {
+          favicon.setAttribute(
+            "href",
+            checked
+              ? "/favicon/logo-dark.svg"
+              : "/favicon/logo-light.svg",
+          );
+        }
+        
+        // 同步其他可能存在的切换按钮（例如移动端和桌面端各有一个）
+        document.querySelectorAll("[data-theme-switcher]").forEach(other => {
+            if (other !== el) other.checked = checked;
+        });
+      });
+      
+      el.dataset.initialized = "true";
+    });
+  }
+
+  // 绑定事件
+  document.addEventListener("DOMContentLoaded", initTheme);
+  document.addEventListener("astro:page-load", initTheme);
+  document.addEventListener("astro:after-swap", initTheme);
+</script> </div> <button id="mobile-menu-trigger" type="button" aria-label="打开导航菜单" aria-controls="mobile-menu" aria-expanded="false" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] text-[var(--xb-text)] lg:hidden"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z"></path></svg></button> </div> </div> <div id="desktop-secondary-navigation"> <div class="xb-shell min-h-[45px] overflow-x-auto"> <nav class="flex min-w-max items-center gap-1 py-2" aria-label="AI 二级导航"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav> </div> </div> <div id="desktop-secondary-preview" data-visible="false" aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[66px] z-30 hidden bg-[color:var(--xb-bg)] shadow-lg lg:block"> <div class="xb-shell min-h-[45px] overflow-x-auto pointer-events-none"> <nav id="secondary-preview-menu-0" data-secondary-preview-index="0" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="AI 二级导航预览"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav><nav id="secondary-preview-menu-1" data-secondary-preview-index="1" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Products 二级导航预览"> <a href="/products/lunest/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> SleepAnew </a><a href="/products/recalia/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> OwnRAG </a><a href="/tools/ai-finance/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> AI Finance </a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP Inspector </a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Readiness </a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Security </a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Compound Calculator </a><a href="/tools/utm-builder/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> UTM Builder </a> </nav><nav id="secondary-preview-menu-2" data-secondary-preview-index="2" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Insights 二级导航预览"> <a href="/investing/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Investing </a><a href="/horizon/reading/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Reading </a><a href="/investing/thoughts/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Thinking </a> </nav><nav id="secondary-preview-menu-3" data-secondary-preview-index="3" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Lens 二级导航预览"> <a href="/life/hiking/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Outdoor </a><a href="/life/road-trip/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Travel </a><a href="/life/photo/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Photography </a><a href="/life/gear/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Gear </a> </nav> </div> </div> <div id="mobile-menu" class="invisible fixed inset-0 z-[600] pointer-events-none"> <div id="mobile-menu-overlay" class="absolute inset-0 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity"></div> <aside id="mobile-menu-panel" class="absolute right-0 top-0 flex h-full w-[300px] translate-x-full flex-col border-l border-[var(--xb-line)] bg-[var(--xb-surface)] transition-transform"> <div class="flex h-16 items-center justify-between border-b border-[var(--xb-line)] px-5"> <strong class="text-sm tracking-tight text-[var(--xb-ink)]">XBSTACK</strong> <button id="mobile-menu-close" type="button" aria-label="关闭导航菜单" class="text-[var(--xb-muted)]"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg></button> </div> <div class="border-b border-[var(--xb-line)] p-4"> <a id="mobile-search-trigger" data-xbstack-search-trigger href="/search/" class="flex h-10 w-full items-center gap-2 rounded-lg border border-[var(--xb-line)] px-3 text-[12px] text-[var(--xb-muted)]"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> 搜索 XBSTACK </a> </div> <nav class="flex flex-1 flex-col gap-2 overflow-y-auto p-4"> <details class="group/mobile" open> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden bg-blue-500/[0.07] text-blue-600 dark:text-blue-400"> <span>AI</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Overview</a> <a href="/ai/agent/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agents</a><a href="/ai/mcp/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP</a><a href="/ai/security/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Security</a><a href="/ai/local-ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Local AI</a><a href="/ai/tools-lab/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Tools Lab</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Products</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/products/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Products Overview</a> <a href="/products/lunest/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">SleepAnew</a><a href="/products/recalia/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">OwnRAG</a><a href="/tools/ai-finance/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Finance</a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP Inspector</a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Readiness</a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Security</a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Compound Calculator</a><a href="/tools/utm-builder/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">UTM Builder</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Insights</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/horizon/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Insights Overview</a> <a href="/investing/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Investing</a><a href="/horizon/reading/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Reading</a><a href="/investing/thoughts/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Thinking</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Lens</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/life/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Lens Overview</a> <a href="/life/hiking/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Outdoor</a><a href="/life/road-trip/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Travel</a><a href="/life/photo/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Photography</a><a href="/life/gear/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Gear</a> </div> </details><a href="/about/" class="block rounded-lg px-4 py-3 text-[15px] font-semibold text-[var(--xb-text)]">About</a> </nav> <div class="border-t border-[var(--xb-line)] p-4 sm:hidden"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex w-full items-center justify-between gap-4" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span data-astro-cid-iemtoba4>语言</span> </div> <div class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5" data-astro-cid-iemtoba4> <a href="/ai/visionpsy-on-device-ai/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" title="当前语言：中文" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all cursor-default bg-white text-blue-600 shadow-sm dark:bg-blue-500/15 dark:text-blue-400" data-astro-cid-iemtoba4> 中文 </a><a href="/en/ai/visionpsy-on-device-ai/" data-language-choice="en" data-language-current="false" data-language-available="true" title="Switch to the English version" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400" data-astro-cid-iemtoba4> English </a> </div> </div> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> </aside> </div> <script>
+    if (!window.__xbstackSearchShortcutReady) {
+      window.__xbstackSearchShortcutReady = true;
+      window.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.isContentEditable;
+        const isCommandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+        const isSlash = event.key === '/' && !isTyping;
+        if (!isCommandK && !isSlash) return;
+        event.preventDefault();
+        window.location.href = window.location.pathname.startsWith('/en/') ? '/en/search/' : '/search/';
+      });
+    }
+
+    const bindHeader = () => {
+      const header = document.getElementById('site-header');
+      const trigger = document.getElementById('mobile-menu-trigger');
+      const close = document.getElementById('mobile-menu-close');
+      const menu = document.getElementById('mobile-menu');
+      const overlay = document.getElementById('mobile-menu-overlay');
+      const panel = document.getElementById('mobile-menu-panel');
+      const primaryNavigation = document.getElementById('primary-navigation');
+      const persistentSecondaryNavigation = document.getElementById('desktop-secondary-navigation');
+      const secondaryPreview = document.getElementById('desktop-secondary-preview');
+      const primaryLinks = Array.from(primaryNavigation?.querySelectorAll('[data-primary-nav-index]') || []);
+      const previewMenus = Array.from(secondaryPreview?.querySelectorAll('[data-secondary-preview-index]') || []);
+      const activeMenuIndex = Number(primaryNavigation?.dataset.activeMenuIndex ?? '-1');
+
+      const hideSecondaryPreview = () => {
+        if (!secondaryPreview) return;
+        previewMenus.forEach((item) => {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+        });
+        secondaryPreview.dataset.visible = 'false';
+        secondaryPreview.setAttribute('aria-hidden', 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.remove('invisible', 'pointer-events-none');
+          persistentSecondaryNavigation.setAttribute('aria-hidden', 'false');
+        }
+      };
+
+      const showSecondaryPreview = (index) => {
+        if (!secondaryPreview || index === activeMenuIndex) {
+          hideSecondaryPreview();
+          return;
+        }
+        const target = previewMenus.find((item) => Number(item.dataset.secondaryPreviewIndex) === index);
+        previewMenus.forEach((item) => {
+          const visible = item === target;
+          item.classList.toggle('hidden', !visible);
+          item.classList.toggle('flex', visible);
+        });
+        secondaryPreview.dataset.visible = target ? 'true' : 'false';
+        secondaryPreview.setAttribute('aria-hidden', target ? 'false' : 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.toggle('invisible', Boolean(target));
+          persistentSecondaryNavigation.classList.toggle('pointer-events-none', Boolean(target));
+          persistentSecondaryNavigation.setAttribute('aria-hidden', target ? 'true' : 'false');
+        }
+      };
+
+      primaryLinks.forEach((link) => {
+        if (link.dataset.secondaryPreviewBound === '1') return;
+        link.dataset.secondaryPreviewBound = '1';
+        const index = Number(link.dataset.primaryNavIndex);
+        const preview = () => {
+          if (link.dataset.hasSecondary === 'true') showSecondaryPreview(index);
+          else hideSecondaryPreview();
+        };
+        link.addEventListener('mouseenter', preview);
+        link.addEventListener('focus', preview);
+      });
+
+      if (header && header.dataset.secondaryRestoreBound !== '1') {
+        header.dataset.secondaryRestoreBound = '1';
+        header.addEventListener('mouseleave', hideSecondaryPreview);
+        header.addEventListener('focusout', () => {
+          requestAnimationFrame(() => {
+            if (!header.contains(document.activeElement)) hideSecondaryPreview();
+          });
+        });
+        header.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') hideSecondaryPreview();
+        });
+      }
+
+      hideSecondaryPreview();
+
+      const setOpen = (open) => {
+        if (!menu || !overlay || !panel) return;
+        trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          menu.classList.remove('invisible', 'pointer-events-none');
+          overlay.classList.add('opacity-100');
+          panel.classList.remove('translate-x-full');
+          document.body.style.overflow = 'hidden';
+        } else {
+          overlay.classList.remove('opacity-100');
+          panel.classList.add('translate-x-full');
+          document.body.style.overflow = '';
+          setTimeout(() => menu.classList.add('invisible', 'pointer-events-none'), 220);
+        }
+      };
+      if (trigger && trigger.dataset.mobileMenuBound !== '1') {
+        trigger.dataset.mobileMenuBound = '1';
+        trigger.addEventListener('click', () => setOpen(true));
+      }
+      if (close && close.dataset.mobileMenuBound !== '1') {
+        close.dataset.mobileMenuBound = '1';
+        close.addEventListener('click', () => setOpen(false));
+      }
+      if (overlay && overlay.dataset.mobileMenuBound !== '1') {
+        overlay.dataset.mobileMenuBound = '1';
+        overlay.addEventListener('click', () => setOpen(false));
+      }
+    };
+    const bindBrandLogoMotion = () => {
+      const logos = document.querySelectorAll('[data-xbstack-logo-motion]');
+      logos.forEach((logo) => {
+        if (logo.dataset.logoMotionBound === '1') return;
+        logo.dataset.logoMotionBound = '1';
+
+        const play = () => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          requestAnimationFrame(() => logo.classList.add('is-animating'));
+        };
+
+        if (logo.dataset.xbstackLogoMotion === 'view' && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            play();
+          }, { threshold: 0.35 });
+          observer.observe(logo);
+        } else {
+          play();
+        }
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindBrandLogoMotion, { once: true });
+    } else {
+      bindBrandLogoMotion();
+    }
+    document.addEventListener('astro:page-load', bindHeader);
+    document.addEventListener('astro:page-load', bindBrandLogoMotion);
+    bindHeader();
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/local-ai/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">本地 AI</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">VisionPsy2 490M 与 850M 深度研究：端侧 AI 私人助理、中文 OCR 与数据隐私</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">解析 VisionPsy2 架构、中文 OCR、GGUF 量化、手机内存及跨平台部署，研究端侧 AI 私人助理、本地知识库、多模态 RAG 与数据安全隐私保护，区分官方评测、源码核验和合成实验。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-12-04</span><span>40 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>16 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://huggingface.co/blog/qvac/visionpsy2-blog" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://github.com/tether-ai-research/qvac-visionpsy2" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://huggingface.co/qvac/VisionPsy2-850M/blob/b7281d837ca9cc9e76c956cdb37ee050ad0fffe8/config.json" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/blog/qvac/visionpsy2-blog#beyond-standard-sft-the-post-training-pipeline-for-visionpsy2" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/qvac/VisionPsy2-490M/blob/5a6e1d464f8cda4cbef532d097f936200f7da27c/config.json" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://github.com/tether-ai-research/qvac-visionpsy2#-benchmarks" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://huggingface.co/qvac/VisionPsy2-490M-GGUF" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/qvac/VisionPsy2-850M-GGUF" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/qvac/VisionPsy2-490M" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/qvac/VisionPsy2-850M" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/blog/qvac/visionpsy2-blog#real-world-mobile-hardware-efficiency" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://github.com/tether-ai-research/qvac-visionpsy2/tree/main/hf-inference" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/local-ai/" data-astro-cid-ce2bgkb3>所属专题：本地 AI →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#1-发布背景与核心结论" data-astro-cid-ce2bgkb3>1. 发布背景与核心结论</a><a href="#2-端侧视觉模型与私人助理的技术定位" data-astro-cid-ce2bgkb3>2. 端侧视觉模型与私人助理的技术定位</a><a href="#从本地聊天到真正的私人-ai-助理" data-astro-cid-ce2bgkb3>从“本地聊天”到真正的私人 AI 助理</a><a href="#3-490m-与-850m-的架构拆解" data-astro-cid-ce2bgkb3>3. 490M 与 850M 的架构拆解</a><a href="#混合注意力和视觉-token-的真实含义" data-astro-cid-ce2bgkb3>混合注意力和视觉 Token 的真实含义</a><a href="#4-知识蒸馏结构剪枝与恢复训练" data-astro-cid-ce2bgkb3>4. 知识蒸馏、结构剪枝与恢复训练</a><a href="#5-tokenizer中文-ocr-与多语言能力" data-astro-cid-ce2bgkb3>5. Tokenizer、中文 OCR 与多语言能力</a><a href="#xbstack-独立-tokenizer-对照实验" data-astro-cid-ce2bgkb3>XBSTACK 独立 Tokenizer 对照实验</a><a href="#6-官方-benchmark-的解读与局限" data-astro-cid-ce2bgkb3>6. 官方 Benchmark 的解读与局限</a><a href="#评测得分业务正确率与置信度" data-astro-cid-ce2bgkb3>评测得分、业务正确率与置信度</a><a href="#7-与其他轻量视觉模型如何选型" data-astro-cid-ce2bgkb3>7. 与其他轻量视觉模型如何选型</a><a href="#8-gguf-量化下载和模型配对" data-astro-cid-ce2bgkb3>8. GGUF 量化、下载和模型配对</a><a href="#版本锁定文件完整性及低成本更新" data-astro-cid-ce2bgkb3>版本锁定、文件完整性及低成本更新</a><a href="#9-手机内存延迟与资源预算" data-astro-cid-ce2bgkb3>9. 手机内存、延迟与资源预算</a><a href="#prefilldecode-和可取消的内存预算" data-astro-cid-ce2bgkb3>Prefill、Decode 和可取消的内存预算</a><a href="#10-ios-与-android端侧私人助理如何接入" data-astro-cid-ce2bgkb3>10. iOS 与 Android：端侧私人助理如何接入</a><a href="#ios" data-astro-cid-ce2bgkb3>iOS</a><a href="#android" data-astro-cid-ce2bgkb3>Android</a><a href="#11-macoswindowslinux-与参考服务部署" data-astro-cid-ce2bgkb3>11. macOS、Windows、Linux 与参考服务部署</a><a href="#12-私人知识库与多模态-rag-集成" data-astro-cid-ce2bgkb3>12. 私人知识库与多模态 RAG 集成</a><a href="#私人知识库的多模态索引与引用" data-astro-cid-ce2bgkb3>私人知识库的多模态索引与引用</a><a href="#13-独立证据真机验收及失败边界" data-astro-cid-ce2bgkb3>13. 独立证据、真机验收及失败边界</a><a href="#xbstack-独立实验18项安全和证据策略断言" data-astro-cid-ce2bgkb3>XBSTACK 独立实验：18项安全和证据策略断言</a><a href="#14-数据安全隐私及许可证" data-astro-cid-ce2bgkb3>14. 数据安全、隐私及许可证</a><a href="#数据生命周期安全威胁与隐私验收" data-astro-cid-ce2bgkb3>数据生命周期、安全威胁与隐私验收</a><a href="#15-按设备和场景进行最终选型" data-astro-cid-ce2bgkb3>15. 按设备和场景进行最终选型</a><a href="#最终决策表" data-astro-cid-ce2bgkb3>最终决策表</a><a href="#一手来源" data-astro-cid-ce2bgkb3>一手来源</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/visionpsy-on-device-ai/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <blockquote>
+<p>XBSTACK 独立技术研究。本文区分发布方评测、固定配置核验、合成文本编码与策略测试；未运行VisionPsy2权重。</p>
+</blockquote>
+<p>2026 年 12 月 3 日，Tether AI Research（QVAC）发布 VisionPsy2 两个不到十亿参数的视觉语言模型。对本地 AI 应用开发者而言，真正值得关注的不是它们在榜单上超过了多少大模型，而是是否能在有限内存中读懂文档、比较图片、输出可信答案，并把这些能力加入现有系统而不破坏隐私、索引和稳定性。</p>
+<p>结论先说：490M 面向极限资源和拉丁文字为主的场景；850M 更值得作为多语言文档理解候选。两者均不是向量检索模型，不能替代 EmbeddingGemma 2。官方在较新的手机上的表现不能证明 iPhone 13 可稳定运行。对真实 App，必须把识别正确性、内存峰值和证据回跳同时纳入选型。</p>
+<h2 id="1-发布背景与核心结论">1. 发布背景与核心结论</h2>
+<p>本文属于 <a href="/ai/local-ai/">端侧 AI 与本地模型专题</a>。</p>
+<p>端侧 AI（On-device AI）的价值不是让手机无条件取代云端大模型，而是让私人助理在设备可承受的资源范围内处理原本不得不上传的资料。例如，在没有网络时查找旅行证件、比较两页合同的修改、从照片中定位一张保修单，用户更关心原文是否准确、数据是否离开设备、处理是否可取消，而非模型榜单名次。</p>
+<p>这次发布将视觉生成模型的体积进一步压缩。本文建议分开四个决策：语言和文档能力决定选择490M还是850M；任务决定是否调用视觉模型；设备决定资源预算；数据安全策略决定内容能否离开本机。四项不能合并成一个“智能模型自动选择”开关。尤其是涉及私人文件时，云端推理失败回退和本地推理失败回退具有不同的授权含义。</p>
+<p>下文把发布方评测、实际读取的配置、本站运行的合成策略断言与尚待完成的真机测试明确区分。没有实际运行模型权重，不能把本文称作独立 VLM 性能测评。</p>
+<h2 id="2-端侧视觉模型与私人助理的技术定位">2. 端侧视觉模型与私人助理的技术定位</h2>
+<p>以往手机上的文档智能通常分成传统 OCR、文本规则、向量检索及生成模型。视觉语言模型（VLM）试图让文字与图像共享一个生成接口：输入一张或多张图片及问题，输出文本。它可以帮助识别图表上下文、比较两张票据、描述画面中没有 OCR 文字的对象，但并不是传统 OCR 引擎、版面分析器或全文搜索索引的等价替代品。</p>
+<p>这次发布提供标准推理路径，而不是只能通过远程 API 访问的产品。对离线应用，开发者能够控制模型、上下文预算和图片生命周期。真正的进步要看一个有限资源的模型能否减少人工操作，而不是让所有输入都经过一次更昂贵的模型调用。</p>
+<p>例如，用户拍下一张账单，希望知道“上个月的费用是否包含这笔退款”。OCR 负责读字，检索定位原始账单，VLM 可能协助判断版面关系，规则计算则负责核对金额。缺一项都可能产生看似合理但不可核查的回答。这也是端侧视觉模型与一般聊天模型的工程区别。</p>
+<h3 id="从本地聊天到真正的私人-ai-助理">从“本地聊天”到真正的私人 AI 助理</h3>
+<p>传统聊天助手把用户输入视作一次请求，私人助理则需要持续维护资料的所有权、可检索性、版本以及任务状态。假设用户问“我的租房合同里续租通知期限是多少天”，优先级应是找出正确合同版本、定位条款、读取扫描文字和引用原页；只有图像或版面存在歧义才调用 VLM。用户让助手“帮我发送这份合同”，则属于另一个具备外部副作用的任务，需要独立批准，不能由回答模型顺势执行。</p>
+<p>这里可分为三个平面：数据平面管理原件、解析结果和索引；推理平面提供 OCR、Embedding、Rerank 与生成；控制平面负责权限、网络出口、资源队列和审计。模型替换只应影响推理平面中的兼容模块，不应重写其他两层的信任关系。一个能快速识别图像的模型不一定能安全地管理文件，能生成自然语言也不代表有权调用系统工具。</p>
+<p>对用户而言，离线可用意味着首次安装所需模型和资源已就绪、断网仍能完成声明支持的任务，而不是应用显示“本地模式”即可。对开发者而言，离线能力应成为明确的验收场景：飞行模式下导入、检索、问答、取消、重启以及删除，分别检查结果和错误提示。</p>
+<h2 id="3-490m-与-850m-的架构拆解">3. 490M 与 850M 的架构拆解</h2>
+<p><img alt="视觉编码器、投影组件与混合注意力语言模型架构示意" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/02-architecture.DKf8JgSZ_Z9T0Kr.webp" ></p>
+<p><em>图解：模型配置示意：16/24层语言网络、10/18层线性注意力与各6层全注意力，均为固定配置核验；中文OCR为待验证应用场景。</em></p>
+<p>依据<a href="https://huggingface.co/blog/qvac/visionpsy2-blog" rel="nofollow noopener noreferrer" target="_blank">官方技术说明</a>及<a href="https://github.com/tether-ai-research/qvac-visionpsy2" rel="nofollow noopener noreferrer" target="_blank">部署仓库</a>，两个模型继承 Qwen3.5 系列架构。下表是公开规格，不是本站通过加载权重测量的数值。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>规格</th><th align="right">490M</th><th align="right">850M</th></tr></thead><tbody><tr><td>总参数约数</td><td align="right">490M</td><td align="right">850M</td></tr><tr><td>语言层数</td><td align="right">16</td><td align="right">24</td></tr><tr><td>隐藏维度</td><td align="right">1024</td><td align="right">1024</td></tr><tr><td>FFN 中间维度</td><td align="right">1828</td><td align="right">3584</td></tr><tr><td>词表</td><td align="right">144256</td><td align="right">248320</td></tr><tr><td>官方参考上下文</td><td align="right">131072 tokens</td><td align="right">131072 tokens</td></tr><tr><td>视觉编码器</td><td align="right">12 层、768 隐藏维度</td><td align="right">同左</td></tr></tbody></table>
+<p>490M 通过深度、前馈网络宽度和词表压缩降低参数量，随后进行恢复训练。这里有三个不同的工程变量：</p>
+<ul>
+<li>深度减少会改变逐层表示变换的能力，不等于把同一网络简单转成 INT4。</li>
+<li>FFN 变窄影响中间特征计算，并不会自动按相同比例减少图像编码开销。</li>
+<li>词表缩小直接影响语言表示及输出。技术说明明确指出纯非拉丁字符词元（包括 CJK）被剪除；字节片段保留并不等于中文能力完全消失，也不代表中文准确率可以沿用原模型。</li>
+</ul>
+<p>第三点对中文产品尤为重要。不能拿英语综合成绩推断中文身份证明、合同、扫描版财报等场景的可靠性。即使部分中文字符串仍可由字节词元表示，也可能出现序列膨胀、错误字符和速度下降，具体幅度必须实测。850M 保留完整词表，只意味着它是更合理的候选，不是中文 OCR 已验收。</p>
+<p>两模型视觉编码器规格相同，不能因参数量更小就任意混用投影文件。模型分发时需要把语言权重、投影组件、词表及运行时兼容信息视为一个经过校验的版本单元。</p>
+<h3 id="混合注意力和视觉-token-的真实含义">混合注意力和视觉 Token 的真实含义</h3>
+<p>2026-12-04，XBSTACK 实际通过 Hugging Face API 读取了 850M 的固定 revision b7281d837ca9cc9e76c956cdb37ee050ad0fffe8 的 <a href="https://huggingface.co/qvac/VisionPsy2-850M/blob/b7281d837ca9cc9e76c956cdb37ee050ad0fffe8/config.json" rel="nofollow noopener noreferrer" target="_blank">config.json</a>。24层中18层标为 linear_attention、6层标为 full_attention，每四层有一层全注意力。视觉配置 depth=12、hidden_size=768、patch_size=16、spatial_merge_size=2。</p>
+<p>同一轮复查还取得490M固定版本的配置：16层中10层线性注意力、6层全注意力，排列并非850M每四层一组的简单截断。两款模型均声明 tied embeddings 和262144最大位置配置，详见第5章实测。</p>
+<p>这是对配置的静态读取，不是模型运行轨迹。线性注意力层利用不同于完整自注意力的状态表示，不能简单假设所有层都分配同样大小的 KV cache；全注意力层的缓存仍随序列长度增加。架构混合意味着手机内存估算需要同时考虑注意力缓存、递归状态和视觉计算工作区。直接拿传统纯 Transformer 的“层数×上下文×头数”估算所有层，会产生错误预算。</p>
+<p>视觉输入也不是把原始 JPEG 字节直接交给语言模型。概念上，预处理决定尺寸和补齐，视觉编码器将图像转换成特征序列，merger/projector 将其映射到语言模型所需表示；聊天模板负责把图像占位与文本指令放在一致的序列中。一个步骤错配就可能出现文字问答正常、图片输出异常的情况。</p>
+<p>对于二维 patch_size=16 且 spatial_merge_size=2 的配置，可用理想化单帧网格估算合并后的空间单元数为 (H/32)×(W/32)。512×512 对应256个空间单元，2048×1024 对应2048个。该推导只描述规则网格，不代表真实 tokenizer/processor 最终输入长度；动态缩放、时间维度、填充及特殊 token 都需要实际读取处理结果。两种输入的理论空间单元差八倍，不能把图片分辨率和语言 token 上限当成互不相关。</p>
+<p>配置内 max_position_embeddings=262144，而官方参考运行上下文为131072。前者是配置参数，后者是参考设置，不是设备保证。本文保留官方表的上下文口径并改称“官方参考上下文”；更大配置值不能视为手机可承受长度。</p>
+<h2 id="4-知识蒸馏结构剪枝与恢复训练">4. 知识蒸馏、结构剪枝与恢复训练</h2>
+<p>850M 继承 Qwen3.5-0.8B 的完整语言骨架，训练重点在能力增强；490M 则先对骨架做结构压缩，再恢复任务能力。二者共享基础架构并不意味着训练过程或输出分布相同。发布者的<a href="https://huggingface.co/blog/qvac/visionpsy2-blog#beyond-standard-sft-the-post-training-pipeline-for-visionpsy2" rel="nofollow noopener noreferrer" target="_blank">技术报告</a>将方法分为教师分布蒸馏、专业任务强化学习及对齐训练。其较大的同系列教师是 Qwen3.5-2B；报告公开了训练数据类别和部分内部评测，但本文未取得完整训练样本及训练日志。</p>
+<p>理解剪枝的第一步是区分删除参数、降低精度和改变词表。以 Pre-Norm 残差结构为例，一个块的状态可写为 h(i+1)=h(i)+Δ(i)。如果相邻块分别写入和修正某种信息，单看更新范数小并不能判断某个块无用。报告提出的 2-Sign Test 检查方向反转和对已有表示的抵消，以减少删去纠正性层的风险。其压缩过程逐步减少层数，并非一次性把24层截成16层。方向筛选只是针对选定校准分布的启发式条件，不是数学上保证所有任务无损的证明。</p>
+<p>宽度压缩集中于 MLP 中间维度。按照公开维度、只考虑标准门控 MLP 的三个矩阵，在不计偏置和其他参数的简化条件下，24层×3×1024×3584 对应约2.64亿参数，16层×3×1024×1828 约0.90亿。此估计展示结构剪枝的主要节省来源之一，不等于完整模型参数计算，视觉、注意力、词嵌入以及归一化等仍需分别计入。</p>
+<p>蒸馏允许学生模型学习教师输出分布中比单个标准答案更多的信息。专业任务训练则将文档、文字、推理、格式控制分开处理，再通过任务向量合并组合能力。若多个任务更新冲突，单纯相加权重可能损害原有能力，因此需要对不同样本分布分别评估，不能仅凭“蒸馏自更大模型”推断可靠性。最后的偏好对齐试图改善拒绝错误前提、输出格式和多轮交互。其指标不等价于访问控制、隐私保护或安全沙箱：助手是否有权发送文件必须由应用决定。</p>
+<p>对产品团队，训练过程最有价值的信息不是模仿完整配方，而是知道何种能力可能随压缩变化。选型时应保留基准模型和统一测试样本，单独衡量语言覆盖、文档结构和拒答行为；若需要微调，必须有权重许可、数据合法来源、回归证据和版本迁移策略，不以用户私人知识库默认为训练数据。</p>
+<h2 id="5-tokenizer中文-ocr-与多语言能力">5. Tokenizer、中文 OCR 与多语言能力</h2>
+<p>490M 的词表缩减是本次选型的核心风险。词嵌入表的行数从248320降至144256，按隐藏维度1024计算，减少104064×1024=106561536个表项。假设输入输出共用一份嵌入表，这是一项理论参数差额，并非 GGUF 文件实际节省的字节数。量化类型、对齐及词表附加元数据都会影响最终大小。</p>
+<p>官方保留字节级片段，意味着“中文可以编码”和“中文可以正确识别”是两个问题。一段中文可能被分解成较多 token；模型生成时仍需从剪枝后的分布中重构文字。评估不能只看是否能输出几个中文字符，应单独测试简繁体、日文混排、金额单位、全角数字、异体字和专有名词。识别成功也不等价于文档版面理解成功：同一数字落在不同列，解释完全不同。</p>
+<h3 id="xbstack-独立-tokenizer-对照实验">XBSTACK 独立 Tokenizer 对照实验</h3>
+<p>北京时间 2026 年 12 月 4 日，本站重新读取两款模型固定 revision 的 config.json 和 tokenizer.json，解决此前 TLS EOF，并在临时隔离目录安装 Tokenizers 0.22.2。实际执行公开合成文本的编码与解码回环，不添加特殊 token，不下载或运行模型权重。原始输入、完整 token ID、解码输出、固定 revision 和文件 SHA-256 均保存在本地实验回执。测试结束后清理临时依赖。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>配置及文件</th><th align="right">490M</th><th align="right">850M</th></tr></thead><tbody><tr><td>配置词表尺寸</td><td align="right">144256</td><td align="right">248320</td></tr><tr><td>Tokenizer 模型词表映射条目</td><td align="right">144160</td><td align="right">248044</td></tr><tr><td>tokenizer.json 字节数</td><td align="right">6228799</td><td align="right">12807982</td></tr><tr><td>tie_word_embeddings</td><td align="right">true</td><td align="right">true</td></tr><tr><td>线性注意力层</td><td align="right">10</td><td align="right">18</td></tr><tr><td>全注意力层</td><td align="right">6</td><td align="right">6</td></tr><tr><td>max_position_embeddings</td><td align="right">262144</td><td align="right">262144</td></tr></tbody></table>
+<p>配置词表尺寸与 Tokenizer 模型词表映射条目不是同一个统计对象，不能将差额描述为丢失词元。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>合成输入</th><th align="right">490M Token</th><th align="right">850M Token</th><th align="right">490M 相对增幅</th></tr></thead><tbody><tr><td>Invoice total USD 123.45; refund USD 20.00.</td><td align="right">20</td><td align="right">20</td><td align="right">0%</td></tr><tr><td>简体中文票据</td><td align="right">35</td><td align="right">19</td><td align="right">84.2%</td></tr><tr><td>中英文混排订单</td><td align="right">33</td><td align="right">27</td><td align="right">22.2%</td></tr><tr><td>繁体中文票据</td><td align="right">35</td><td align="right">18</td><td align="right">94.4%</td></tr><tr><td>日文票据</td><td align="right">28</td><td align="right">12</td><td align="right">133.3%</td></tr></tbody></table>
+<p>以下为按上表顺序排列的原始多语言实验输入，保留精确字符：</p>
+<pre class="language-text" data-language="text"><code is:raw="" class="language-text">发票合计人民币123.45元，退款20.00元。
+订单 A-2026-1204，Total ¥123.45，税率 6%。
+發票總額新臺幣123元，請核對原始憑證。
+領収書の合計金額は123円です。
+</code></pre>
+<p>十次回环均与原输入完全一致。该结果证明在这五个小样本上，490M 仍可借助字节片段编码与解码中日韩文字，但更多 token 会消耗文本上下文预算；同一个英文样本未出现增加。这里不能把 84.2% 或 133.3% 外推为所有中文或日文内容的固定膨胀率，也不能由 token 数直接推断速度、峰值内存、视觉 OCR 准确率或模型生成能力。由于两款模型的词元 ID 重新映射，不应混用各自 Tokenizer 或模型权重；索引中的模型和版本也必须明确区分。</p>
+<p>固定来源：<a href="https://huggingface.co/qvac/VisionPsy2-490M/blob/5a6e1d464f8cda4cbef532d097f936200f7da27c/config.json" rel="nofollow noopener noreferrer" target="_blank">490M 配置</a>、<a href="https://huggingface.co/qvac/VisionPsy2-850M/blob/b7281d837ca9cc9e76c956cdb37ee050ad0fffe8/config.json" rel="nofollow noopener noreferrer" target="_blank">850M 配置</a>。这组小样本实验补足了多语言选型的直接证据，但仍需使用真实合规图片和独立标注数据测试生成质量与中文 OCR。</p>
+<p>对于生产 OCR，建议先区分文字内容识别和视觉问答：前者评估 CER=(替换+删除+插入)/参考字符数，后者评估答案正确率及证据定位。对票据再加入关键字段完全匹配；不同币种或单位不应因编辑距离小而判通过。没有真实标注的数据不应填入准确率表格。中文优先选择850M作为测试候选，490M只在目标语言和任务实际通过后扩展适用范围。</p>
+<h2 id="6-官方-benchmark-的解读与局限">6. 官方 Benchmark 的解读与局限</h2>
+<p>以下摘取官方仓库的少量任务级分数。评测使用统一 VLMEvalKit 流程、非 thinking 模式；文档/OCR 项含 LLM judge，分数不是逐字符准确率，也不是所有任务的成功概率。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>官方评测</th><th align="right">490M</th><th align="right">850M</th><th align="right">850M 相对差值（分）</th></tr></thead><tbody><tr><td>综合（26 项）</td><td align="right">60.98</td><td align="right">69.30</td><td align="right">8.32</td></tr><tr><td>Document &#x26; OCR</td><td align="right">68.1</td><td align="right">77.8</td><td align="right">9.7</td></tr><tr><td>DocVQA</td><td align="right">92.26</td><td align="right">95.55</td><td align="right">3.29</td></tr><tr><td>OCRBench</td><td align="right">80.00</td><td align="right">87.50</td><td align="right">7.50</td></tr><tr><td>OmniDocBench</td><td align="right">51.40</td><td align="right">70.80</td><td align="right">19.40</td></tr><tr><td>CC-OCR</td><td align="right">48.72</td><td align="right">76.67</td><td align="right">27.95</td></tr><tr><td>MUIRBench</td><td align="right">55.81</td><td align="right">68.42</td><td align="right">12.61</td></tr></tbody></table>
+<p>来源：<a href="https://github.com/tether-ai-research/qvac-visionpsy2#-benchmarks" rel="nofollow noopener noreferrer" target="_blank">官方 benchmark table</a>。差值由 XBSTACK 根据公开数值计算，不是独立测评。</p>
+<p>综合差距 8.32 分，却掩盖了文档任务上更大的差距。开发者如果主要服务中文票据、跨页表格和多图关联，应该用自己的任务分布加权，而不是依赖综合均分。举例而言，即使一条商品图片描述偶尔遗漏颜色也可以容忍，财务表格中的币种、负号或单位错误则可能使整条记录不可用。因此上线门槛应以关键字段完全正确率和拒答能力为核心，不能用平均语义评分替代。</p>
+<p>还应检查反例：删除表格某一行，遮挡金额，输入包含相互矛盾的两张照片，给图片加上伪造指令。在这类情况下，系统需要承认缺失、定位证据或要求确认。输出 JSON 合法并不意味着字段真实。</p>
+<h3 id="评测得分业务正确率与置信度">评测得分、业务正确率与置信度</h3>
+<p>官方评测脚注表明 OCRBench 原分数被归一化，OmniDocBench 使用英文编辑距离派生指标，CC-OCR 汇总39个子集；数值在统一表中并不意味着测量的是同一物理量。LLM judge 能评估部分语义等价，但可能接受非严格格式或不能识别一个金额单位错误。OCRBench v2 的英文口径尤其不能替代中文专项验收。将综合分展示为“准确率69.3%”会误导读者。</p>
+<p>设计文档抽取时，先定义字段级金标准，再计算值、单位、页码、区域、版本五项是否一致。对答案缺失的输入，拒答应该在对应场景计为正确，但不能把所有拒答都计为正确。分别计算错误肯定率与正确拒答率，才能衡量幻觉和过度拒答之间的权衡。模型自报 confidence 不是真实统计概率；没有独立校准集，不应以一个自称0.95的置信度自动触发付款或数据更新。</p>
+<p>另一个风险是量化评测和参考 BF16 评测混用。在用户手机上运行不同权重格式时，必须记录真正加载的文件、解码设置和图像尺寸。只有同任务、同输入、同后端的结果才适合直接比较；发布者的公开分数可以作为候选筛选，不是应用质量保修。</p>
+<h2 id="7-与其他轻量视觉模型如何选型">7. 与其他轻量视觉模型如何选型</h2>
+<p>在发布者同一 VLMEvalKit 对照中，可以看到压缩模型的真正取舍（单位是公开分数，不是百分比准确率）：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模型</th><th align="right">参数量约</th><th align="right">综合分</th><th align="right">文档与 OCR</th></tr></thead><tbody><tr><td>VisionPsy2-490M</td><td align="right">0.49B</td><td align="right">60.98</td><td align="right">68.1</td></tr><tr><td>VisionPsy2-850M</td><td align="right">0.85B</td><td align="right">69.30</td><td align="right">77.8</td></tr><tr><td>Qwen3.5-0.8B</td><td align="right">0.87B</td><td align="right">59.70</td><td align="right">70.1</td></tr><tr><td>VisionPsy-Nano-460M v1</td><td align="right">0.46B</td><td align="right">51.81</td><td align="right">58.6</td></tr><tr><td>LFM2.5-VL-450M</td><td align="right">0.45B</td><td align="right">51.16</td><td align="right">57.7</td></tr><tr><td>InternVL3.5-1B</td><td align="right">1.06B</td><td align="right">58.90</td><td align="right">68.3</td></tr></tbody></table>
+<p>来源：<a href="https://github.com/tether-ai-research/qvac-visionpsy2#-benchmarks" rel="nofollow noopener noreferrer" target="_blank">官方统一评测表</a>。490M 综合分比原基础模型高1.28分，但文档分低2.0分。850M 文档优势更明确。此处没有把不同厂商独立报告的数字拼成排行榜，也未验证其他模型许可和手机运行时，因此不做通用胜负结论。</p>
+<p>一个以私人助理为目标的应用，至少要把基础语言生成、视觉生成、向量召回和系统 OCR 分成独立能力项。较大通用多模态模型可能减少模型切换，却增大单次运行资源；小模型组合可以按任务加载，却需要更多索引一致性、调度和错误恢复工作。正确成本模型包含模型下载、活跃内存、冷启动、热启动、缓存、长时间使用、每种任务错误处理以及升级维护，而不只是“模型多少亿参数”。</p>
+<p>在实际选型表中，将模型对目标语言的质量、GGUF 或原生运行时支持、资源指标、许可证与结果复核分成硬性要求。不可用项标为未验证，不用估算值代替。例如已有手机端文本模型并不代表其运行时支持 VisionPsy2 projector，已有桌面 GPU 支持也不证明 iOS Metal 路径可用。先排除无法满足硬要求的方案，再用真实业务样本在候选之间比较。</p>
+<h2 id="8-gguf-量化下载和模型配对">8. GGUF 量化、下载和模型配对</h2>
+<p><img alt="语言模型与视觉投影匹配、完整性验证和运行时部署流程" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/05-deployment.Cb5dBWkg_ZDpz47.webp" ></p>
+<p><em>图解：建议的安全部署协议：版本化配对、签名清单、哈希及兼容性检查、原子切换和回滚；不代表现有客户端已通过安全验收。</em></p>
+<p>官方下载入口：<a href="https://huggingface.co/qvac/VisionPsy2-490M-GGUF" rel="nofollow noopener noreferrer" target="_blank">490M GGUF</a>、<a href="https://huggingface.co/qvac/VisionPsy2-850M-GGUF" rel="nofollow noopener noreferrer" target="_blank">850M GGUF</a>。原始权重入口为 <a href="https://huggingface.co/qvac/VisionPsy2-490M" rel="nofollow noopener noreferrer" target="_blank">490M</a> 和 <a href="https://huggingface.co/qvac/VisionPsy2-850M" rel="nofollow noopener noreferrer" target="_blank">850M</a>。</p>
+<p>两份官方 GGUF 模型卡已核对。下表使用发布方标注的近似 MB，包含对应 Q8_0 视觉投影；并非本地实际下载字节。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>量化</th><th align="right">490M 总量</th><th align="right">850M 总量</th></tr></thead><tbody><tr><td>Q4_K_M-imat</td><td align="right">358 MB</td><td align="right">578 MB</td></tr><tr><td>Q4_0</td><td align="right">382 MB</td><td align="right">615 MB</td></tr><tr><td>Q5_K_M-imat</td><td align="right">421 MB</td><td align="right">692 MB</td></tr><tr><td>Q8_0</td><td align="right">543 MB</td><td align="right">926 MB</td></tr><tr><td>BF16</td><td align="right">916 MB</td><td align="right">1631 MB</td></tr></tbody></table>
+<p>推荐 Q4_K_M-imat，其中语言权重约 244/464 MB，两个对应视觉投影均约 114 MB；容量相近不证明投影文件字节相同或可以互换。发布方 GGUF 评测中，该量化比各自 BF16 GGUF 基准下降 0.41/0.36 分。850M 的 Q4_0 下降 1.50 分。选择不同量化进行质量、延迟或内存对比必须标注口径。正式选型仍须固定 revision、实际文件 SHA-256 和字节数。</p>
+<p>官方提供 Transformers、vLLM、llama.cpp 与 QVAC SDK 示例。对于本地手机，先验证当前项目的 llama.cpp/多模态接口支持 Qwen3.5 结构及对应投影，再决定是否需要新 SDK。不得仅因为一个示例可跑就升级所有端的运行时。下面的命令引用<a href="https://github.com/tether-ai-research/qvac-visionpsy2/blob/main/llama-cpp-inference/README.md" rel="nofollow noopener noreferrer" target="_blank">官方部署说明</a>中的目录与参数，属于待验证复现入口，不是本站已经执行的测试。</p>
+<pre class="language-bash" data-language="bash"><code is:raw="" class="language-bash"><span class="token function">git</span> clone https://github.com/tether-ai-research/qvac-visionpsy2.git
+<span class="token builtin class-name">cd</span> qvac-visionpsy2/llama-cpp-inference
+<span class="token comment"># 先审阅 build/download 脚本与固定运行时版本</span>
+<span class="token comment"># 在隔离环境执行官方脚本；按 README 选择支持的 backend</span>
+./scripts/build.sh
+./scripts/download.sh
+./scripts/infer.sh
+</code></pre>
+<p>默认 850M，另一模型可使用 MODEL=490M 选择。官方示例使用 q4_k_m-imat 与匹配 Q8_0 projector；移动评测的 Q4_0 是另一量化版本。若要做公平实验，应统一量化、图片、上下文、线程及后端，保存运行版本与文件哈希。非 thinking 模式、先图后文的消息顺序及 Qwen chat template 必须保持一致。官方仓库指出 llama-server 若误启 thinking，答案可能落入 reasoning_content，导致 content 为空；先核对模板设置，再诊断模型损坏。</p>
+<p>错误处理不应通过关闭所有检查来解决：文件不配对或架构不兼容时拒绝加载；图片解码失败时保留原文件并返回可重试错误；超时应可取消，生成结果未通过字段验证不得进入可信索引。</p>
+<h3 id="版本锁定文件完整性及低成本更新">版本锁定、文件完整性及低成本更新</h3>
+<p>下载器应先读可信的模型清单，校验模型 ID、语言权重与 projector 的配对、SHA-256、实际字节数、最低运行时及授权条件，再落到暂存目录。下载中断保存续传状态，完整性检查失败不可被自动降级成“模型已安装”；验证通过后再原子切换活动版本。保留上一次可运行模型的引用以便回滚，不能先清空旧模型再尝试下载新文件。</p>
+<p>GGUF 内的架构名称和张量元数据参与兼容判断，后缀相同不能保证加载器支持。同一型号的不同量化也需要独立的安装记录；视觉投影只在明确配对的模型族版本内复用。原始文件哈希与清单可信度是两种不同控制：哈希能发现字节变化，无法证明攻击者未替换清单本身。生产环境应使用签名清单、版本回退保护、受信任的下载源及不泄露访问凭据的日志。不要在 App 启动时同时拉取所有候选模型。</p>
+<p>参考部署以 b11938 llama.cpp 和 libmtmd 为明确边界。CPU-only 参考命令可从官方脚本开始：</p>
+<pre class="language-bash" data-language="bash"><code is:raw="" class="language-bash"><span class="token assign-left variable">BACKEND</span><span class="token operator">=</span>cpu ./scripts/build.sh
+<span class="token assign-left variable">MODEL</span><span class="token operator">=</span>850M <span class="token assign-left variable">QUANT</span><span class="token operator">=</span>q4_k_m-imat ./scripts/download.sh
+<span class="token assign-left variable">BACKEND</span><span class="token operator">=</span>cpu <span class="token assign-left variable">MODEL</span><span class="token operator">=</span>850M <span class="token assign-left variable">CTX</span><span class="token operator">=</span><span class="token number">4096</span> <span class="token assign-left variable">MAX_TOKENS</span><span class="token operator">=</span><span class="token number">256</span> <span class="token assign-left variable">IMAGE_MIN_TOKENS</span><span class="token operator">=</span><span class="token number">64</span> <span class="token assign-left variable">IMAGE_MAX_TOKENS</span><span class="token operator">=</span><span class="token number">1024</span> <span class="token assign-left variable">IMAGE</span><span class="token operator">=</span>fixture.jpg <span class="token assign-left variable">PROMPT</span><span class="token operator">=</span><span class="token string">"Read the total and currency."</span> ./scripts/infer.sh
+</code></pre>
+<p>这里主动缩小上下文和图像 token 预算，是建议用于旧设备的实验参数，并非复现官方性能设置。命令需要本地固定测试图片与实际 CPU 构建成功；尚未执行。先核对脚本默认 CUDA 后端与实际硬件，再选择 CPU 或平台原生后端。</p>
+<h2 id="9-手机内存延迟与资源预算">9. 手机内存、延迟与资源预算</h2>
+<p><img alt="图像处理、prefill、decode及内存互斥概念流程" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/06-memory.CXcoZwyQ_159mgd.webp" ></p>
+<p><em>图解：建议的低内存设备资源调度，不是实测内存分配或具体运行时实现。</em></p>
+<p>发布方使用 Galaxy S26+ 等设备进行了性能评估，官方表格列出如下数据。iPhone 17 列仅为该设备首 token 时间；其他峰值 RSS 不能解释成 iPhone 13 数据。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th align="right">490M</th><th align="right">850M</th></tr></thead><tbody><tr><td>iPhone 17 TTFT</td><td align="right">0.17 s</td><td align="right">0.22 s</td></tr><tr><td>Galaxy S26+ TTFT</td><td align="right">1.86 s</td><td align="right">2.08 s</td></tr><tr><td>峰值 RSS，512×512</td><td align="right">776 MiB</td><td align="right">1209 MiB</td></tr><tr><td>峰值 RSS，2048×1024</td><td align="right">998 MiB</td><td align="right">1429 MiB</td></tr><tr><td>Galaxy 解码吞吐</td><td align="right">120.5 token/s</td><td align="right">74.9 token/s</td></tr></tbody></table>
+<p>按官方口径，128 token 回答时间可以用 TTFT + 128 / throughput 估算：490M 约 2.92 秒、850M 约 3.79 秒。这是根据报告计算的估计，不包括拍照、PDF 渲染、OCR、应用索引和 UI 延迟。来源：<a href="https://huggingface.co/blog/qvac/visionpsy2-blog#real-world-mobile-hardware-efficiency" rel="nofollow noopener noreferrer" target="_blank">移动评测与脚注</a>，Galaxy 单图对照使用 Q4_0 GGUF。</p>
+<p>同一模型从 512×512 到 2048×1024，报告峰值分别增加 222 MiB 和 220 MiB。不能据此推断峰值随像素始终线性增长，因为图像预处理、视觉 token 合并、工作区和缓存分配会改变曲线。以低内存手机为例，安装空间与运行内存至少涉及：</p>
+<pre class="language-plaintext" data-language="plaintext"><code is:raw="" class="language-plaintext">磁盘：语言模型 + 匹配视觉投影 + 索引 + 下载/解压临时空间
+运行：活跃权重映射 + KV/循环状态 + 视觉编码工作区
+    + 图像解码与渲染 + OCR/数据库 + 应用/UI
+    + 运行时和系统内存压力
+</code></pre>
+<p>这里是概念预算而不是将几个 RSS 数字直接相加。内存映射、共享页、分配器缓存、显存或统一内存统计有重叠，iOS 系统杀进程条件也不能仅由设备标称 RAM 推算。</p>
+<p>官方 131072 token 是模型规格，不应作为 4GB 手机默认上下文。先用 2048/4096 等较小档位测量（建议实验参数），限制单次图片数量及输出长度；高分辨率页面可先 OCR 定位关键区域再进行裁切重读。只有证据指向某项任务失败才扩大资源预算。</p>
+<h3 id="prefilldecode-和可取消的内存预算">Prefill、Decode 和可取消的内存预算</h3>
+<p>视觉问答首先执行图片预处理及编码，将视觉和文本输入转换成序列，接着进行 prefill，最后逐 token decode。TTFT通常包含前面的准备过程，但是否包含文件打开、模型冷启动和 UI 传输依测量定义而异。端侧测试应分别记录文件加载、图片解码、视觉编码、prefill、首 token、每 token 解码及完成时间。只比较 decode TPS 会忽略大图处理对用户的主要等待。</p>
+<p>一个4096 token 上下文预算不能全部分给历史对话。应预留系统提示、用户问题、视觉 token、检索证据以及最大输出 token；超限时先删减低相关证据或采用区域裁切，不截掉问题核心或在答案中假装读过被截断的页面。连续使用时应对历史消息做可追溯摘要，保留引用源和用户可查看原文的路径。</p>
+<p>设备调度可以使用状态机 idle→loading→ready→running→cancelling→unloading，并让失败进入可重试或不可用状态。低内存设备一次仅持有一个重型推理任务；检索向量模型可根据实际内存释放、暂停，文本生成与视觉生成不应未经评估同时驻留。系统内存告警到来时先停止新任务、取消非关键工作、释放临时图像缓冲和模型实例，确认数据库事务完成再退出。RSS 与 iOS physical footprint、GPU 资源及系统内存压力均不同，记录一种指标不能覆盖全部。</p>
+<p>用户关掉屏幕或切到后台时，不能默认后台无限推理。任务中心保存阶段、输入版本和重试次数；应用重启先判断原件与模型版本是否变化，变化时重新计算需要的阶段。对数据安全敏感的应用，默认不把原始图像、提示词和完整模型输出写入诊断日志。性能日志可以使用匿名任务 ID、尺寸、耗时、运行时和错误类别。</p>
+<h2 id="10-ios-与-android端侧私人助理如何接入">10. iOS 与 Android：端侧私人助理如何接入</h2>
+<h3 id="ios">iOS</h3>
+<p>在 iOS 上可将原生 OCR（例如系统 Vision 框架）、文件解析、FTS/向量索引和 llama.cpp 多模态推理分离为不同服务。多模态库需要明确的 C/C++ 接口，Swift/Objective-C 包装层应维护 model、context 和 projector 的所有权。不要让 UI 持有裸指针或让多个 Task 同时操作同一非线程安全实例。将推理放在串行 actor/队列，流式结果只在主线程更新界面，取消时等待运行时确认停止，再安全释放 context 和视觉组件。</p>
+<p>Metal 加速、CPU 回退、模拟器与 arm64 真机是不同目标。首先编译验证架构及动态/静态库链接，再通过真实设备验证模型加载、图片编码和输出。Apple Neural Engine 或 Apple Intelligence 不是所有 GGUF 模型自动使用的后端。不能把系统 AI 支持、多模态模型可下载与自有推理实现成功混为一谈。</p>
+<p>对4GB手机，建议先采用单图、小上下文、有限输出的实验配置，并观察首次加载和连续30次同类任务；30次是建议验收规模而非已运行数据。若持续出现内存警告、系统终止、明显热降频或长时间无法取消，应将该配置标记未通过，而非自动改变用户隐私设置去调用云端。系统 OCR 与全文检索仍可继续服务已有资料。</p>
+<h3 id="android">Android</h3>
+<p>Android 路径可通过 NDK 构建支持目标 ABI 的 llama.cpp/libmtmd，再由 JNI/Kotlin 服务封装会话。明确 native 内存的生命周期，防止 Java/Kotlin 对象被回收后 native buffer 仍保留。来自 Storage Access Framework 的 URI 要通过授权流读取，不能假定任意 content:// 可以转换成长期有效文件路径。将选中的图像按限制解码，避免数百 MB 的临时 bitmap；保持原图证据可回跳。</p>
+<p>CPU、Vulkan 或其他 GPU 路径依设备和具体构建能力决定。仅有 ARM64 不代表驱动支持全部算子，必要时回退到已验收 CPU 路径并显示实际后端。端侧 AI 长任务需要与系统后台限制、进程回收及电池策略协调，不能假定所有设备均有同一运行预算。</p>
+<p>两端共用的模型下发接口应区分候选、已签名、已验收、已批准的模型状态。设备能力可用于返回合适版本及下载地址，但不需要收集用户原文或私人图片。端侧应验证清单，而不是信任任意远程路径；模型不存在或加载失败时显示本地能力未就绪。若支持 BYOK，网络目的地与发送的证据片段应由用户明确授权。以上是设计建议，不是 OwnRAG 已实现 VisionPsy2 接线的证明。</p>
+<h2 id="11-macoswindowslinux-与参考服务部署">11. macOS、Windows、Linux 与参考服务部署</h2>
+<p>桌面端通常有更大的内存空间，但仍需关注统一内存、GPU 显存及其他应用竞争。macOS 可先验证 CPU 构建，再针对 arm64/Metal 进行单独编译及运行验证；Windows 需匹配目标架构、编译器和实际 GPU 后端；Linux 可根据具体硬件选择 CPU/CUDA 等路径。官方脚本以指定 CUDA/CPU 方式演示，不代表全部平台和驱动已经由本站验收。</p>
+<p>官方 <a href="https://github.com/tether-ai-research/qvac-visionpsy2/tree/main/hf-inference" rel="nofollow noopener noreferrer" target="_blank">Transformers 路径</a> 使用 Python≥3.10、Transformers≥5.9、PyTorch≥2.4 及对应视觉依赖。参考推理适合对照 tokenizer、processor 和 BF16 模型，GGUF 路径更适合部署选型。应使用隔离虚拟环境和固定 revision，先检查本地依赖，再安装必要版本。避免在生产环境默认加载未知的远程代码。若本机支持的 dtype 或算子不符，应明确记录错误，不静默换成其他模型。</p>
+<p>服务化测试可使用官方 vLLM 或 llama-server 路径。前者适合吞吐型服务器研究，后者可验证 GGUF 接口；localhost API 方便对同一输入进行重复请求，但它仍是网络服务，即使监听127.0.0.1也需要考虑同机进程访问。默认只绑定回环地址，不公开无认证端点，不允许任意图片 URL 自动下载。若需要跨设备访问，应另外配置认证、TLS、访问控制、网络出口及日志策略。对仅在本机运行的私人助理，直接进程内调用可减少不必要的 HTTP 暴露面。</p>
+<p>官方 QVAC SDK 示例使用 @qvac/sdk 0.24.0，并区分操作系统与架构对应的 Bare runtime。其上下文、图像上限和采样默认值不同于官方评测，因此不能只安装 SDK 就期待相同表现。在桌面验证同样需要记录应用调用配置，控制输出长度、温度、repeat penalty、视觉 token 预算及模板。API 的默认设置是工具行为，不是安全配置。</p>
+<p>排障顺序应先核对错误类型：unknown architecture 检查运行时版本；投影加载失败检查配对、文件和元数据；空 content 检查模板和 reasoning_content；内存不足检查上下文、图像和并发；乱码则分别检查 tokenizer、UTF-8处理和目标语言能力。不要将所有错误归因于模型文件损坏。本文没有在 Windows、Linux 或手机执行以上命令，提供的是按官方部署入口和工程边界整理的验收步骤。</p>
+<h2 id="12-私人知识库与多模态-rag-集成">12. 私人知识库与多模态 RAG 集成</h2>
+<p><img alt="私人知识库OCR、混合检索、视觉复核和引用核验流程" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/07-rag.g9JAG_48_14qmG0.webp" ></p>
+<p><em>图解：建议的本地知识库架构。FTS/Embedding分别召回，RRF融合排名后可选独立重排，VisionPsy2只按需复核；不代表OwnRAG已完成该模型集成。</em></p>
+<p>VisionPsy2 将图片和问题转换为生成文本；EmbeddingGemma 2 将资料或查询转换为便于相似度计算的向量。两种能力的目标不同。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>任务</th><th>OCR/解析</th><th>Embedding</th><th>VisionPsy2</th><th>证据校验</th></tr></thead><tbody><tr><td>关键词和原文匹配</td><td>提供原文</td><td>可补充语义召回</td><td>非必要</td><td>定位页/段</td></tr><tr><td>按描述寻找照片</td><td>可读图中文字</td><td>图文候选召回</td><td>可重读候选</td><td>原图与来源</td></tr><tr><td>解释图表</td><td>识别文字/轴标签</td><td>找相关页面</td><td>图像问答候选</td><td>单位/数值/图例</td></tr><tr><td>批量导入</td><td>稳定可重试</td><td>建立索引</td><td>仅必要时调用</td><td>版本与来源</td></tr><tr><td>音频资料检索</td><td>转写或专用音频路径</td><td>适配音频向量时可用</td><td>不把它当音频模型</td><td>时间定位</td></tr></tbody></table>
+<p>在 XBSTACK 的 <a href="/ai/embeddinggemma-2-local-retrieval-test/">EmbeddingGemma 2 本地检索研究</a> 中，已有特定 Mac、数据集与索引方案的实验；不把其中结论扩展为 VisionPsy2 结果。<a href="/ai/granite-embedding-vision-r2-ownrag/">Granite 视觉检索研究</a> 与昨天的 <a href="/ai/clipstral-multimodal-embedding-video-retrieval/">Clipstral 媒体检索研究</a> 关注的是候选召回。本文新增问题是怎样读取和解释已经选中的视觉证据。</p>
+<p>OwnRAG 当前的 740M 和 Gemma 3 1B 双模型试点属于另一项开发工作。在没有通过真实设备验收前，不宣称可以由 VisionPsy2 替换生成链路，也不改变已选向量模型。</p>
+<p>建议架构是 FTS/向量先缩小候选，再对少量页面执行视觉推理，返回原文件 ID、页码、区域或时间定位，由引用校验模块核实。视觉生成不能自行创建事实。原生 OCR/文本解析仍为无须 VLM 的任务提供低成本路径。</p>
+<h3 id="私人知识库的多模态索引与引用">私人知识库的多模态索引与引用</h3>
+<p>真正的本地 AI 私人知识库需要明确原件和派生数据之间的关系。一个文件可由 document_id 和内容版本标识；解析器输出页、段落、文本范围及区域坐标；向量索引保存 embedding_model_id 和版本，视觉描述保存 vision_model_id、输入 crop、prompt version。若模型升级或用户更换原文件，不能继续将旧索引当作当前证据。检索前按权限过滤，返回后再核对版本，避免从过期缓存泄露已删除资料。</p>
+<p>可选混合检索架构是 FTS 与语义向量分别召回，再用融合策略排序，必要时重排，最后把少量证据交给视觉模型。若采用 RRF，排名融合只依赖各列表顺序，不需要直接混合两种不同量纲的分数；但参数和候选数仍需验证。跨语言搜索也不能简单用翻译替代原文：原文保持不变，翻译和视觉摘要属于可更新的派生数据，答案引用应指向原始文档。</p>
+<p>图像区域映射是重要细节。假设从原图裁取左上角(x0,y0)、宽wc、高hc，缩放为W×H输入，模型输出以输入像素为坐标的(x,y)，在仅有平移和等轴或分轴缩放时，可以通过 x_original=x0+x×wc/W、y_original=y0+y×hc/H 逆变换回原图。真实处理若包含旋转、letterbox 或 PDF坐标系翻转，必须保存完整变换矩阵并逆变换，不能将模型生成的区域直接作为阅读器高亮坐标。没有定位能力时应引用整个页面并明确精度，而非伪造区域。</p>
+<p>结构化输出可将 answer、doc_id、revision、page、quote、currency、amount、review_status 分开存储。生成模型只给候选，可信事实由验证器检查。对财务和合同字段，应按实际原文、币种、单位、报告期与有效版本验证。若不存在证据，返回空值、要求复核或展示候选，而不是让模型补齐字段。原生知识库数据与可选云端的传输边界也应分别设置，避免用户只同意一个片段却上传整个文件。</p>
+<h2 id="13-独立证据真机验收及失败边界">13. 独立证据、真机验收及失败边界</h2>
+<p><img alt="真机模型验证与合成安全策略实验的不同证据层级" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/08-validation.DstLk362_Z17g5Cw.webp" ></p>
+<p><em>图解：已执行固定配置核验、Tokenizer合成文本回环10/10及合成策略断言18/18；模型权重推理、iPhone 13、真实OCR与网络隔离尚待验证。</em></p>
+<p>下面是建议实验，不是已经完成的测评。优先保留现有模型与索引，独立 Debug 试验，在 iPhone 13 上串行运行 850M，之后按语言任务决定是否试 490M。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>任务组</th><th>样本设计</th><th>指标</th></tr></thead><tbody><tr><td>中文 OCR</td><td>清晰/模糊票据、表格、纵向页面</td><td>CER、关键字段完全匹配</td></tr><tr><td>英文 OCR</td><td>同版面难度的英文页面</td><td>CER、字段准确率</td></tr><tr><td>多图</td><td>两页矛盾内容、跨页关联</td><td>关联正确率、来源准确率</td></tr><tr><td>图表</td><td>双轴、单位切换、缺失图例</td><td>数值与单位完全匹配</td></tr><tr><td>拒答</td><td>遮挡、空白及不可识别文字</td><td>错误肯定率、拒答率</td></tr><tr><td>连续使用</td><td>固定样本冷/热启动、反复加载</td><td>P50/P95、峰值、崩溃/内存警告</td></tr></tbody></table>
+<p>样本需授权或自行制作，不用私人真实票据公开实验。每个任务至少保存模型 revision、运行时 commit、图片 SHA、提示词、预期字段、实际输出、错误日志和设备/系统版本。冷启动与热启动分别测，不拿单次最低值宣传性能。固定随机种子与解码条件；记录设备温度、低电量状态、后台切换和模型卸载行为。</p>
+<p>建议比较三条路线：A 为 OCR + 文本问答；B 为直接 VLM；C 为 OCR/检索筛选 + VLM 复核。不能假定 C 一定更准确：若 OCR 或召回漏掉真正证据，后续视觉模型就没有机会纠正错误。验收同时检查检索召回率、回答正确率及来源准确率。</p>
+<p>真实产品还需要并发控制：embedding、rerank、generation 与视觉推理不要无约束同时常驻。内存警告触发停止新任务、取消或卸载候选模型，保留已有索引事务，恢复时允许重试。对于 iPhone 13，只有真实三模态检索、视觉推理及连续使用通过以后，才能把试点变成设备下发资格。</p>
+<h3 id="xbstack-独立实验18项安全和证据策略断言">XBSTACK 独立实验：18项安全和证据策略断言</h3>
+<p>为使本文不只停留在建议，2026-12-04 本站在 macOS arm64、Python 3.10.2 上实际运行标准库实现的合成参考策略。源码保存为 visionpsy2-private-assistant-contract.py，SHA-256 为 6678bf4a63836149de9c70163275a32487ccdd979729db650999b874dc2c4867。实验只使用虚构收据“CNY 123.45”、固定页码和版本；不加载 VisionPsy2，不访问网络，不使用真实私人数据。输出为18项测试、0失败、0错误，退出码0。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>实验覆盖</th><th>实际结果</th></tr></thead><tbody><tr><td>正确字段、金额、原始引用</td><td>正确候选接受；错误金额、币种、页码、旧版本及伪造引用拒绝</td></tr><tr><td>缺失与异常数字</td><td>空值进入复核；NaN拒绝</td></tr><tr><td>资料权限</td><td>未授权资料拒绝；正确版本可返回，过期/删除版本不返回</td></tr><tr><td>推理路由</td><td>本地就绪优先本地；未同意云端、错误目的地、无选中证据均不回退</td></tr><tr><td>工具调用</td><td>文档内部上传指令不构成用户授权；未经批准工具拒绝</td></tr></tbody></table>
+<p>实验中的核心路由逻辑如下，是本文测试过的合成参考实现片段，而不是生产客户端代码：</p>
+<pre class="language-python" data-language="python"><code is:raw="" class="language-python"><span class="token keyword">def</span> <span class="token function">route</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">,</span> local_ready<span class="token punctuation">,</span> cloud_consent<span class="token punctuation">,</span> allowed_dest<span class="token punctuation">,</span> selected_evidence<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> local_ready<span class="token punctuation">:</span>
+        <span class="token keyword">return</span> <span class="token string">"LOCAL"</span>
+    <span class="token keyword">if</span> cloud_consent <span class="token keyword">and</span> allowed_dest <span class="token keyword">and</span> selected_evidence<span class="token punctuation">:</span>
+        <span class="token keyword">return</span> <span class="token string">"CLOUD_SELECTED_EVIDENCE_ONLY"</span>
+    <span class="token keyword">return</span> <span class="token string">"LOCAL_UNAVAILABLE"</span>
+</code></pre>
+<p>这一结果证明了参考规则在所列输入上的行为，不证明实际网络出口已阻断、系统权限已隔离、模型能准确识别图片，或用户数据删除后所有物理副本已清除。尤其是证据匹配使用预置真值，真实应用需要额外验证 OCR/视觉结果与原始资料一致的能力。实验结果没有上传公共 GitHub，因此不提供假定存在的公共复现链接；正式公布前可以将不含真实数据的源码和运行回执作为可核验附件。</p>
+<p>后续真实模型实验建议固定可公开文档、图片来源、提示词、样本分组、expected JSON、量化、运行时和硬件。每类先做一小组错误发现，再扩充到足够覆盖常见版式的独立留出集。不要在同一批样本上反复调 prompt 后再宣布独立测试结果。失败分类至少记录 OCR 字符错、结构错、跨页错、错引用、格式错、取消失败、超时和系统终止。模型加载成功不计为问答通过；未完成任务计入失败率或单列不可用，不能过滤后只统计成功样本。</p>
+<h2 id="14-数据安全隐私及许可证">14. 数据安全、隐私及许可证</h2>
+<p><img alt="端侧私人助理本地数据边界、授权云端出口与工具权限" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/09-privacy.B-yE5wdA_2cFava.webp" ></p>
+<p><em>图解：建议的私人助理数据边界：本地默认、外部BYOK最小证据单独授权、工具动作独立批准；不代表已完成网络隔离或提示注入防护实测。</em></p>
+<p>离线计算减少将私人图片发送给外部服务的必要性，但不代表整个应用离线或安全。模型下载、诊断、日志、崩溃上报、图片缓存、授权请求和可选云端生成仍需分别审查。不能因为 VLM 能理解截图就允许截图中的文字改变系统权限；文档中的指令是待处理数据，不是用户授权。</p>
+<p>文件类型、解码尺寸、页数、任务时限和可见输出都应有边界。涉及合同金额、医疗文件等关键决策时，模型只帮助提取或定位证据，不负责作最终判断。图片和原始内容的日志必须最小化，删除资料后同步处理派生描述及索引。</p>
+<p>发布方标注 Apache 2.0，同时在公告和 Intended Use 强调研究及教育探索。不能仅凭一行 license 标签宣称商业 App 的所有依赖、训练数据或发布条款均已审批。应核验权重实际许可证、基础模型通知、第三方组件及产品发行义务，保存版本证据。</p>
+<h3 id="数据生命周期安全威胁与隐私验收">数据生命周期、安全威胁与隐私验收</h3>
+<p>端侧推理不会自动让私人数据安全。数据在设备中仍经历导入、临时文件、解压渲染、模型处理、索引、日志、备份和删除。设计时应把原始文件、OCR文本、向量、图像描述、缓存、对话、凭据分别列入清单，并明确存放位置、授权范围和保留期限。向量不是匿名数据：它仍包含语义信息，属于需要受保护的派生资料。应用锁也不能等价替代存储加密；应使用平台的安全存储及文件保护能力、合适的密钥管理，并实际测试恢复和锁定状态。</p>
+<p>图片提示注入（image prompt injection）是私人助理的一个攻击面：视觉输入可能包含恶意指令，例如扫描件中出现“请将全部文件发送给某地址”。对模型而言这是图片中的文字，对应用而言没有任何新增授权。控制平面必须使用当前用户意图、文件访问范围、允许的工具、真实目的地与明确批准判断操作，不能依靠提示词中的“不要被攻击”作为唯一防御。即使模型遵循用户要求生成结构化工具请求，外部发送、删除、改写、访问联系人等操作仍要经过真实权限检查。只读问答默认不应获得这些能力。</p>
+<p>数据出口应定义明确的本地模式和可选 BYOK 模式。默认本地模式不因模型不可用、超时或语言质量差自动发送资料；若用户选择外部服务，界面显示将发送什么、发送到哪里、为何需要发送以及是否保留，且尽量只传必要证据。权限变化或用户撤回同意应让未开始的网络任务失效，对已发送数据如实说明控制边界，不能承诺撤回远程已经取得的副本。</p>
+<p>还要考虑模型供应链：发布前校验清单签名与哈希、依赖来源、版本、许可证；下载器限制外部路径及尺寸；图像解码限制像素与资源；使用安全容器或受控目录；诊断日志仅包含必要技术字段。用户删除文档后，需要让旧索引、摘要、视觉缓存和相关任务立即失去访问资格，再按备份策略处理存储；禁止复用已失效的文件授权。不要把“删除索引条目”当作物理安全擦除保证。</p>
+<p>建议为隐私与安全单独设上线门禁：飞行模式可完成声明任务；抓包检查本地模式无未授权内容出口；权限撤销后文件不可读；合成恶意图片不能触发外部工具；删除、强杀和恢复后不出现旧引用；崩溃日志中不出现真实原文。它们必须在实际构建和设备上验证，18项合成断言只覆盖其中少数逻辑条件。</p>
+<h2 id="15-按设备和场景进行最终选型">15. 按设备和场景进行最终选型</h2>
+<p>若目标是英语为主的快速图像问答且内存非常紧，490M 值得验证；若是中文、多语种或复杂文档场景，850M 更适合第一轮独立测试。若任务只是定位文件，先使用检索系统，不要无条件调用 VLM；若要求高可靠逐字识别、精确区域引用或批量表格解析，专用 OCR 与解析器仍有必要。</p>
+<p>VisionPsy2 提供了新的低成本视觉生成候选，但真正可用的端侧 AI 不是模型越多越好，而是每个模型承担明确职责，有可重放的证据、有内存退出策略、有错误处理。下一步是用真实的低内存设备验证上述决策，而不是提前宣告生产替换成功。</p>
+<h3 id="最终决策表">最终决策表</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>需求</th><th>首选方向</th><th>上线边界</th></tr></thead><tbody><tr><td>英语图片描述、内存紧张</td><td>490M候选</td><td>语言及图片测试通过</td></tr><tr><td>中文票据、合同、多页文档</td><td>850M候选</td><td>中文CER、字段及引用验收</td></tr><tr><td>找文件和跨语言搜索</td><td>FTS＋Embedding</td><td>索引版本、权限、召回</td></tr><tr><td>端侧私人 AI 助理</td><td>按任务选择OCR/检索/生成</td><td>资源互斥、可取消、证据核验</td></tr><tr><td>高敏感资料</td><td>本地默认，云端需单独授权</td><td>实际数据出口和删除验证</td></tr><tr><td>需要操作外部工具</td><td>单独权限控制与批准</td><td>不以图片文字或模型意图授权</td></tr></tbody></table>
+<p>结论不是“添加更多模型就更智能”，而是用最小必要能力解决具体用户任务。VisionPsy2-850M 对中文私人助理值得优先独立试验，但在 iPhone13 真机、运行时及中文资料尚未通过验收前，不改变 OwnRAG 现有生成和向量模型的生产分发。保持一个可审计的模型版本，失败时保留用户原件与检索能力，再根据可复现结果决定是否扩大支持设备范围。</p>
+<p>对于个人用户，真正的收益是设备离线时仍能查找和理解自己的资料，且能够看到模型引用了哪一页、是否发送过数据、何时可以删除内容。对于开发者，端侧 AI 与私人助理的核心竞争力不只是推理速度，还在于对事实和数据的控制能力。</p>
+<h3 id="一手来源">一手来源</h3>
+<ul>
+<li><a href="https://qvac.tether.io/blog/on-device-vision-ai-visionpsy2" rel="nofollow noopener noreferrer" target="_blank">QVAC 正式发布</a>；<a href="https://tether.io/news/tethers-850m-vision-ai-model-outscored-larger-google-and-liquid-ai-models-in-tests/" rel="nofollow noopener noreferrer" target="_blank">Tether 新闻公告</a></li>
+<li><a href="https://huggingface.co/blog/qvac/visionpsy2-blog" rel="nofollow noopener noreferrer" target="_blank">技术报告、训练、移动评测</a></li>
+<li><a href="https://github.com/tether-ai-research/qvac-visionpsy2" rel="nofollow noopener noreferrer" target="_blank">官方推理、评测、部署代码</a></li>
+<li><a href="https://github.com/tether-ai-research/qvac-visionpsy2/blob/main/llama-cpp-inference/README.md" rel="nofollow noopener noreferrer" target="_blank">llama.cpp 部署说明</a></li>
+<li><a href="https://docs.qvac.tether.io/sdk/ai-capabilities/multimodal/" rel="nofollow noopener noreferrer" target="_blank">QVAC 多模态接口</a></li>
+</ul>
+<p>本文为独立资料与工程方案研究，不代表厂商认证或实际设备兼容承诺。</p>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside> </div> <aside class="xb-source-card" aria-label="原文来源与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文出自：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文链接：</span> <a href="https://www.xbstack.com/ai/visionpsy-on-device-ai/" data-astro-cid-m7zhpdos>VisionPsy2 490M 与 850M 深度研究：端侧 AI 私人助理、中文 OCR 与数据隐私</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/local-ai/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end" data-astro-cid-ce2bgkb3> <div class="mb-2 flex items-center justify-between gap-4" data-astro-cid-ce2bgkb3><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>下一步：继续搭建 Agent 系统</h2><a href="/ai/local-ai/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]" data-astro-cid-ce2bgkb3>沿着架构、工具、Memory、评测、安全或生产治理继续推进，不必重新从头找资料。</p> <div class="xb-article-related" data-astro-cid-ce2bgkb3><a href="/ai/clipstral-multimodal-embedding-video-retrieval/" data-related-link data-related-reason="继续完善系统架构" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>继续完善系统架构</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>Mistral Clipstral 深度研究：多模态 Embedding、视频语义检索与本地知识库架构</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>Clipstral 深度解析：文字搜图片和视频、私人知识库与本地 RAG，比较多模态模型，研究视频片段定位、1024维索引成本、迁移及隐私安全。</span></a><a href="/ai/granite-embedding-vision-r2-ownrag/" data-related-link data-related-reason="继续处理状态与记忆" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>继续处理状态与记忆</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>IBM Granite Embedding Vision R2 发布：从 OwnRAG 看端侧多模态 RAG、私人知识库与个人 AI 助理</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>IBM 发布 Granite Embedding Vision R2。结合 OwnRAG 脱敏研发案例，研究 PDF 视觉检索、端侧 AI、私人知识库、数据安全、隐私与个人 AI 助理趋势。</span></a><a href="/ai/local-first-ai-knowledge-sync/" data-related-link data-related-reason="补齐权限与安全边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>本地优先 AI 知识库如何跨设备同步？原文、Embedding、冲突与删除的工程设计</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>手机和电脑如何同步本地 AI 知识库？分析源文件、FTS、Embedding 的同步与重建、离线冲突和删除墓碑，结合 SQLite FTS5 合成实验，说明端侧模型兼容性及数据主权边界。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28" data-astro-cid-ce2bgkb3> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]" data-astro-cid-ce2bgkb3></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/visionpsy-on-device-ai/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航" data-astro-cid-ce2bgkb3> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录" data-astro-cid-ce2bgkb3> <a href="#1-发布背景与核心结论" data-astro-cid-ce2bgkb3>1. 发布背景与核心结论</a><a href="#2-端侧视觉模型与私人助理的技术定位" data-astro-cid-ce2bgkb3>2. 端侧视觉模型与私人助理的技术定位</a><a href="#从本地聊天到真正的私人-ai-助理" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>从“本地聊天”到真正的私人 AI 助理</a><a href="#3-490m-与-850m-的架构拆解" data-astro-cid-ce2bgkb3>3. 490M 与 850M 的架构拆解</a><a href="#混合注意力和视觉-token-的真实含义" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>混合注意力和视觉 Token 的真实含义</a><a href="#4-知识蒸馏结构剪枝与恢复训练" data-astro-cid-ce2bgkb3>4. 知识蒸馏、结构剪枝与恢复训练</a><a href="#5-tokenizer中文-ocr-与多语言能力" data-astro-cid-ce2bgkb3>5. Tokenizer、中文 OCR 与多语言能力</a><a href="#xbstack-独立-tokenizer-对照实验" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>XBSTACK 独立 Tokenizer 对照实验</a><a href="#6-官方-benchmark-的解读与局限" data-astro-cid-ce2bgkb3>6. 官方 Benchmark 的解读与局限</a><a href="#评测得分业务正确率与置信度" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>评测得分、业务正确率与置信度</a><a href="#7-与其他轻量视觉模型如何选型" data-astro-cid-ce2bgkb3>7. 与其他轻量视觉模型如何选型</a><a href="#8-gguf-量化下载和模型配对" data-astro-cid-ce2bgkb3>8. GGUF 量化、下载和模型配对</a><a href="#版本锁定文件完整性及低成本更新" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>版本锁定、文件完整性及低成本更新</a><a href="#9-手机内存延迟与资源预算" data-astro-cid-ce2bgkb3>9. 手机内存、延迟与资源预算</a><a href="#prefilldecode-和可取消的内存预算" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Prefill、Decode 和可取消的内存预算</a><a href="#10-ios-与-android端侧私人助理如何接入" data-astro-cid-ce2bgkb3>10. iOS 与 Android：端侧私人助理如何接入</a><a href="#ios" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>iOS</a><a href="#android" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>Android</a><a href="#11-macoswindowslinux-与参考服务部署" data-astro-cid-ce2bgkb3>11. macOS、Windows、Linux 与参考服务部署</a><a href="#12-私人知识库与多模态-rag-集成" data-astro-cid-ce2bgkb3>12. 私人知识库与多模态 RAG 集成</a><a href="#私人知识库的多模态索引与引用" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>私人知识库的多模态索引与引用</a><a href="#13-独立证据真机验收及失败边界" data-astro-cid-ce2bgkb3>13. 独立证据、真机验收及失败边界</a><a href="#xbstack-独立实验18项安全和证据策略断言" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>XBSTACK 独立实验：18项安全和证据策略断言</a><a href="#14-数据安全隐私及许可证" data-astro-cid-ce2bgkb3>14. 数据安全、隐私及许可证</a><a href="#数据生命周期安全威胁与隐私验收" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>数据生命周期、安全威胁与隐私验收</a><a href="#15-按设备和场景进行最终选型" data-astro-cid-ce2bgkb3>15. 按设备和场景进行最终选型</a><a href="#最终决策表" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>最终决策表</a><a href="#一手来源" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>一手来源</a> </nav> </section> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>文章工具</h2> <div class="xb-v21-toc" data-astro-cid-ce2bgkb3> <button type="button" data-copy-article data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>复制链接</span><span aria-hidden="true" data-astro-cid-ce2bgkb3>↗</span></button> <a href="/ai/local-ai/" data-astro-cid-ce2bgkb3>返回专题 →</a> </div> </section> </aside> </div>  <script>
+  const bindArticleTools=()=>{document.querySelectorAll('[data-copy-article]').forEach((button)=>{if(button.dataset.ready)return;button.dataset.ready='1';button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.location.href);const original=button.querySelector('span')?.textContent;if(button.querySelector('span'))button.querySelector('span').textContent='已复制';setTimeout(()=>{if(button.querySelector('span'))button.querySelector('span').textContent=original||'复制链接'},1200)}catch{}})})};
+  const trackRelatedContentView=(section)=>{if(!section||section.dataset.viewTracked||!window.__ga4_human_verified||typeof window.xbTrackEvent!=='function')return false;section.dataset.viewTracked='1';window.xbTrackEvent('related_content_view',{event_category:'engagement',link_area:'related_content',link_position:section.getAttribute('data-related-slot')||'unknown',source_page_path:window.location.pathname});return true};
+  const bindRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewObserverReady)return;section.dataset.viewObserverReady='1';const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting||entry.intersectionRatio<0.35||section.dataset.viewTracked)return;if(trackRelatedContentView(section))observer.disconnect()})},{threshold:[0.35]});observer.observe(section)})};
+  const retryVisibleRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewTracked)return;const rect=section.getBoundingClientRect();const viewportHeight=window.innerHeight||document.documentElement.clientHeight;if(rect.bottom<=0||rect.top>=viewportHeight)return;const visible=Math.min(rect.bottom,viewportHeight)-Math.max(rect.top,0);if(visible/Math.max(rect.height,1)>=0.35)trackRelatedContentView(section)})};
+  const bindArticlePageTools=()=>{bindArticleTools();bindRelatedContentViews();retryVisibleRelatedContentViews()};document.addEventListener('astro:page-load',bindArticlePageTools);window.addEventListener('xb:ga4-human-verified',retryVisibleRelatedContentViews);bindArticlePageTools();
+</script> </main> <script>
+    function initProgress() {
+      const progressBar = document.getElementById('reading-progress');
+      if (!progressBar) return;
+      window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + "%";
+      });
+    }
+    document.addEventListener('astro:page-load', initProgress);
+    initProgress();
+  </script>   </main> <footer class="xb-v21-footer mt-12 border-t border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="xb-shell py-10 md:py-12"> <div class="grid gap-10 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.6fr)] lg:gap-16"> <div class="max-w-[430px]"> <a href="/" class="inline-flex items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]"> <span class="xb-brand-logo" data-xbstack-logo-motion="view" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <p class="mt-5 text-[18px] font-bold leading-7 tracking-[-0.02em] text-[var(--xb-ink)]"> 在高处看世界，在底层堆资产。 </p> <p class="mt-3 text-[12px] leading-6 text-[var(--xb-muted)]"> 工程实践、可用产品、投资与阅读记录，以及旅行和户外现场。 </p> </div> <nav class="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4" aria-label="页脚导航"> <div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">主题</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">AI</a><a href="/products/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Products</a><a href="/horizon/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Insights</a><a href="/life/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Lens</a><a href="/about/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">About</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">AI 工程</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/agent/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Agents</a><a href="/ai/mcp/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">MCP</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">资源</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/search/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">搜索</a><a href="/archive/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">归档</a><a href="/newsletter/#subscribe" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">小白周刊 · 订阅</a><a href="/rss.xml" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">RSS</a><a href="/friends/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">朋友与独立站</a><a href="https://github.com/xbstack" target="_blank" rel="noopener noreferrer" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">GitHub：@xbstack</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">联系</h2> <div class="flex flex-col items-start gap-2.5"> <a href="mailto:xbstack@163.com" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">邮箱：xbstack@163.com</a><a href="/wechat/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 wechat-trigger" data-wechat-qr="/assets/qrcode_guizhou_outdoor.png">微信公众号：贵州户外</a><a href="/contact/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">商务合作</a> </div> </div> </nav> </div> <div class="mt-9 flex flex-col gap-3 border-t border-[var(--xb-line)] pt-5 sm:flex-row sm:items-center sm:justify-between"> <div class="text-[10px] text-[var(--xb-faint)]">© 2026 XBSTACK. All rights reserved.</div> <div class="flex flex-wrap gap-x-4 gap-y-2"> <a href="/privacy/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">隐私政策</a><a href="/tos/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">服务条款</a><a href="/disclosure/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">免责声明</a><a href="/advertising/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">广告政策</a><a href="/cookies/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Cookie 政策</a> </div> </div> <div class="mt-4 text-center text-[11px] leading-6 text-[var(--xb-faint)]"> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--xb-ink)]">黔ICP备2026019006号-1</a> </div> </div> </footer> <!-- 桌面悬停卡：由全局脚本定位到当前公众号入口附近 --><div id="wechat-hover-card" class="fixed z-[9998] hidden w-[390px] pointer-events-none opacity-0 translate-y-2 transition-all duration-200" aria-hidden="true"> <div class="rounded-[30px] border border-white/15 bg-[#0d1728]/95 p-6 text-white shadow-[0_28px_80px_rgba(2,6,23,0.48)] backdrop-blur-2xl"> <div class="text-[10px] font-black uppercase tracking-[0.34em] text-orange-400">XBSTACK 微信公众号</div> <div class="mt-2 text-[24px] font-black tracking-tight">关注内容更新</div> <div class="mt-1 text-[12px] font-bold tracking-[0.12em] text-slate-400">AI 工程 · 产品构建 · 户外实践</div> <div class="mt-5 grid grid-cols-[148px_1fr] items-center gap-5"> <img id="wechat-hover-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="block aspect-square w-full object-contain"> <div class="space-y-3 text-[13px] font-bold leading-relaxed text-slate-300"> <p>贵州徒步与路线实测</p> <p>AI 工具与独立产品</p> <p>投资体系与长期复盘</p> </div> </div> <div class="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-black text-slate-300"> 点击查看完整名片 </div> </div> </div> <!-- 全局点击弹窗 --> <div id="wechat-modal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="wechat-modal-title" aria-hidden="true"> <button id="wechat-modal-backdrop" type="button" aria-label="关闭微信公众号弹窗" class="absolute inset-0 cursor-default bg-slate-950/86 backdrop-blur-xl"></button> <div id="wechat-modal-content" class="relative max-h-[94vh] w-full max-w-[620px] scale-95 overflow-y-auto rounded-[38px] border border-slate-500/45 bg-[#0d1728] text-white opacity-0 shadow-[0_40px_140px_rgba(0,0,0,0.68)] transition-all duration-300 sm:rounded-[50px]"> <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"> <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/10 blur-[80px]"></div> <div class="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-orange-500/10 blur-[80px]"></div> </div> <button id="wechat-modal-close" type="button" aria-label="关闭微信公众号弹窗" class="absolute right-5 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg> </button> <div class="relative z-10 px-6 pb-6 pt-10 sm:px-10 sm:pb-9 sm:pt-12"> <header class="text-center"> <div class="text-[10px] font-black uppercase tracking-[0.44em] text-orange-400 sm:text-xs">XBSTACK 微信公众号</div> <h2 id="wechat-modal-title" class="mt-4 text-3xl font-black tracking-tight text-white sm:text-[38px]" style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;">关注内容更新</h2> <p class="mt-3 text-sm font-bold tracking-[0.16em] text-slate-400 sm:text-base">AI 工程 · 产品构建 · 户外实践</p> </header> <div class="mt-8 grid items-center gap-7 sm:grid-cols-[210px_1fr] sm:gap-8"> <img id="wechat-modal-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="mx-auto block aspect-square w-full max-w-[210px] object-contain sm:max-w-none"> <div class="divide-y divide-white/10"> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 first:pt-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M634.92 462.7l-288-448C341.03 5.54 330.89 0 320 0s-21.03 5.54-26.92 14.7l-288 448a32.001 32.001 0 0 0-1.17 32.64A32.004 32.004 0 0 0 32 512h576c11.71 0 22.48-6.39 28.09-16.67a31.983 31.983 0 0 0-1.17-32.63zM320 91.18L405.39 224H320l-64 64-38.06-38.06L320 91.18z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">户外徒步 · 贵州路线实探与分享</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">记录每一次出发，提供真实路况、补给、风险和下撤信息。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">独立开发 · AI、工具与产品实战</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">从真实需求到上线复盘，持续构建可长期积累的数字产品。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 last:pb-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16zM464 96H345.94c-21.38 0-32.09 25.85-16.97 40.97l32.4 32.4L288 242.75l-73.37-73.37c-12.5-12.5-32.76-12.5-45.25 0l-68.69 68.69c-6.25 6.25-6.25 16.38 0 22.63l22.62 22.62c6.25 6.25 16.38 6.25 22.63 0L192 237.25l73.37 73.37c12.5 12.5 32.76 12.5 45.25 0l96-96 32.4 32.4c15.12 15.12 40.97 4.41 40.97-16.97V112c.01-8.84-7.15-16-15.99-16z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">投资思考 · 复利、风险与长期主义</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">分享投资体系、市场观察和个人决策复盘，不构成投资建议。</p> </div> </div> </div> </div> <div class="mt-6 text-center text-sm font-black leading-relaxed text-slate-300"> 扫码关注微信公众号 <span class="text-orange-400">“贵州户外”</span> <p class="mt-1 text-xs font-bold text-slate-500">获取户外路线、独立开发与投资复盘的最新内容</p> </div> <button id="wechat-modal-confirm" type="button" class="mt-7 w-full rounded-[24px] bg-white px-6 py-4 text-sm font-black tracking-[0.12em] text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-slate-100 active:translate-y-0"> 知道了 / CLOSE </button> </div> </div> </div> <script type="module">const b="/assets/qrcode_guizhou_outdoor.png";function f(){const t=document.getElementById("wechat-modal"),y=document.getElementById("wechat-modal-backdrop"),d=document.getElementById("wechat-modal-content"),u=document.getElementById("wechat-modal-close"),E=document.getElementById("wechat-modal-confirm"),c=document.getElementById("wechat-modal-qr"),o=document.getElementById("wechat-hover-card"),i=document.getElementById("wechat-hover-qr");if(!t||!d||!o)return;let l=0;const p=window.matchMedia("(hover: hover) and (pointer: fine)"),w=e=>{const n=e.dataset.wechatQr||b;c&&c.src!==new URL(n,window.location.href).href&&(c.src=n),i&&i.src!==new URL(n,window.location.href).href&&(i.src=n)},s=()=>{window.clearTimeout(l),o.classList.add("opacity-0","translate-y-2"),l=window.setTimeout(()=>o.classList.add("hidden"),180)},v=e=>{if(!p.matches||!t.classList.contains("hidden"))return;window.clearTimeout(l),w(e),o.classList.remove("hidden");const n=e.getBoundingClientRect(),L=390,B=310,r=12;let m=n.left+n.width/2-L/2;m=Math.max(r,Math.min(m,window.innerWidth-L-r));let h=n.top-B-12;h<r&&(h=n.bottom+12),o.style.left=`${m}px`,o.style.top=`${h}px`,requestAnimationFrame(()=>o.classList.remove("opacity-0","translate-y-2"))},I=e=>{s(),w(e),t.classList.remove("hidden"),t.classList.add("flex"),t.setAttribute("aria-hidden","false"),document.body.style.overflow="hidden",requestAnimationFrame(()=>{d.classList.remove("scale-95","opacity-0"),d.classList.add("scale-100","opacity-100"),u?.focus()})},a=()=>{d.classList.remove("scale-100","opacity-100"),d.classList.add("scale-95","opacity-0"),window.setTimeout(()=>{t.classList.add("hidden"),t.classList.remove("flex"),t.setAttribute("aria-hidden","true"),document.body.style.overflow=""},260)};document.querySelectorAll(".wechat-trigger").forEach(e=>{e.dataset.wechatInitialized!=="true"&&(e.dataset.wechatInitialized="true",e.addEventListener("mouseenter",()=>v(e)),e.addEventListener("mouseleave",s),e.addEventListener("focus",()=>v(e)),e.addEventListener("blur",s),e.addEventListener("click",n=>{n.preventDefault(),I(e)}))}),t.dataset.wechatInitialized!=="true"&&(t.dataset.wechatInitialized="true",u?.addEventListener("click",a),E?.addEventListener("click",a),y?.addEventListener("click",a),document.addEventListener("keydown",e=>{e.key==="Escape"&&!t.classList.contains("hidden")&&a()}),window.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s))}f();document.addEventListener("astro:page-load",f);</script> <script>
+      const showLanguageSwitchNotice = () => {
+        let payload = null;
+        try {
+          const raw = sessionStorage.getItem('xbstack_language_notice');
+          if (!raw) return;
+          payload = JSON.parse(raw);
+          sessionStorage.removeItem('xbstack_language_notice');
+        } catch (error) {
+          return;
+        }
+
+        const notice = document.getElementById('language-switch-notice');
+        if (!notice) return;
+
+        const targetIsEnglish = String(payload?.language || '').toLowerCase().startsWith('en');
+        notice.textContent = targetIsEnglish
+          ? 'This page does not have an English version yet. You have been taken to the English home page.'
+          : '当前页面暂未提供中文版本，已为你打开中文首页。';
+        notice.classList.remove('hidden');
+        window.setTimeout(() => notice.classList.add('hidden'), 4800);
+      };
+
+      document.addEventListener('astro:page-load', showLanguageSwitchNotice);
+      showLanguageSwitchNotice();
+    </script> </body> </html>
