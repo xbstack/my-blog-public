@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/web/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Web 工程与 AI 应用实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">个人网站文章越来越多，为什么还是没有流量？一次 592 URL 的真实复盘</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">网站文章越写越多却没有搜索流量？XBSTACK 复盘 592 个 Sitemap URL、6 个孤立页面、Google 已抓取与未收录状态，用真实构建和公网回执解释为什么发文不等于被发现、被索引或产生点击。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-11-11</span><span>12 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>5 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/help/crawling-index-faq" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/docs/appearance/structured-data/sd-policies" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/web/" data-astro-cid-ce2bgkb3>所属专题：Web 工程与 AI 应用实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#个人网站文章越来越多为什么还是没有流量一次-592-url-的真实复盘" data-astro-cid-ce2bgkb3>个人网站文章越来越多，为什么还是没有流量？一次 592 URL 的真实复盘</a><a href="#先把网站没流量分成五种不同的故障" data-astro-cid-ce2bgkb3>先把“网站没流量”分成五种不同的故障</a><a href="#实测快照5925866到底分别指什么" data-astro-cid-ce2bgkb3>实测快照：592、586、6，到底分别指什么？</a><a href="#如何复现从-sitemap-校验走到-html-链接图" data-astro-cid-ce2bgkb3>如何复现：从 Sitemap 校验走到 HTML 链接图</a><a href="#修复为什么只动四个页面而不是改导航或创建六个新-url" data-astro-cid-ce2bgkb3>修复为什么只动四个页面，而不是改导航或创建六个新 URL？</a><a href="#git-push-成功怎么证明-cloudflare-真正已经发布" data-astro-cid-ce2bgkb3>Git Push 成功，怎么证明 Cloudflare 真正已经发布？</a><a href="#另一个分母591-个-url-的-google-inspection-为什么只有-404-个收录" data-astro-cid-ce2bgkb3>另一个分母：591 个 URL 的 Google Inspection 为什么只有 404 个收录？</a><a href="#为什么我没有立刻改几十篇旧文章标题" data-astro-cid-ce2bgkb3>为什么我没有立刻改几十篇旧文章标题？</a><a href="#如果你也在经营一个个人网站可以先做这份检查" data-astro-cid-ce2bgkb3>如果你也在经营一个个人网站，可以先做这份检查</a><a href="#相关资料与继续阅读" data-astro-cid-ce2bgkb3>相关资料与继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/website-592-url-discovery-indexing-audit/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <h2 id="个人网站文章越来越多为什么还是没有流量一次-592-url-的真实复盘">个人网站文章越来越多，为什么还是没有流量？一次 592 URL 的真实复盘</h2>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/web/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Web 工程与 AI 应用实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">个人网站文章越来越多，为什么还是没有流量？一次 592 URL 的真实复盘</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">网站文章越写越多却没有搜索流量？XBSTACK 复盘 592 个 Sitemap URL、6 个孤立页面、Google 已抓取与未收录状态，用真实构建和公网回执解释为什么发文不等于被发现、被索引或产生点击。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-11-11</span><span>12 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>5 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/help/crawling-index-faq" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://developers.google.com/search/docs/appearance/structured-data/sd-policies" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/web/" data-astro-cid-ce2bgkb3>所属专题：Web 工程与 AI 应用实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#个人网站文章越来越多为什么还是没有流量一次-592-url-的真实复盘" data-astro-cid-ce2bgkb3>个人网站文章越来越多，为什么还是没有流量？一次 592 URL 的真实复盘</a><a href="#先把网站没流量分成五种不同的故障" data-astro-cid-ce2bgkb3>先把“网站没流量”分成五种不同的故障</a><a href="#实测快照5925866到底分别指什么" data-astro-cid-ce2bgkb3>实测快照：592、586、6，到底分别指什么？</a><a href="#如何复现从-sitemap-校验走到-html-链接图" data-astro-cid-ce2bgkb3>如何复现：从 Sitemap 校验走到 HTML 链接图</a><a href="#修复为什么只动四个页面而不是改导航或创建六个新-url" data-astro-cid-ce2bgkb3>修复为什么只动四个页面，而不是改导航或创建六个新 URL？</a><a href="#git-push-成功怎么证明-cloudflare-真正已经发布" data-astro-cid-ce2bgkb3>Git Push 成功，怎么证明 Cloudflare 真正已经发布？</a><a href="#另一个分母591-个-url-的-google-inspection-为什么只有-404-个收录" data-astro-cid-ce2bgkb3>另一个分母：591 个 URL 的 Google Inspection 为什么只有 404 个收录？</a><a href="#为什么我没有立刻改几十篇旧文章标题" data-astro-cid-ce2bgkb3>为什么我没有立刻改几十篇旧文章标题？</a><a href="#如果你也在经营一个个人网站可以先做这份检查" data-astro-cid-ce2bgkb3>如果你也在经营一个个人网站，可以先做这份检查</a><a href="#相关资料与继续阅读" data-astro-cid-ce2bgkb3>相关资料与继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/website-592-url-discovery-indexing-audit/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <h2 id="个人网站文章越来越多为什么还是没有流量一次-592-url-的真实复盘">个人网站文章越来越多，为什么还是没有流量？一次 592 URL 的真实复盘</h2>
 <p><strong>网站文章多却没流量，应该先检查什么？</strong> 网站更新了大半年，文章、工具、专题页越来越多。每天打开统计后台，看到的可能还是少量搜索展示、几乎没有点击。站长最容易做的，是再写一篇、再改一个标题、再把 Sitemap 提交一遍。但<strong>一个页面被发布、能从首页找到、被搜索引擎抓取、被收录，以及真正有人点击，是五件不同的事。</strong></p>
 <p>我最近维护 XBSTACK 时就遇到了这样的错觉。2026 年 11 月 11 日，正式发布的 Sitemap 已有 <strong>592 个 URL</strong>。如果只看构建成功和 Sitemap 数量，很容易觉得站点内容体系已经完整。但第一次沿网站真实链接检查，只有 <strong>586 个 URL 可达</strong>，其余 <strong>6 个 URL</strong> 虽然文件存在、也在 Sitemap 中，却没有正常的站内入口。修完这些问题，<strong>592/592</strong> 才全部能够沿 HTML 链接抵达。</p>
 <p>这篇不是一篇“SEO 秘诀”，也不把 592 当作流量结果。它记录我的检查顺序、用到的脚本、具体的六个问题，以及我为什么没有因此宣称 Google 已重新抓取或全部收录。原先关于“160 篇内容越写越乱”的编辑反思，留在<a href="/ai/xbstack-content-quality-audit-builder-log/">旧的内容质量审计日志</a>里；这里专门回答<strong>如何查证一份 Sitemap 背后的真实发现链</strong>。</p>

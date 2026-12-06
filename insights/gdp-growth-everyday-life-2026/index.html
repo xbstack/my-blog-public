@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/insights/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Insights 观点</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">GDP还在增长，为什么身边的日子却有些冷？</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">2026年前三季度GDP实际增长4.6%，但贵阳街边摊、转让门面与朋友求职带来的生活感受未必同步。以身边观察对照居民收入、零售数据，理解宏观增长与微观冷暖。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-10-21</span><span>11 分钟阅读</span><span>XBSTACK 原创</span></div></header><nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/insights/" data-astro-cid-ce2bgkb3>所属专题：Insights 观点 →</a></nav> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>3 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://www.stats.gov.cn/sj/zxfb/202610/t20261020_1965658.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>stats.gov.cn ↗</a><a href="https://www.stats.gov.cn/sj/zxfb/202610/t20261019_1965612.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>stats.gov.cn ↗</a><a href="https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965614.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>stats.gov.cn ↗</a> </div> </details>  <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#增长是真实的感到吃力也可能是真实的" data-astro-cid-ce2bgkb3>增长是真实的，感到吃力也可能是真实的</a><a href="#街边摊和转让门面讲的是两种生意难题" data-astro-cid-ce2bgkb3>街边摊和转让门面，讲的是两种生意难题</a><a href="#从求职到跑外卖做自媒体工作还在人却需要换一种活法" data-astro-cid-ce2bgkb3>从求职到跑外卖、做自媒体：工作还在，人却需要换一种活法</a><a href="#为什么明明在增长生活体感却可能偏冷" data-astro-cid-ce2bgkb3>为什么明明在增长，生活体感却可能偏冷？</a><a href="#我想留下的不只是一个对增长率的判断" data-astro-cid-ce2bgkb3>我想留下的，不只是一个对增长率的判断</a><a href="#数据观察与方法说明" data-astro-cid-ce2bgkb3>数据、观察与方法说明</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/insights/gdp-growth-everyday-life-2026/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3> <div class="financial-disclaimer my-8 p-6 rounded-3xl border border-orange-500/20 bg-orange-500/5 backdrop-blur-sm relative overflow-hidden group" data-astro-cid-qg2yevcq> <!-- 装饰性背景图标 --> <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity" data-astro-cid-qg2yevcq> <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-qg2yevcq> <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" data-astro-cid-qg2yevcq></path> </svg> </div> <div class="flex items-start gap-4" data-astro-cid-qg2yevcq> <div class="flex-shrink-0 w-10 h-10 rounded-2xl bg-orange-500/20 flex items-center justify-center text-orange-500" data-astro-cid-qg2yevcq> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-qg2yevcq> <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" data-astro-cid-qg2yevcq></path> <line x1="12" y1="9" x2="12" y2="13" data-astro-cid-qg2yevcq></line> <line x1="12" y1="17" x2="12.01" y2="17" data-astro-cid-qg2yevcq></line> </svg> </div> <div class="flex-1" data-astro-cid-qg2yevcq> <h4 class="text-sm font-black text-orange-500 uppercase tracking-widest mb-1 italic" data-astro-cid-qg2yevcq> 离线实验免责声明 / DISCLAIMER </h4> <div class="text-xs leading-relaxed text-slate-600 dark:text-slate-600 dark:text-slate-400 font-medium" data-astro-cid-qg2yevcq> <p data-astro-cid-qg2yevcq>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/insights/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Insights 观点</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">GDP还在增长，为什么身边的日子却有些冷？</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">2026年前三季度GDP实际增长4.6%，但贵阳街边摊、转让门面与朋友求职带来的生活感受未必同步。以身边观察对照居民收入、零售数据，理解宏观增长与微观冷暖。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-10-21</span><span>11 分钟阅读</span><span>XBSTACK 原创</span></div></header><nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/insights/" data-astro-cid-ce2bgkb3>所属专题：Insights 观点 →</a></nav> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>3 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://www.stats.gov.cn/sj/zxfb/202610/t20261020_1965658.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>stats.gov.cn ↗</a><a href="https://www.stats.gov.cn/sj/zxfb/202610/t20261019_1965612.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>stats.gov.cn ↗</a><a href="https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965614.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>stats.gov.cn ↗</a> </div> </details>  <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#增长是真实的感到吃力也可能是真实的" data-astro-cid-ce2bgkb3>增长是真实的，感到吃力也可能是真实的</a><a href="#街边摊和转让门面讲的是两种生意难题" data-astro-cid-ce2bgkb3>街边摊和转让门面，讲的是两种生意难题</a><a href="#从求职到跑外卖做自媒体工作还在人却需要换一种活法" data-astro-cid-ce2bgkb3>从求职到跑外卖、做自媒体：工作还在，人却需要换一种活法</a><a href="#为什么明明在增长生活体感却可能偏冷" data-astro-cid-ce2bgkb3>为什么明明在增长，生活体感却可能偏冷？</a><a href="#我想留下的不只是一个对增长率的判断" data-astro-cid-ce2bgkb3>我想留下的，不只是一个对增长率的判断</a><a href="#数据观察与方法说明" data-astro-cid-ce2bgkb3>数据、观察与方法说明</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/insights/gdp-growth-everyday-life-2026/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3> <div class="financial-disclaimer my-8 p-6 rounded-3xl border border-orange-500/20 bg-orange-500/5 backdrop-blur-sm relative overflow-hidden group" data-astro-cid-qg2yevcq> <!-- 装饰性背景图标 --> <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity" data-astro-cid-qg2yevcq> <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-qg2yevcq> <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" data-astro-cid-qg2yevcq></path> </svg> </div> <div class="flex items-start gap-4" data-astro-cid-qg2yevcq> <div class="flex-shrink-0 w-10 h-10 rounded-2xl bg-orange-500/20 flex items-center justify-center text-orange-500" data-astro-cid-qg2yevcq> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-qg2yevcq> <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" data-astro-cid-qg2yevcq></path> <line x1="12" y1="9" x2="12" y2="13" data-astro-cid-qg2yevcq></line> <line x1="12" y1="17" x2="12.01" y2="17" data-astro-cid-qg2yevcq></line> </svg> </div> <div class="flex-1" data-astro-cid-qg2yevcq> <h4 class="text-sm font-black text-orange-500 uppercase tracking-widest mb-1 italic" data-astro-cid-qg2yevcq> 离线实验免责声明 / DISCLAIMER </h4> <div class="text-xs leading-relaxed text-slate-600 dark:text-slate-600 dark:text-slate-400 font-medium" data-astro-cid-qg2yevcq> <p data-astro-cid-qg2yevcq>
 本文属于<strong data-astro-cid-qg2yevcq>“小白”</strong>的个人投资逻辑复盘与技术回测记录。文中提及的所有标的、策略及数据分析仅作为全栈工程师的离线实验案例，<strong data-astro-cid-qg2yevcq>不构成任何形式的买入建议或投资咨询</strong>。金融市场具有极高的非线性风险，代码逻辑不代表财富收益。请务必保持独立审计，资产安全由您自行负责。
 </p> </div> </div> </div> </div>   <p>最近在贵阳看经济，我的感受越来越难用一个“好”或者“不好”概括。GDP增长是真实的，可为什么周围街道的生意和朋友们的生活，依然可能让人感到有些冷？</p>
 <p>走过小区周边，注意到摆摊的人似乎更多了。有些原来开着的门面关了，玻璃上贴着“转让”或者“招租”；另一些铺面换了招牌，没过多久又开始重新找下家。身边聊天的话题也在变：有人失业后继续投简历，有人改做外卖配送，有人开始拍视频、做自媒体，试着从新的渠道找一份收入。</p>

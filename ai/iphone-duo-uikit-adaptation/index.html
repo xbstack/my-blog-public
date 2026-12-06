@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI 工程实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">iPhone Duo 怎么适配？Apple 官方指南下的 UIKit、Tab Bar 与折叠布局实战</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">基于 Apple 最新 iPhone Duo 官方文档，系统梳理 UIKit App 的 Size Classes、系统导航、自定义 Tab Bar、Safe Area、Reserved Regions、折叠姿态与 Xcode 27.1 测试方法。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-09-28</span><span>10 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>7 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developer.apple.com/iphone-duo/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111461/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111462/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111463/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111466/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/documentation/uikit/uiview/reservedregion?changes=_5" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/" data-astro-cid-ce2bgkb3>所属专题：AI 工程实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先从固定屏幕假设开始清理" data-astro-cid-ce2bgkb3>先从固定屏幕假设开始清理</a><a href="#使用-size-classes而不是横竖屏判断布局" data-astro-cid-ce2bgkb3>使用 Size Classes，而不是横竖屏判断布局</a><a href="#优先让系统导航容器承担适配" data-astro-cid-ce2bgkb3>优先让系统导航容器承担适配</a><a href="#自定义-tab-bar-是最需要重点检查的组件之一" data-astro-cid-ce2bgkb3>自定义 Tab Bar 是最需要重点检查的组件之一</a><a href="#safe-area-在-duo-上可能是不对称的" data-astro-cid-ce2bgkb3>Safe Area 在 Duo 上可能是不对称的</a><a href="#reserved-regions不要自己猜铰链坐标" data-astro-cid-ce2bgkb3>Reserved Regions：不要自己猜铰链坐标</a><a href="#不是所有内容遇到折叠线都要移动" data-astro-cid-ce2bgkb3>不是所有内容遇到折叠线都要移动</a><a href="#不同-pose-应该保持同一个任务连续" data-astro-cid-ce2bgkb3>不同 Pose 应该保持同一个任务连续</a><a href="#ios-271-的-arrangement-能力什么时候值得用" data-astro-cid-ce2bgkb3>iOS 27.1 的 Arrangement 能力什么时候值得用</a><a href="#用-xcode-271-做什么测试" data-astro-cid-ce2bgkb3>用 Xcode 27.1 做什么测试</a><a href="#不做duo-专属界面会影响-app-store-上架吗" data-astro-cid-ce2bgkb3>不做“Duo 专属界面”会影响 App Store 上架吗？</a><a href="#对现有-uikit-app适配优先级可以这样排" data-astro-cid-ce2bgkb3>对现有 UIKit App，适配优先级可以这样排</a><a href="#最后的判断真正需要解决的是-resizability" data-astro-cid-ce2bgkb3>最后的判断：真正需要解决的是 Resizability</a><a href="#进一步检查版本布局稳定性与媒体尺寸" data-astro-cid-ce2bgkb3>进一步检查：版本、布局稳定性与媒体尺寸</a><a href="#apple-官方参考资料" data-astro-cid-ce2bgkb3>Apple 官方参考资料</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/iphone-duo-uikit-adaptation/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <p>如果你已经有一个正常运行的 iPhone App，iPhone Duo 到来以后，最容易产生的误解是：<strong>是不是必须专门为折叠屏重新设计一套 UI？</strong></p>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI 工程实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">iPhone Duo 怎么适配？Apple 官方指南下的 UIKit、Tab Bar 与折叠布局实战</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">基于 Apple 最新 iPhone Duo 官方文档，系统梳理 UIKit App 的 Size Classes、系统导航、自定义 Tab Bar、Safe Area、Reserved Regions、折叠姿态与 Xcode 27.1 测试方法。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-09-28</span><span>10 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>7 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developer.apple.com/iphone-duo/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111461/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111462/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111463/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/videos/play/tech-talks/111466/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a><a href="https://developer.apple.com/documentation/uikit/uiview/reservedregion?changes=_5" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.apple.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/" data-astro-cid-ce2bgkb3>所属专题：AI 工程实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先从固定屏幕假设开始清理" data-astro-cid-ce2bgkb3>先从固定屏幕假设开始清理</a><a href="#使用-size-classes而不是横竖屏判断布局" data-astro-cid-ce2bgkb3>使用 Size Classes，而不是横竖屏判断布局</a><a href="#优先让系统导航容器承担适配" data-astro-cid-ce2bgkb3>优先让系统导航容器承担适配</a><a href="#自定义-tab-bar-是最需要重点检查的组件之一" data-astro-cid-ce2bgkb3>自定义 Tab Bar 是最需要重点检查的组件之一</a><a href="#safe-area-在-duo-上可能是不对称的" data-astro-cid-ce2bgkb3>Safe Area 在 Duo 上可能是不对称的</a><a href="#reserved-regions不要自己猜铰链坐标" data-astro-cid-ce2bgkb3>Reserved Regions：不要自己猜铰链坐标</a><a href="#不是所有内容遇到折叠线都要移动" data-astro-cid-ce2bgkb3>不是所有内容遇到折叠线都要移动</a><a href="#不同-pose-应该保持同一个任务连续" data-astro-cid-ce2bgkb3>不同 Pose 应该保持同一个任务连续</a><a href="#ios-271-的-arrangement-能力什么时候值得用" data-astro-cid-ce2bgkb3>iOS 27.1 的 Arrangement 能力什么时候值得用</a><a href="#用-xcode-271-做什么测试" data-astro-cid-ce2bgkb3>用 Xcode 27.1 做什么测试</a><a href="#不做duo-专属界面会影响-app-store-上架吗" data-astro-cid-ce2bgkb3>不做“Duo 专属界面”会影响 App Store 上架吗？</a><a href="#对现有-uikit-app适配优先级可以这样排" data-astro-cid-ce2bgkb3>对现有 UIKit App，适配优先级可以这样排</a><a href="#最后的判断真正需要解决的是-resizability" data-astro-cid-ce2bgkb3>最后的判断：真正需要解决的是 Resizability</a><a href="#进一步检查版本布局稳定性与媒体尺寸" data-astro-cid-ce2bgkb3>进一步检查：版本、布局稳定性与媒体尺寸</a><a href="#apple-官方参考资料" data-astro-cid-ce2bgkb3>Apple 官方参考资料</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/iphone-duo-uikit-adaptation/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <p>如果你已经有一个正常运行的 iPhone App，iPhone Duo 到来以后，最容易产生的误解是：<strong>是不是必须专门为折叠屏重新设计一套 UI？</strong></p>
 <p>按照 Apple 当前公开的 <a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo" rel="nofollow noopener noreferrer" target="_blank">iPhone Duo 设计指南</a> 和 <a href="https://developer.apple.com/videos/play/tech-talks/111461/" rel="nofollow noopener noreferrer" target="_blank">开发准备指南</a>，答案不是“重新做一套 Duo 界面”。真正需要解决的是 <strong>Resizability（动态尺寸适配）</strong>：App 要能够随着外屏、内屏、部分折叠和 Split View 的可用空间变化，自然调整内容与控件。</p>
 <p>Apple 的核心建议可以归纳为四点：使用 Size Classes，而不是设备朝向决定主要布局；使用 layout margins 和 Safe Area，避免固定宽度和特定屏幕假设；优先采用系统导航容器；复杂自定义界面通过 Reserved Regions 处理相机遮挡和折叠分割区域。</p>
 <h2 id="先从固定屏幕假设开始清理">先从固定屏幕假设开始清理</h2>

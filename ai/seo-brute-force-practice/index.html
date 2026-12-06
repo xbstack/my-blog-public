@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/web/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Web 工程与 AI 应用实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">Astro SEO 自动化实践：Python 质量审计与 Google 收录边界</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">通过 Astro、Python 审计、Sitemap 和 GSC 数据核查 SEO 技术质量，说明自动化索引的真实限制，不承诺强制收录。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-01-20</span><span>5 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>1 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developers.google.com/search/apis/indexing-api/v3/quickstart" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/web/" data-astro-cid-ce2bgkb3>所属专题：Web 工程与 AI 应用实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先给结论seo-自动化要服务于可索引结构不是制造页面库存" data-astro-cid-ce2bgkb3>先给结论：SEO 自动化要服务于可索引结构，不是制造页面库存</a><a href="#适合谁阅读" data-astro-cid-ce2bgkb3>适合谁阅读</a><a href="#seo-自动化实战构建可审计的索引与增长流水线" data-astro-cid-ce2bgkb3>SEO 自动化实战：构建可审计的索引与增长流水线</a><a href="#一-静态化即正义astro-50-带来的爬虫抓取红利" data-astro-cid-ce2bgkb3>一、 静态化即正义：Astro 5.0 带来的爬虫抓取红利</a><a href="#二-自动化审计python-seo-代理的物理质检" data-astro-cid-ce2bgkb3>二、 自动化审计：Python SEO 代理的物理质检</a><a href="#三-报错-chunk解决搜索引擎接口的典型封禁" data-astro-cid-ce2bgkb3>三、 报错 Chunk：解决搜索引擎接口的典型封禁</a><a href="#四-权重闭环自动化内链注入消除权重孤岛" data-astro-cid-ce2bgkb3>四、 权重闭环：自动化内链注入消除权重孤岛</a><a href="#faq" data-astro-cid-ce2bgkb3>FAQ</a><a href="#q-新站适合做-seo-自动化吗" data-astro-cid-ce2bgkb3>Q: 新站适合做 SEO 自动化吗？</a><a href="#q-astro-静态站会不会占用很多空间" data-astro-cid-ce2bgkb3>Q: Astro 静态站会不会占用很多空间？</a><a href="#q-google-和百度的-seo-重点一样吗" data-astro-cid-ce2bgkb3>Q: Google 和百度的 SEO 重点一样吗？</a><a href="#q-如何避免过度优化" data-astro-cid-ce2bgkb3>Q: 如何避免过度优化？</a><a href="#五读者问题与后续复核" data-astro-cid-ce2bgkb3>五、读者问题与后续复核</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/seo-brute-force-practice/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <h2 id="先给结论seo-自动化要服务于可索引结构不是制造页面库存">先给结论：SEO 自动化要服务于可索引结构，不是制造页面库存</h2>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/web/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Web 工程与 AI 应用实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">Astro SEO 自动化实践：Python 质量审计与 Google 收录边界</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">通过 Astro、Python 审计、Sitemap 和 GSC 数据核查 SEO 技术质量，说明自动化索引的真实限制，不承诺强制收录。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-01-20</span><span>5 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>1 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developers.google.com/search/apis/indexing-api/v3/quickstart" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/web/" data-astro-cid-ce2bgkb3>所属专题：Web 工程与 AI 应用实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先给结论seo-自动化要服务于可索引结构不是制造页面库存" data-astro-cid-ce2bgkb3>先给结论：SEO 自动化要服务于可索引结构，不是制造页面库存</a><a href="#适合谁阅读" data-astro-cid-ce2bgkb3>适合谁阅读</a><a href="#seo-自动化实战构建可审计的索引与增长流水线" data-astro-cid-ce2bgkb3>SEO 自动化实战：构建可审计的索引与增长流水线</a><a href="#一-静态化即正义astro-50-带来的爬虫抓取红利" data-astro-cid-ce2bgkb3>一、 静态化即正义：Astro 5.0 带来的爬虫抓取红利</a><a href="#二-自动化审计python-seo-代理的物理质检" data-astro-cid-ce2bgkb3>二、 自动化审计：Python SEO 代理的物理质检</a><a href="#三-报错-chunk解决搜索引擎接口的典型封禁" data-astro-cid-ce2bgkb3>三、 报错 Chunk：解决搜索引擎接口的典型封禁</a><a href="#四-权重闭环自动化内链注入消除权重孤岛" data-astro-cid-ce2bgkb3>四、 权重闭环：自动化内链注入消除权重孤岛</a><a href="#faq" data-astro-cid-ce2bgkb3>FAQ</a><a href="#q-新站适合做-seo-自动化吗" data-astro-cid-ce2bgkb3>Q: 新站适合做 SEO 自动化吗？</a><a href="#q-astro-静态站会不会占用很多空间" data-astro-cid-ce2bgkb3>Q: Astro 静态站会不会占用很多空间？</a><a href="#q-google-和百度的-seo-重点一样吗" data-astro-cid-ce2bgkb3>Q: Google 和百度的 SEO 重点一样吗？</a><a href="#q-如何避免过度优化" data-astro-cid-ce2bgkb3>Q: 如何避免过度优化？</a><a href="#五读者问题与后续复核" data-astro-cid-ce2bgkb3>五、读者问题与后续复核</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/seo-brute-force-practice/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <h2 id="先给结论seo-自动化要服务于可索引结构不是制造页面库存">先给结论：SEO 自动化要服务于可索引结构，不是制造页面库存</h2>
 <p>SEO 工程化的重点不是批量生成内容，而是让页面结构、内链、站点地图、性能和索引状态可被持续审计。自动化脚本只能提高发布和检查效率，不能替代内容质量判断。</p>
 <h2 id="适合谁阅读">适合谁阅读</h2>
 <ul>

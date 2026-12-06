@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/web/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Web 工程与 AI 应用实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">XBSTACK 宣言：AI 工程、独立开发与个人数字资产</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">XBSTACK 为什么坚持独立网站、AI 工程实测、开源工具与自托管？说明内容、GitHub、搜索流量和应用产品如何构建可持续的个人数字资产。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-01-12</span><span>4 分钟阅读</span><span>XBSTACK 原创</span></div></header>  <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/web/" data-astro-cid-ce2bgkb3>所属专题：Web 工程与 AI 应用实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先给结论xbstack-不只是发布文章的博客" data-astro-cid-ce2bgkb3>先给结论：XBSTACK 不只是发布文章的博客</a><a href="#为什么强调独立域名与数据主权" data-astro-cid-ce2bgkb3>为什么强调独立域名与数据主权</a><a href="#从-ai-热点转向长期工程问题" data-astro-cid-ce2bgkb3>从 AI 热点转向长期工程问题</a><a href="#文章开源仓库工具与产品如何相互支持" data-astro-cid-ce2bgkb3>文章、开源仓库、工具与产品如何相互支持</a><a href="#怎样判断运营真的有效" data-astro-cid-ce2bgkb3>怎样判断运营真的有效</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/xbstack-manifesto/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <h2 id="先给结论xbstack-不只是发布文章的博客">先给结论：XBSTACK 不只是发布文章的博客</h2>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/web/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Web 工程与 AI 应用实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">XBSTACK 宣言：AI 工程、独立开发与个人数字资产</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">XBSTACK 为什么坚持独立网站、AI 工程实测、开源工具与自托管？说明内容、GitHub、搜索流量和应用产品如何构建可持续的个人数字资产。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-01-12</span><span>4 分钟阅读</span><span>XBSTACK 原创</span></div></header>  <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/web/" data-astro-cid-ce2bgkb3>所属专题：Web 工程与 AI 应用实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先给结论xbstack-不只是发布文章的博客" data-astro-cid-ce2bgkb3>先给结论：XBSTACK 不只是发布文章的博客</a><a href="#为什么强调独立域名与数据主权" data-astro-cid-ce2bgkb3>为什么强调独立域名与数据主权</a><a href="#从-ai-热点转向长期工程问题" data-astro-cid-ce2bgkb3>从 AI 热点转向长期工程问题</a><a href="#文章开源仓库工具与产品如何相互支持" data-astro-cid-ce2bgkb3>文章、开源仓库、工具与产品如何相互支持</a><a href="#怎样判断运营真的有效" data-astro-cid-ce2bgkb3>怎样判断运营真的有效</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/xbstack-manifesto/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <h2 id="先给结论xbstack-不只是发布文章的博客">先给结论：XBSTACK 不只是发布文章的博客</h2>
 <p>XBSTACK 是一个围绕 <strong>AI 工程、Agent、开发者工具、系统安全与独立产品</strong>持续积累的个人技术站。本站的价值不在于发布了多少观点，而在于将经核实的工程问题、可复用工具、原创研究、GitHub 项目与实际产品连接起来。这里的“个人数字资产”指可以持续维护、迁移和复核的内容、代码、域名、数据与用户服务，而不是保证收益的金融资产。</p>
 <h2 id="为什么强调独立域名与数据主权">为什么强调独立域名与数据主权</h2>
 <p>把所有内容只放在第三方平台上，账号、推荐机制、访问形式和内容导出权限都由平台决定。独立站可以更清晰地管理文章地址、Canonical、双语结构、源码版本、备份和数据使用规则。但 <strong>自托管并不等于绝对控制</strong>：域名注册、DNS、CDN、支付、邮件、推送和应用商店仍可能由第三方承担。本站采用明确的依赖与回退策略，而不是宣称别人无法关闭任何一个服务。</p>

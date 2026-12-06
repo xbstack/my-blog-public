@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/tools-lab/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI 工具实测</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">Kimi K3 编程能力怎么样？真实 Astro 项目实测 + Kimi Code 与 100 万上下文</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Kimi K3 编程能力实测：用真实 Astro 项目测试 K3 Max 的跨文件分析、代码审查和自我纠错，并核对 Kimi Code、k3-256k、100 万上下文、会员门槛与缓存切换规则。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-07-18</span><span>22 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>4 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://www.kimi.com/help/getting-started/overview" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a><a href="https://www.kimi.com/code/docs/kimi-code/models.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a><a href="https://www.kimi.com/code/docs/kimi-code/error-reference.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a><a href="https://www.kimi.com/code/docs/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/tools-lab/" data-astro-cid-ce2bgkb3>所属专题：AI 工具实测 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#2026-08-14-更新k3-256k1m-上下文与-kimi-code-031" data-astro-cid-ce2bgkb3>2026-08-14 更新：k3-256k、1M 上下文与 Kimi Code 0.31</a><a href="#先给结论它能把跨文件关系看明白但第一次最终决策仍不能直接采用" data-astro-cid-ce2bgkb3>先给结论：它能把跨文件关系看明白，但第一次最终决策仍不能直接采用</a><a href="#测试任务和边界" data-astro-cid-ce2bgkb3>测试任务和边界</a><a href="#测试记录" data-astro-cid-ce2bgkb3>测试记录</a><a href="#实际-prompt-的核心约束" data-astro-cid-ce2bgkb3>实际 Prompt 的核心约束</a><a href="#为什么最后改用官网-chat而不是-kimi-code" data-astro-cid-ce2bgkb3>为什么最后改用官网 Chat，而不是 Kimi Code</a><a href="#第一轮它是怎么读懂这个问题的" data-astro-cid-ce2bgkb3>第一轮：它是怎么读懂这个问题的</a><a href="#最准确的一段它发现-frontmatter-保不住旧-url" data-astro-cid-ce2bgkb3>最准确的一段：它发现 Frontmatter 保不住旧 URL</a><a href="#第一次失败分析都对最后却建议隐藏真实告警" data-astro-cid-ce2bgkb3>第一次失败：分析都对，最后却建议隐藏真实告警</a><a href="#第二轮补充四项证据后它能不能推翻自己" data-astro-cid-ce2bgkb3>第二轮：补充四项证据后，它能不能推翻自己</a><a href="#两轮结果对照" data-astro-cid-ce2bgkb3>两轮结果对照</a><a href="#人工复核是怎么做的" data-astro-cid-ce2bgkb3>人工复核是怎么做的</a><a href="#第二轮仍然不是满分它没有完全承认自己漏读了证据" data-astro-cid-ce2bgkb3>第二轮仍然不是满分：它没有完全承认自己漏读了证据</a><a href="#评分89-分来自哪里" data-astro-cid-ce2bgkb3>评分：89 分来自哪里</a><a href="#官方能力和这次体验哪些一致哪些没有验证" data-astro-cid-ce2bgkb3>官方能力和这次体验，哪些一致，哪些没有验证</a><a href="#适合谁不适合谁" data-astro-cid-ce2bgkb3>适合谁，不适合谁</a><a href="#最终决策值得用来调查不值得直接替你拍板" data-astro-cid-ce2bgkb3>最终决策：值得用来调查，不值得直接替你拍板</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a><a href="#官方资料" data-astro-cid-ce2bgkb3>官方资料</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/tools-lab/kimi-k3-real-astro-project-test/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav> <aside class="mb-8 border-l-2 border-blue-500 bg-blue-500/[0.04] px-4 py-3" data-astro-cid-ce2bgkb3> <div class="text-[12px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>小白的说明</div> <p class="mt-1 text-[12px] leading-6 text-[var(--xb-text)]" data-astro-cid-ce2bgkb3>本文使用 Kimi 官网 K3 Max 的两轮完整回答、真实 Astro 项目代码复核和六张 GPT 生成的独立配图完成测评；配图基于真实测试内容进行视觉化，不作为原始会话截图或运行结果证据。</p> </aside> <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>   <p><strong>直接答案：这次真实 Astro 项目实测里，Kimi K3 能正确理解跨文件关系、识别路由与迁移风险，也能在补充反证后推翻自己的第一版方案；但第一次工程决策仍不应直接采用。它适合根因调查、代码审查和迁移风险清单，不应替代本地构建、Diff、安全检查和生产审批。</strong></p>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/tools-lab/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI 工具实测</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">Kimi K3 编程能力怎么样？真实 Astro 项目实测 + Kimi Code 与 100 万上下文</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Kimi K3 编程能力实测：用真实 Astro 项目测试 K3 Max 的跨文件分析、代码审查和自我纠错，并核对 Kimi Code、k3-256k、100 万上下文、会员门槛与缓存切换规则。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-07-18</span><span>22 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>4 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://www.kimi.com/help/getting-started/overview" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a><a href="https://www.kimi.com/code/docs/kimi-code/models.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a><a href="https://www.kimi.com/code/docs/kimi-code/error-reference.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a><a href="https://www.kimi.com/code/docs/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>kimi.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/tools-lab/" data-astro-cid-ce2bgkb3>所属专题：AI 工具实测 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#2026-08-14-更新k3-256k1m-上下文与-kimi-code-031" data-astro-cid-ce2bgkb3>2026-08-14 更新：k3-256k、1M 上下文与 Kimi Code 0.31</a><a href="#先给结论它能把跨文件关系看明白但第一次最终决策仍不能直接采用" data-astro-cid-ce2bgkb3>先给结论：它能把跨文件关系看明白，但第一次最终决策仍不能直接采用</a><a href="#测试任务和边界" data-astro-cid-ce2bgkb3>测试任务和边界</a><a href="#测试记录" data-astro-cid-ce2bgkb3>测试记录</a><a href="#实际-prompt-的核心约束" data-astro-cid-ce2bgkb3>实际 Prompt 的核心约束</a><a href="#为什么最后改用官网-chat而不是-kimi-code" data-astro-cid-ce2bgkb3>为什么最后改用官网 Chat，而不是 Kimi Code</a><a href="#第一轮它是怎么读懂这个问题的" data-astro-cid-ce2bgkb3>第一轮：它是怎么读懂这个问题的</a><a href="#最准确的一段它发现-frontmatter-保不住旧-url" data-astro-cid-ce2bgkb3>最准确的一段：它发现 Frontmatter 保不住旧 URL</a><a href="#第一次失败分析都对最后却建议隐藏真实告警" data-astro-cid-ce2bgkb3>第一次失败：分析都对，最后却建议隐藏真实告警</a><a href="#第二轮补充四项证据后它能不能推翻自己" data-astro-cid-ce2bgkb3>第二轮：补充四项证据后，它能不能推翻自己</a><a href="#两轮结果对照" data-astro-cid-ce2bgkb3>两轮结果对照</a><a href="#人工复核是怎么做的" data-astro-cid-ce2bgkb3>人工复核是怎么做的</a><a href="#第二轮仍然不是满分它没有完全承认自己漏读了证据" data-astro-cid-ce2bgkb3>第二轮仍然不是满分：它没有完全承认自己漏读了证据</a><a href="#评分89-分来自哪里" data-astro-cid-ce2bgkb3>评分：89 分来自哪里</a><a href="#官方能力和这次体验哪些一致哪些没有验证" data-astro-cid-ce2bgkb3>官方能力和这次体验，哪些一致，哪些没有验证</a><a href="#适合谁不适合谁" data-astro-cid-ce2bgkb3>适合谁，不适合谁</a><a href="#最终决策值得用来调查不值得直接替你拍板" data-astro-cid-ce2bgkb3>最终决策：值得用来调查，不值得直接替你拍板</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a><a href="#官方资料" data-astro-cid-ce2bgkb3>官方资料</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/tools-lab/kimi-k3-real-astro-project-test/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav> <aside class="mb-8 border-l-2 border-blue-500 bg-blue-500/[0.04] px-4 py-3" data-astro-cid-ce2bgkb3> <div class="text-[12px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>小白的说明</div> <p class="mt-1 text-[12px] leading-6 text-[var(--xb-text)]" data-astro-cid-ce2bgkb3>本文使用 Kimi 官网 K3 Max 的两轮完整回答、真实 Astro 项目代码复核和六张 GPT 生成的独立配图完成测评；配图基于真实测试内容进行视觉化，不作为原始会话截图或运行结果证据。</p> </aside> <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>   <p><strong>直接答案：这次真实 Astro 项目实测里，Kimi K3 能正确理解跨文件关系、识别路由与迁移风险，也能在补充反证后推翻自己的第一版方案；但第一次工程决策仍不应直接采用。它适合根因调查、代码审查和迁移风险清单，不应替代本地构建、Diff、安全检查和生产审批。</strong></p>
 <blockquote>
 <p><strong>证据说明：</strong> 两轮 K3 官网 Chat 测试、完整回答和真实项目复核均已完成。正文中的结论来自真实会话文本与仓库代码；六张配图由 GPT 根据这些已核实内容生成，用于解释流程和结论，不冒充 Kimi 官网截图，也不作为命令执行或构建结果证据。</p>
 </blockquote>

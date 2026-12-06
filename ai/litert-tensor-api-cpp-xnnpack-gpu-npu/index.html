@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/local-ai/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">本地 AI</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">LiteRT Tensor API：C++ 编写端侧模型图，XNNPACK、GPU 与 NPU 怎么选？</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Google LiteRT Tensor API 是什么？结合官方 C++ Quick Start，解释原生计算图、XNNPACK、.tflite、ML Drift、ModelChain、设备兼容性和性能验证方法；不冒充本站实测。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-10-20</span><span>11 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>4 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developers.googleblog.com/en/native-model-authoring-for-edge-with-litert-tensor-api/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.googleblog.com ↗</a><a href="https://github.com/google-ai-edge/LiteRT/blob/main/tensor/README.md" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://developers.google.com/edge/litert/overview" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://github.com/google-ai-edge/litert-samples" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/local-ai/" data-astro-cid-ce2bgkb3>所属专题：本地 AI →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#1-google-为什么需要新的-tensor-api" data-astro-cid-ce2bgkb3>1. Google 为什么需要新的 Tensor API？</a><a href="#2-理清四种容易混淆的接口" data-astro-cid-ce2bgkb3>2. 理清四种容易混淆的接口</a><a href="#3-计算图到底怎么形成" data-astro-cid-ce2bgkb3>3. 计算图到底怎么形成？</a><a href="#4-一个最小-c-验证例子向量相加" data-astro-cid-ce2bgkb3>4. 一个最小 C++ 验证例子：向量相加</a><a href="#构建环境与命令" data-astro-cid-ce2bgkb3>构建环境与命令</a><a href="#5-三条后端路线该怎么选" data-astro-cid-ce2bgkb3>5. 三条后端路线该怎么选？</a><a href="#xnnpack先建立数值正确性基线" data-astro-cid-ce2bgkb3>XNNPACK：先建立数值正确性基线</a><a href="#tflite--compiledmodel进入-app-的部署路线" data-astro-cid-ce2bgkb3>.tflite + CompiledModel：进入 App 的部署路线</a><a href="#ml-driftgpu-图与设备内流水线" data-astro-cid-ce2bgkb3>ML Drift：GPU 图与设备内流水线</a><a href="#6-zero-copy-为什么比模型算子微调还重要" data-astro-cid-ce2bgkb3>6. zero-copy 为什么比模型算子微调还重要？</a><a href="#7-生产落地前的验证清单" data-astro-cid-ce2bgkb3>7. 生产落地前的验证清单</a><a href="#8-和现有-litert-lm端侧-rag-工作如何衔接" data-astro-cid-ce2bgkb3>8. 和现有 LiteRT-LM、端侧 RAG 工作如何衔接？</a><a href="#9-什么时候应该暂时不用-tensor-api" data-astro-cid-ce2bgkb3>9. 什么时候应该暂时不用 Tensor API？</a><a href="#常见问题" data-astro-cid-ce2bgkb3>常见问题</a><a href="#资料与核验边界" data-astro-cid-ce2bgkb3>资料与核验边界</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/litert-tensor-api-cpp-xnnpack-gpu-npu/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <blockquote>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/local-ai/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">本地 AI</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">LiteRT Tensor API：C++ 编写端侧模型图，XNNPACK、GPU 与 NPU 怎么选？</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Google LiteRT Tensor API 是什么？结合官方 C++ Quick Start，解释原生计算图、XNNPACK、.tflite、ML Drift、ModelChain、设备兼容性和性能验证方法；不冒充本站实测。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-10-20</span><span>11 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>4 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://developers.googleblog.com/en/native-model-authoring-for-edge-with-litert-tensor-api/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.googleblog.com ↗</a><a href="https://github.com/google-ai-edge/LiteRT/blob/main/tensor/README.md" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://developers.google.com/edge/litert/overview" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developers.google.com ↗</a><a href="https://github.com/google-ai-edge/litert-samples" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/local-ai/" data-astro-cid-ce2bgkb3>所属专题：本地 AI →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#1-google-为什么需要新的-tensor-api" data-astro-cid-ce2bgkb3>1. Google 为什么需要新的 Tensor API？</a><a href="#2-理清四种容易混淆的接口" data-astro-cid-ce2bgkb3>2. 理清四种容易混淆的接口</a><a href="#3-计算图到底怎么形成" data-astro-cid-ce2bgkb3>3. 计算图到底怎么形成？</a><a href="#4-一个最小-c-验证例子向量相加" data-astro-cid-ce2bgkb3>4. 一个最小 C++ 验证例子：向量相加</a><a href="#构建环境与命令" data-astro-cid-ce2bgkb3>构建环境与命令</a><a href="#5-三条后端路线该怎么选" data-astro-cid-ce2bgkb3>5. 三条后端路线该怎么选？</a><a href="#xnnpack先建立数值正确性基线" data-astro-cid-ce2bgkb3>XNNPACK：先建立数值正确性基线</a><a href="#tflite--compiledmodel进入-app-的部署路线" data-astro-cid-ce2bgkb3>.tflite + CompiledModel：进入 App 的部署路线</a><a href="#ml-driftgpu-图与设备内流水线" data-astro-cid-ce2bgkb3>ML Drift：GPU 图与设备内流水线</a><a href="#6-zero-copy-为什么比模型算子微调还重要" data-astro-cid-ce2bgkb3>6. zero-copy 为什么比模型算子微调还重要？</a><a href="#7-生产落地前的验证清单" data-astro-cid-ce2bgkb3>7. 生产落地前的验证清单</a><a href="#8-和现有-litert-lm端侧-rag-工作如何衔接" data-astro-cid-ce2bgkb3>8. 和现有 LiteRT-LM、端侧 RAG 工作如何衔接？</a><a href="#9-什么时候应该暂时不用-tensor-api" data-astro-cid-ce2bgkb3>9. 什么时候应该暂时不用 Tensor API？</a><a href="#常见问题" data-astro-cid-ce2bgkb3>常见问题</a><a href="#资料与核验边界" data-astro-cid-ce2bgkb3>资料与核验边界</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/litert-tensor-api-cpp-xnnpack-gpu-npu/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <blockquote>
 <p><strong>证据声明（2026-10-20）：</strong> 本文根据 Google 官方发布说明、Tensor API 的公开源码文档和示例撰写。涉及的编译命令与代码接口为<strong>官方文档核查</strong>，不代表 XBSTACK 已在 Mac、iPhone、Android 或特定 NPU 运行该样例。本文没有本站性能、内存或电量实测；Google 的演示数据也不会冒充本站跑分。</p>
 </blockquote>
 <p><strong>直接回答：LiteRT Tensor API 是 LiteRT 中用于用 C++ 编写和组织 Tensor 计算图的接口，而不是另一个大模型。</strong> 它让开发者在源代码中定义算子和连接关系，再为不同执行路线选择后端：直接用 XNNPACK 在 CPU 上运行，把图输出为 <code>.tflite</code> 交给 LiteRT CompiledModel，或通过 ML Drift 走支持的 GPU 路径。选择何种后端与能否真实运行，必须由目标设备的算子覆盖、驱动、缓冲兼容性和测试结果决定。</p>

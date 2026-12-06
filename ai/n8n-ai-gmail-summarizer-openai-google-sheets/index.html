@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -952,7 +965,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/workflow/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Workflow 工作流</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">n8n Gmail 邮件摘要工作流：AI 提取待办并写入 Google Sheets</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">n8n Gmail 邮件摘要工作流：如何用 n8n 自动汇总 Gmail？本文给出完整工作流：Gmail Trigger 过滤邮件，AI 提取摘要、优先级和待办，按 Message ID 去重并写入 Google Sheets。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-05-30</span><span>7 分钟阅读</span><span>XBSTACK 原创</span></div></header>  <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/workflow/" data-astro-cid-ce2bgkb3>所属专题：Workflow 工作流 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先看结果这条工作流会做什么" data-astro-cid-ce2bgkb3>先看结果：这条工作流会做什么</a><a href="#最终写入-google-sheets-的字段" data-astro-cid-ce2bgkb3>最终写入 Google Sheets 的字段</a><a href="#第一步配置-gmail-trigger" data-astro-cid-ce2bgkb3>第一步：配置 Gmail Trigger</a><a href="#simplify-应该开还是关" data-astro-cid-ce2bgkb3>Simplify 应该开还是关</a><a href="#第二步用-message-id-做幂等去重" data-astro-cid-ce2bgkb3>第二步：用 Message ID 做幂等去重</a><a href="#第三步让模型返回固定结构" data-astro-cid-ce2bgkb3>第三步：让模型返回固定结构</a><a href="#第四步字段校验后再写表格" data-astro-cid-ce2bgkb3>第四步：字段校验后再写表格</a><a href="#第五步给高优先级邮件增加通知" data-astro-cid-ce2bgkb3>第五步：给高优先级邮件增加通知</a><a href="#error-workflow失败必须能被发现" data-astro-cid-ce2bgkb3>Error Workflow：失败必须能被发现</a><a href="#常见问题排查" data-astro-cid-ce2bgkb3>常见问题排查</a><a href="#gmail-trigger-没有数据" data-astro-cid-ce2bgkb3>Gmail Trigger 没有数据</a><a href="#模型输出无法解析" data-astro-cid-ce2bgkb3>模型输出无法解析</a><a href="#google-sheets-重复写入" data-astro-cid-ce2bgkb3>Google Sheets 重复写入</a><a href="#google-sheets-写入超时" data-astro-cid-ce2bgkb3>Google Sheets 写入超时</a><a href="#自托管-n8n-出现-sqlite-锁" data-astro-cid-ce2bgkb3>自托管 n8n 出现 SQLite 锁</a><a href="#隐私与权限边界" data-astro-cid-ce2bgkb3>隐私与权限边界</a><a href="#最终检查清单" data-astro-cid-ce2bgkb3>最终检查清单</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/n8n-ai-gmail-summarizer-openai-google-sheets/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav> <aside class="mb-8 border-l-2 border-blue-500 bg-blue-500/[0.04] px-4 py-3" data-astro-cid-ce2bgkb3> <div class="text-[12px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>小白的说明</div> <p class="mt-1 text-[12px] leading-6 text-[var(--xb-text)]" data-astro-cid-ce2bgkb3>本文聚焦可复用的节点结构、过滤、结构化输出、幂等和错误处理，不使用未经验证的节省比例或成功率。</p> </aside> <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / AI Workflow Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">继续按 n8n 生产排障链路读</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/workflow/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 Workflow 专题 →</a> <a href="/ai/n8n-webhook-production-hardening/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看 Webhook 排障</a> </div> </div> </aside><h2 id="先看结果这条工作流会做什么">先看结果：这条工作流会做什么</h2>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/workflow/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">Workflow 工作流</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">n8n Gmail 邮件摘要工作流：AI 提取待办并写入 Google Sheets</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">n8n Gmail 邮件摘要工作流：如何用 n8n 自动汇总 Gmail？本文给出完整工作流：Gmail Trigger 过滤邮件，AI 提取摘要、优先级和待办，按 Message ID 去重并写入 Google Sheets。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-05-30</span><span>7 分钟阅读</span><span>XBSTACK 原创</span></div></header>  <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/workflow/" data-astro-cid-ce2bgkb3>所属专题：Workflow 工作流 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#先看结果这条工作流会做什么" data-astro-cid-ce2bgkb3>先看结果：这条工作流会做什么</a><a href="#最终写入-google-sheets-的字段" data-astro-cid-ce2bgkb3>最终写入 Google Sheets 的字段</a><a href="#第一步配置-gmail-trigger" data-astro-cid-ce2bgkb3>第一步：配置 Gmail Trigger</a><a href="#simplify-应该开还是关" data-astro-cid-ce2bgkb3>Simplify 应该开还是关</a><a href="#第二步用-message-id-做幂等去重" data-astro-cid-ce2bgkb3>第二步：用 Message ID 做幂等去重</a><a href="#第三步让模型返回固定结构" data-astro-cid-ce2bgkb3>第三步：让模型返回固定结构</a><a href="#第四步字段校验后再写表格" data-astro-cid-ce2bgkb3>第四步：字段校验后再写表格</a><a href="#第五步给高优先级邮件增加通知" data-astro-cid-ce2bgkb3>第五步：给高优先级邮件增加通知</a><a href="#error-workflow失败必须能被发现" data-astro-cid-ce2bgkb3>Error Workflow：失败必须能被发现</a><a href="#常见问题排查" data-astro-cid-ce2bgkb3>常见问题排查</a><a href="#gmail-trigger-没有数据" data-astro-cid-ce2bgkb3>Gmail Trigger 没有数据</a><a href="#模型输出无法解析" data-astro-cid-ce2bgkb3>模型输出无法解析</a><a href="#google-sheets-重复写入" data-astro-cid-ce2bgkb3>Google Sheets 重复写入</a><a href="#google-sheets-写入超时" data-astro-cid-ce2bgkb3>Google Sheets 写入超时</a><a href="#自托管-n8n-出现-sqlite-锁" data-astro-cid-ce2bgkb3>自托管 n8n 出现 SQLite 锁</a><a href="#隐私与权限边界" data-astro-cid-ce2bgkb3>隐私与权限边界</a><a href="#最终检查清单" data-astro-cid-ce2bgkb3>最终检查清单</a><a href="#继续阅读" data-astro-cid-ce2bgkb3>继续阅读</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/n8n-ai-gmail-summarizer-openai-google-sheets/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav> <aside class="mb-8 border-l-2 border-blue-500 bg-blue-500/[0.04] px-4 py-3" data-astro-cid-ce2bgkb3> <div class="text-[12px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>小白的说明</div> <p class="mt-1 text-[12px] leading-6 text-[var(--xb-text)]" data-astro-cid-ce2bgkb3>本文聚焦可复用的节点结构、过滤、结构化输出、幂等和错误处理，不使用未经验证的节省比例或成功率。</p> </aside> <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / AI Workflow Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">继续按 n8n 生产排障链路读</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/workflow/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 Workflow 专题 →</a> <a href="/ai/n8n-webhook-production-hardening/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看 Webhook 排障</a> </div> </div> </aside><h2 id="先看结果这条工作流会做什么">先看结果：这条工作流会做什么</h2>
 <p>这套 n8n 工作流会定时检查 Gmail 新邮件，先用 Gmail 搜索条件过滤噪声，再让模型提取摘要、待办和优先级，最后按 Message ID 去重写入 Google Sheets。</p>
 <p>完整链路如下：</p>
 <pre class="language-text" data-language="text"><code is:raw="" class="language-text">Gmail Trigger

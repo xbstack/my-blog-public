@@ -303,6 +303,7 @@ const analyticsRequiresHumanInteraction = false;
                 if (isExternal) return 'external';
                 if (path.startsWith('/go/')) return 'affiliate';
                 if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
                 if (path.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
@@ -451,6 +452,7 @@ const analyticsRequiresHumanInteraction = false;
               window.gtag('config', googleAnalyticsId, {
                 send_page_view: false,
                 traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
               });
             };
 
@@ -476,8 +478,8 @@ const analyticsRequiresHumanInteraction = false;
 
             window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
               if (!window.__ga4_tracking_started) {
-                window.startGA4Tracking(reason, sessionClass, true);
-                return;
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
               }
               if (window.__ga4_human_verified) return;
 
@@ -485,9 +487,16 @@ const analyticsRequiresHumanInteraction = false;
               window.__ga4_human_verified = true;
               window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
               window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
               window.gtag('event', 'traffic_verified', {
                 transport_type: 'beacon',
                 traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
                 previous_traffic_verification: previousClass,
                 verification_reason: window.__ga4_tracking_start_reason,
                 page_path: window.location.pathname,
@@ -497,15 +506,19 @@ const analyticsRequiresHumanInteraction = false;
               window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
             };
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-              window.addEventListener(
-                eventName,
-                (event) => {
-                  if (!event?.isTrusted) return;
-                  window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
-                },
-                { once: true, passive: true },
-              );
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
             });
 
             let pointerMoveCount = 0;
@@ -954,7 +967,7 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C65OC043.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/en/ai/ai-agent-seo-content-workflow/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI Agent Content Workflows</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">Search Console Impressions but No Clicks: Fix Titles, Snippets, and Entry Paths</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Search Console Impressions but No Clicks: A real XBSTACK website operations retrospective: When Google Search Console shows impressions but very few clicks, I diagnose the CTR.</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>Published · 2026-07-03</span><span>7 min read</span><span>XBSTACK</span></div></header>  <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="Article topic" data-astro-cid-ce2bgkb3><a href="/en/ai/ai-agent-seo-content-workflow/" data-astro-cid-ce2bgkb3>Topic: AI Agent Content Workflows →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>On this page <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="On this page" data-astro-cid-ce2bgkb3><a href="#impressions-without-clicks-mean-the-page-was-only-seen" data-astro-cid-ce2bgkb3>Impressions Without Clicks Mean the Page Was Only Seen</a><a href="#i-look-at-the-query-before-the-page" data-astro-cid-ce2bgkb3>I Look at the Query Before the Page</a><a href="#make-the-problem-clear-in-the-titles-first-20-characters" data-astro-cid-ce2bgkb3>Make the Problem Clear in the Title’s First 20 Characters</a><a href="#a-meta-description-shouldnt-just-repeat-the-title" data-astro-cid-ce2bgkb3>A Meta Description Shouldn’t Just Repeat the Title</a><a href="#the-article-opening-must-deliver-on-the-promise-in-the-search-results" data-astro-cid-ce2bgkb3>The Article Opening Must Deliver on the Promise in the Search Results</a><a href="#after-the-click-the-path-must-continue" data-astro-cid-ce2bgkb3>After the Click, the Path Must Continue</a><a href="#how-i-now-revise-pages-with-a-low-ctr" data-astro-cid-ce2bgkb3>How I Now Revise Pages with a Low CTR</a><a href="#which-pages-are-worth-prioritizing" data-astro-cid-ce2bgkb3>Which Pages Are Worth Prioritizing</a><a href="#what-i-will-monitor-after-publishing" data-astro-cid-ce2bgkb3>What I Will Monitor After Publishing</a><a href="#further-reading" data-astro-cid-ce2bgkb3>Further Reading</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="Article language version" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>This URL is the English edition.</span> <a href="/ai/search-console-ctr-title-fix/" hreflang="zh-CN" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>阅读中文版本 →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <p>I used to fear the absence of data in Search Console the most.</p>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/en/ai/ai-agent-seo-content-workflow/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI Agent Content Workflows</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">Search Console Impressions but No Clicks: Fix Titles, Snippets, and Entry Paths</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Search Console Impressions but No Clicks: A real XBSTACK website operations retrospective: When Google Search Console shows impressions but very few clicks, I diagnose the CTR.</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>Published · 2026-07-03</span><span>7 min read</span><span>XBSTACK</span></div></header>  <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="Article topic" data-astro-cid-ce2bgkb3><a href="/en/ai/ai-agent-seo-content-workflow/" data-astro-cid-ce2bgkb3>Topic: AI Agent Content Workflows →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>On this page <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="On this page" data-astro-cid-ce2bgkb3><a href="#impressions-without-clicks-mean-the-page-was-only-seen" data-astro-cid-ce2bgkb3>Impressions Without Clicks Mean the Page Was Only Seen</a><a href="#i-look-at-the-query-before-the-page" data-astro-cid-ce2bgkb3>I Look at the Query Before the Page</a><a href="#make-the-problem-clear-in-the-titles-first-20-characters" data-astro-cid-ce2bgkb3>Make the Problem Clear in the Title’s First 20 Characters</a><a href="#a-meta-description-shouldnt-just-repeat-the-title" data-astro-cid-ce2bgkb3>A Meta Description Shouldn’t Just Repeat the Title</a><a href="#the-article-opening-must-deliver-on-the-promise-in-the-search-results" data-astro-cid-ce2bgkb3>The Article Opening Must Deliver on the Promise in the Search Results</a><a href="#after-the-click-the-path-must-continue" data-astro-cid-ce2bgkb3>After the Click, the Path Must Continue</a><a href="#how-i-now-revise-pages-with-a-low-ctr" data-astro-cid-ce2bgkb3>How I Now Revise Pages with a Low CTR</a><a href="#which-pages-are-worth-prioritizing" data-astro-cid-ce2bgkb3>Which Pages Are Worth Prioritizing</a><a href="#what-i-will-monitor-after-publishing" data-astro-cid-ce2bgkb3>What I Will Monitor After Publishing</a><a href="#further-reading" data-astro-cid-ce2bgkb3>Further Reading</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="Article language version" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>This URL is the English edition.</span> <a href="/ai/search-console-ctr-title-fix/" hreflang="zh-CN" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>阅读中文版本 →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <p>I used to fear the absence of data in Search Console the most.</p>
 <p>No impressions, no clicks, no keywords—it was like throwing a stone into water without making a sound. Later, after publishing more than a hundred posts on XBSTACK, I discovered an even more frustrating situation: a page already had impressions, but very few clicks.</p>
 <p>This felt worse than not being indexed at all.</p>
 <p>When a page wasn’t indexed, I could still reassure myself: maybe I had only just submitted the sitemap, maybe Google hadn’t arrived yet, or maybe the page was too new. But once Search Console told me “it appeared,” the situation became a different problem: the search engine had already put me on the candidate list, but users glanced at it and did not choose me.</p>
