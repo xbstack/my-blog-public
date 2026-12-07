@@ -117,7 +117,10 @@ const analyticsRequiresHumanInteraction = false;
               return refHost;
             };
 
+            let attributionInitialized = false;
             const getAttributionPayload = () => {
+              const firstCapture = !attributionInitialized;
+              attributionInitialized = true;
               const params = new URLSearchParams(window.location.search);
               const current = {};
               UTM_KEYS.forEach((key) => {
@@ -139,17 +142,15 @@ const analyticsRequiresHumanInteraction = false;
 
               if (Object.keys(current).length) {
                 stored = {
-                  ...stored,
                   ...current,
                   landing_page: window.location.pathname,
                   referrer_host: referrerHost,
                   source_hint: current.utm_source ? `utm:${current.utm_source}` : sourceHint,
                   captured_at: new Date().toISOString(),
                 };
-              } else if (hasExternalReferrer && !stored.captured_at) {
+              } else if (hasExternalReferrer && (!stored.captured_at || (firstCapture && stored.referrer_host !== referrerHost))) {
                 // Preserve first-touch referral attribution even when the platform strips UTM parameters.
                 stored = {
-                  ...stored,
                   landing_page: window.location.pathname,
                   referrer_host: referrerHost,
                   source_hint: sourceHint,
@@ -290,6 +291,7 @@ const analyticsRequiresHumanInteraction = false;
                 const rawHref = String(target.getAttribute('href') || '');
                 const protocol = String(url.protocol || '').toLowerCase();
                 const path = String(url.pathname || '/');
+                const logicalPath = path.replace(/^\/en(?=\/|$)/, '') || '/';
                 const host = String(url.hostname || '').replace(/^www\./, '').toLowerCase();
                 const isHttp = protocol === 'http:' || protocol === 'https:';
                 const isExternal = isHttp && url.origin !== window.location.origin;
@@ -301,10 +303,10 @@ const analyticsRequiresHumanInteraction = false;
                 if (isDownload) return 'download';
                 if (isExternal && host === 'github.com') return 'github';
                 if (isExternal) return 'external';
-                if (path.startsWith('/go/')) return 'affiliate';
-                if (path.startsWith('/tools/') || path.startsWith('/compound-interest/')) return 'tool';
+                if (logicalPath.startsWith('/go/')) return 'affiliate';
+                if (logicalPath.startsWith('/tools/') || logicalPath.startsWith('/compound-interest/')) return 'tool';
                 if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
-                if (path.startsWith('/newsletter/')) return 'newsletter';
+                if (logicalPath.startsWith('/newsletter/')) return 'newsletter';
                 if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
                 if (linkArea === 'related_content') return 'related_article';
                 if (linkArea === 'article_body') return 'internal_article';
@@ -392,7 +394,7 @@ const analyticsRequiresHumanInteraction = false;
                   }
                   if (
                     !isExternalHttp &&
-                    ['/ai/', '/newsletter/', '/search/', '/life/', '/investing/'].some((prefix) => url.pathname.startsWith(prefix))
+                    ['/ai/', '/newsletter/', '/search/', '/life/', '/investing/'].some((prefix) => url.pathname.replace(/^\/en(?=\/|$)/, '').startsWith(prefix))
                   ) {
                     window.xbTrackEvent('click_internal_entry', payload);
                   }
@@ -545,14 +547,18 @@ const analyticsRequiresHumanInteraction = false;
             window.addEventListener('pointermove', handleHumanPointerMove, { passive: true });
 
             // 放宽采集：所有可见前台页面都记录原始访问；真人互动后再升级质量标签。
-            window.setTimeout(() => {
+            const startVisiblePageTracking = () => {
               if (
                 window.__ga4_tracking_started ||
                 window.__ga4_requires_human_interaction ||
                 document.visibilityState !== 'visible'
               ) return;
               window.startGA4Tracking('page_load:visible_800ms', 'unverified_session', false);
-            }, 800);
+            };
+            window.setTimeout(startVisiblePageTracking, 800);
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') window.setTimeout(startVisiblePageTracking, 800);
+            });
 
             document.addEventListener("astro:page-load", () => {
               if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
