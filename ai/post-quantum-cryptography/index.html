@@ -1,0 +1,2136 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark" data-analytics="ga4-baidu"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="google-adsense-account" content="ca-pub-2557606254410371"><script>
+      const applyTheme = () => {
+        const theme = localStorage.getItem("theme");
+        const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", isDark);
+      };
+      applyTheme();
+      document.addEventListener("astro:page-load", applyTheme);
+    </script><title>后量子密码（PQC）：RSA/ECC 安全、技术实测与未来趋势 | AI - XBSTACK</title><meta name="description" content="AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="后量子密码, PQC, 抗量子密码, AI密码分析, RSA-2048, ECC, ML-KEM, ML-DSA, 互联网安全, 互联网信任体系, 后量子密码研究, 后量子密码技术趋势, AI与量子计算, 量子时代密码安全, 后量子身份认证, 后量子TLS采用率, 混合密钥交换, 密码安全证据, 密码安全演进, 密码分析与量子计算, PKI, 后量子数字签名, 密码资产治理, PQC实测, HTTPS证书信任链, RSA破解, 量子计算密码安全, AES-256, 量子密钥分发, 先收集后解密, 后量子密码迁移, 密码敏捷性, 密码资产清单, HTTPS证书迁移, Chrome P-256 CA, Cloudflare后量子密码, 网站抗量子TLS检测, TLS 1.3, 混合密钥协商, X25519MLKEM768, SLH-DSA, FIPS 203, FIPS 204, FIPS 205, OpenSSL 3.6.3, MTC, SSH后量子密钥交换, App混合签名, 国密与PQC, CBOM, 抗量子计算密码, 量子安全密码, 后量子加密, 量子抗性密码, Kyber, Dilithium, SPHINCS+, FN-DSA, HQC, RSA还能用吗, 量子计算与密码学, 后量子密码算法对比, PQC与国密, 密码迁移路线图, 密码资产盘点, HTTPS抗量子检测, PQC证书, PQC安全类别, PQC采用率, OpenSSL 3.5, OpenSSL 3.6, TLS 1.3 no suitable key share, Cloudflare 525, GTS证书有效期, 后量子密码趋势, OpenAI, Anthropic, NIST, Mozilla Firefox, Google Trust Services, Fraunhofer AISEC, 新加坡 CSA, 关键资讯基础设施, 量子安全迁移期限"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/post-quantum-cryptography/"><meta property="og:title" content="后量子密码（PQC）：RSA/ECC 安全、技术实测与未来趋势 | AI - XBSTACK"><meta property="og:description" content="AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。"><meta property="og:image" content="https://www.xbstack.com/_astro/post-quantum-cryptography.DAO7zDvn.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/post-quantum-cryptography/"><meta name="twitter:title" content="后量子密码（PQC）：RSA/ECC 安全、技术实测与未来趋势 | AI - XBSTACK"><meta name="twitter:description" content="AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。"><meta name="twitter:image" content="https://www.xbstack.com/_astro/post-quantum-cryptography.DAO7zDvn.webp"><link rel="canonical" href="https://www.xbstack.com/ai/post-quantum-cryptography/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/post-quantum-cryptography/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/post-quantum-cryptography/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/post-quantum-cryptography/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/post-quantum-cryptography/","url":"https://www.xbstack.com/ai/post-quantum-cryptography/","name":"后量子密码（PQC）：RSA/ECC 安全、技术实测与未来趋势 | AI - XBSTACK","description":"AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"后量子密码（PQC）：AI 与量子时代的互联网安全变革、技术实测与未来趋势","description":"AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。","inLanguage":"zh-CN","image":"https://www.xbstack.com/_astro/post-quantum-cryptography.DAO7zDvn.webp","datePublished":"2026-12-10T00:00:00.000Z","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/post-quantum-cryptography/"},"articleSection":"dev","keywords":["后量子密码","PQC","抗量子密码","AI密码分析","RSA-2048","ECC","ML-KEM","ML-DSA","互联网安全","互联网信任体系","后量子密码研究","后量子密码技术趋势","AI与量子计算","量子时代密码安全","后量子身份认证","后量子TLS采用率","混合密钥交换","密码安全证据","密码安全演进","密码分析与量子计算","PKI","后量子数字签名","密码资产治理","PQC实测","HTTPS证书信任链","RSA破解","量子计算密码安全","AES-256","量子密钥分发","先收集后解密","后量子密码迁移","密码敏捷性","密码资产清单","HTTPS证书迁移","Chrome P-256 CA","Cloudflare后量子密码","网站抗量子TLS检测","TLS 1.3","混合密钥协商","X25519MLKEM768","SLH-DSA","FIPS 203","FIPS 204","FIPS 205","OpenSSL 3.6.3","MTC","SSH后量子密钥交换","App混合签名","国密与PQC","CBOM","抗量子计算密码","量子安全密码","后量子加密","量子抗性密码","Kyber","Dilithium","SPHINCS+","FN-DSA","HQC","RSA还能用吗","量子计算与密码学","后量子密码算法对比","PQC与国密","密码迁移路线图","密码资产盘点","HTTPS抗量子检测","PQC证书","PQC安全类别","PQC采用率","OpenSSL 3.5","OpenSSL 3.6","TLS 1.3 no suitable key share","Cloudflare 525","GTS证书有效期","后量子密码趋势","OpenAI","Anthropic","NIST","Mozilla Firefox","Google Trust Services","Fraunhofer AISEC","新加坡 CSA","关键资讯基础设施","量子安全迁移期限"],"abstract":"AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。","about":[{"@type":"Thing","name":"PQC"},{"@type":"Thing","name":"Cryptography"},{"@type":"Thing","name":"TLS"},{"@type":"Thing","name":"Security"},{"@type":"Thing","name":"OpenSSL"},{"@type":"Thing","name":"NIST"},{"@type":"Thing","name":"FIPS 203"},{"@type":"Thing","name":"FIPS 204"},{"@type":"Thing","name":"FIPS 205"},{"@type":"Thing","name":"NIST SP 800-227"},{"@type":"Thing","name":"NIST IR 8547"},{"@type":"Thing","name":"IETF"},{"@type":"Thing","name":"RFC 10024"},{"@type":"Thing","name":"ML-KEM"},{"@type":"Thing","name":"ML-DSA"},{"@type":"Thing","name":"SLH-DSA"},{"@type":"Thing","name":"FN-DSA"},{"@type":"Thing","name":"HQC"},{"@type":"Thing","name":"X25519MLKEM768"},{"@type":"Thing","name":"XBSTACK"},{"@type":"Thing","name":"Google Trust Services"},{"@type":"Thing","name":"Chrome"},{"@type":"Thing","name":"Microsoft Edge"},{"@type":"Thing","name":"Mozilla Firefox"},{"@type":"Thing","name":"Cloudflare"},{"@type":"Thing","name":"OpenAI"},{"@type":"Thing","name":"Anthropic"},{"@type":"Thing","name":"CIRG"},{"@type":"Thing","name":"NCSC"},{"@type":"Thing","name":"Tencent Cloud"},{"@type":"Thing","name":"Alibaba Cloud ESA"},{"@type":"Thing","name":"Android"},{"@type":"Thing","name":"Red Hat"},{"@type":"Thing","name":"European Union"},{"@type":"Thing","name":"National Cryptography Administration"},{"@type":"Thing","name":"Internet Society Pulse"},{"@type":"Thing","name":"University of New South Wales"},{"@type":"Thing","name":"RSA"},{"@type":"Thing","name":"ECC"},{"@type":"Thing","name":"PKI"},{"@type":"Thing","name":"TLS 1.3"},{"@type":"Thing","name":"X25519"},{"@type":"Thing","name":"ML-KEM-768"},{"@type":"Thing","name":"Google Trust Services WE1"},{"@type":"Thing","name":"Merkle Tree Certificates"},{"@type":"Thing","name":"Fraunhofer AISEC"},{"@type":"Thing","name":"Cyber Security Agency of Singapore"},{"@type":"Thing","name":"Critical Information Infrastructure"}],"citation":["https://access.redhat.com/kb/guidance-on-accelerated-post-quantum-migration","https://arxiv.org/abs/2612.07544","https://blog.cloudflare.com/project-quantum-leap/","https://blog.google/security/keeping-https-connections-safe-in-chrome/","https://blog.mozilla.org/en/mozilla/post-quantum-transition/","https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/","https://castjournals.cast.org.cn/joweb/kjdb/CN/10.3981/j.issn.1000-7857.2026.05.00051","https://cirg.org/statements/1/","https://claude.com/changelog/cyber-safeguards-cryptanalysis","https://cloud.tencent.com/announce/detail/2551","https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved/","https://csrc.nist.gov/projects/post-quantum-cryptography","https://csrc.nist.gov/projects/post-quantum-cryptography/faqs","https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final","https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/fips/205/final","https://csrc.nist.gov/pubs/ir/8547/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/","https://developer.apple.com/videos/play/wwdc2025/314/","https://developers.cloudflare.com/use-cases/solutions/protect-traffic-post-quantum-encryption/","https://developers.google.com/public-key-infrastructure/updates/december2026-ecdsa-certificate-lifetime","https://developers.google.com/public-key-infrastructure/updates/december2026-ecdsa-intermediate-revocation","https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults","https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography","https://docs.openssl.org/3.6/man1/openssl-pkeyutl/","https://docs.openssl.org/3.6/man1/openssl-s_client/","https://help.aliyun.com/zh/edge-security-acceleration/esa/user-guide/post-quantum-encryption","https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf","https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf","https://pulse.internetsociety.org/en/blog/2026/11/post-quantum-tls-is-reaching-the-web-but-adoption-is-more-concentrated-than-it-looks/","https://source.android.com/docs/security/features/apksigning/v3-2","https://www.aisec.fraunhofer.de/en/spotlights/Competence-Center-PQC/developments-in-pqc.html","https://www.anthropic.com/news/joint-statement-cryptography","https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-020/","https://www.cyber.gov.au/ism/2026-12/guidelines-for-cryptography","https://www.nca.gov.cn/sca/xwdt/2026-01/30/content_1061322.shtml","https://www.ncsc.gov.uk/guidance/pqc-migration-timelines","https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research","https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption","https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security","https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/","https://www.openssh.org/pq.html","https://www.reuters.com/business/media-telecom/german-cybersecurity-agency-examines-claim-rsa-2048-encryption-was-cracked-2026-11-30/","https://www.rfc-editor.org/rfc/rfc10024.html","https://www.rfc-editor.org/rfc/rfc10042.html","https://www.rfc-editor.org/rfc/rfc8446.html","https://www.straitstimes.com/world/europe/german-cybersecurity-agency-examines-claim-rsa-2048-encryption-was-cracked"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"独立开发者，持续记录软件产品与技术实践、人工智能、投资研究、阅读、生活、徒步与旅行。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","worksFor":{"@id":"https://www.xbstack.com/#organization"},"knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development","Investing and Company Research","Reading and Learning","Outdoor Activities and Hiking","Travel and Photography"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="Thu Dec 10 2026 08:00:00 GMT+0800 (China Standard Time)"><meta name="abstract" content="AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
+const analyticsRequiresHumanInteraction = false;
+
+          const productionAnalyticsHosts = new Set(['www.xbstack.com', 'xbstack.com']);
+          const automationUserAgent = /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|Lighthouse|PageSpeed|bot\b|crawler|spider|slurp|curl|wget|python-requests|axios|node-fetch|facebookexternalhit|Twitterbot|LinkedInBot|Bytespider|GPTBot|ClaudeBot|PerplexityBot/i;
+          const analyticsUrl = new URL(window.location.href);
+          const analyticsSource = String(analyticsUrl.searchParams.get('utm_source') || '').toLowerCase();
+          const analyticsCampaign = String(analyticsUrl.searchParams.get('utm_campaign') || '').toLowerCase();
+          const internalAnalyticsAudit =
+            analyticsUrl.searchParams.has('ga4_audit') ||
+            analyticsUrl.searchParams.has('analytics_test') ||
+            ['internal', 'internal_test', 'qa', 'test'].includes(analyticsSource) ||
+            analyticsCampaign.includes('ga4_audit') ||
+            analyticsCampaign.includes('internal_test');
+          const shouldTrackAnalytics =
+            Boolean(googleAnalyticsId) &&
+            productionAnalyticsHosts.has(window.location.hostname.toLowerCase()) &&
+            navigator.webdriver !== true &&
+            !automationUserAgent.test(navigator.userAgent || '') &&
+            !internalAnalyticsAudit;
+
+          if (!shouldTrackAnalytics) {
+            window.__analytics_suppressed = true;
+            window.__analytics_suppression_reason = internalAnalyticsAudit ? 'internal_test' : 'environment_or_automation';
+          } else if (!window.__ga4_initialized) {
+            const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'];
+            const UTM_ALIASES = {
+              utmsource: 'utm_source',
+              utmmedium: 'utm_medium',
+              utmcampaign: 'utm_campaign',
+              utmcontent: 'utm_content',
+              utmterm: 'utm_term',
+              utmid: 'utm_id',
+            };
+            const INTERNAL_UTM_SOURCES = new Set(['inner', 'internal', 'internal_link', 'reading_system']);
+            window.normalizeUtmAliases = () => {
+              try {
+                const url = new URL(window.location.href);
+                let changed = false;
+                Object.entries(UTM_ALIASES).forEach(([alias, canonical]) => {
+                  const aliasValue = url.searchParams.get(alias);
+                  if (aliasValue && !url.searchParams.get(canonical)) {
+                    url.searchParams.set(canonical, aliasValue);
+                    changed = true;
+                  }
+                  if (url.searchParams.has(alias)) {
+                    url.searchParams.delete(alias);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.normalizeUtmAliases();
+            window.sanitizeInternalUtm = () => {
+              try {
+                const url = new URL(window.location.href);
+                const source = String(url.searchParams.get('utm_source') || '').toLowerCase();
+                const referrerUrl = document.referrer ? new URL(document.referrer) : null;
+                const sameOriginReferrer = Boolean(referrerUrl && referrerUrl.origin === window.location.origin);
+                if (!sameOriginReferrer && !INTERNAL_UTM_SOURCES.has(source)) return;
+                let changed = false;
+                UTM_KEYS.forEach((key) => {
+                  if (url.searchParams.has(key)) {
+                    url.searchParams.delete(key);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.sanitizeInternalUtm();
+
+            window.__ga4_initialized = true;
+            window.__ga4_client_loaded = false;
+            window.__ga4_tracking_started = false;
+            window.__ga4_human_verified = false;
+            window.__ga4_session_class = '';
+            window.__ga4_requires_human_interaction = Boolean(analyticsRequiresHumanInteraction);
+            window.__lastGA4PageKey = "";
+            window.__lastGA4PageLocation = document.referrer || "";
+            window.__ga4_tracking_start_reason = '';
+            window.__scroll50Reported = false;
+            window.__scroll90Reported = false;
+
+            const getReferrerHost = () => {
+              try {
+                return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+              } catch (err) {
+                return '';
+              }
+            };
+
+            const inferSourceHint = () => {
+              const refHost = getReferrerHost();
+              if (!refHost) return '';
+              // Observed referral only; no claim that an AI model cited this page.
+              if (refHost === 'chatgpt.com' || refHost === 'chat.openai.com') return 'chatgpt_referrer';
+              if (refHost === 'perplexity.ai' || refHost.endsWith('.perplexity.ai')) return 'perplexity_referrer';
+              if (refHost === 'gemini.google.com') return 'gemini_referrer';
+              if (refHost === 'copilot.microsoft.com') return 'copilot_referrer';
+              if (refHost === 'claude.ai') return 'claude_referrer';
+              if (refHost.includes('zhihu')) return 'zhihu_referrer';
+              if (refHost.includes('juejin')) return 'juejin_referrer';
+              if (refHost.includes('csdn')) return 'csdn_referrer';
+              if (refHost.includes('weixin') || refHost.includes('wechat')) return 'wechat_referrer';
+              if (refHost.includes('google')) return 'google_referrer';
+              if (refHost.includes('baidu')) return 'baidu_referrer';
+              return refHost;
+            };
+
+            let attributionInitialized = false;
+            const getAttributionPayload = () => {
+              const firstCapture = !attributionInitialized;
+              attributionInitialized = true;
+              const params = new URLSearchParams(window.location.search);
+              const current = {};
+              UTM_KEYS.forEach((key) => {
+                const value = params.get(key);
+                if (value) current[key] = value;
+              });
+
+              const referrerHost = getReferrerHost();
+              const currentHost = window.location.hostname.replace(/^www\./, '');
+              const sourceHint = inferSourceHint();
+              const hasExternalReferrer = Boolean(referrerHost && referrerHost !== currentHost);
+
+              let stored = {};
+              try {
+                stored = JSON.parse(sessionStorage.getItem('xbstack_attribution') || '{}');
+              } catch (err) {
+                stored = {};
+              }
+
+              if (Object.keys(current).length) {
+                stored = {
+                  ...current,
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: current.utm_source ? `utm:${current.utm_source}` : sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              } else if (hasExternalReferrer && (!stored.captured_at || (firstCapture && stored.referrer_host !== referrerHost))) {
+                // Preserve first-touch referral attribution even when the platform strips UTM parameters.
+                stored = {
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              }
+
+              if (stored.captured_at) {
+                try {
+                  sessionStorage.setItem('xbstack_attribution', JSON.stringify(stored));
+                } catch (err) {}
+              }
+
+              return {
+                utm_source: stored.utm_source || '',
+                utm_medium: stored.utm_medium || '',
+                utm_campaign: stored.utm_campaign || '',
+                utm_id: stored.utm_id || '',
+                utm_term: stored.utm_term || '',
+                utm_content: stored.utm_content || '',
+                attribution_landing_page: stored.landing_page || '',
+                referrer_host: stored.referrer_host || referrerHost,
+                source_hint: stored.source_hint || (stored.utm_source ? `utm:${stored.utm_source}` : sourceHint),
+              };
+            };
+
+            const getAnalyticsPageContext = () => {
+              const url = new URL(window.location.href);
+              const isCompoundCalculator = [
+                '/tools/compound-calculator/',
+                '/en/tools/compound-calculator/',
+              ].includes(url.pathname);
+
+              if (isCompoundCalculator) {
+                ['scenario', 'principal', 'monthly', 'rate', 'years', 'volatility', 'inflation', 'm2_drag', 'target', 'compare_rate'].forEach((key) => {
+                  url.searchParams.delete(key);
+                });
+              }
+
+              return {
+                pagePath: url.pathname,
+                pageLocation: url.href,
+                pageSearch: url.search,
+              };
+            };
+
+            window.xbTrackEvent = (eventName, payload = {}) => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !eventName ||
+                !window.__ga4_tracking_started ||
+                !window.__ga4_human_verified
+              ) return;
+              const analyticsPage = getAnalyticsPageContext();
+              window.gtag('event', eventName, {
+                transport_type: 'beacon',
+                page_path: analyticsPage.pagePath,
+                page_title: document.title || '',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+                ...payload,
+              });
+            };
+
+            window.sendGA4PageView = () => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !window.__ga4_tracking_started
+              ) return;
+
+              const analyticsPage = getAnalyticsPageContext();
+              const pageLocation = analyticsPage.pageLocation;
+              const pageTitle = document.title || '';
+              const pageKey = `${pageLocation}|${pageTitle}`;
+
+              if (pageKey === window.__lastGA4PageKey) return;
+              const pageReferrer = window.__lastGA4PageLocation;
+              window.__lastGA4PageKey = pageKey;
+              window.__lastGA4PageLocation = pageLocation;
+              window.__scroll50Reported = false;
+              window.__scroll90Reported = false;
+
+              window.gtag('event', 'page_view', {
+                page_title: pageTitle,
+                page_location: pageLocation,
+                page_path: analyticsPage.pagePath,
+                page_search: analyticsPage.pageSearch,
+                page_referrer: pageReferrer,
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+              });
+            };
+
+            window.initGA4Tracking = () => {
+              if (typeof window.gtag !== 'function') return;
+              if (window.__ga4_events_bound) return;
+              window.__ga4_events_bound = true;
+
+              // 1. 页面滚动深度上报
+              const handleScroll = (event) => {
+                if (!event?.isTrusted || !window.__ga4_human_verified) return;
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (scrollHeight <= 0) return;
+                const progress = (scrollTop / scrollHeight) * 100;
+
+                if (progress >= 50 && !window.__scroll50Reported) {
+                  window.xbTrackEvent('scroll_50', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll50Reported = true;
+                }
+                if (progress >= 90 && !window.__scroll90Reported) {
+                  window.xbTrackEvent('scroll_90', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll90Reported = true;
+                }
+              };
+
+              window.addEventListener('scroll', handleScroll, { passive: true });
+
+              // 2. 完整链接与按钮点击上报。link_click 是统一事实表，旧事件继续保留用于历史对比。
+              const inferLinkArea = (target) => {
+                const explicitArea = target.closest('[data-analytics-area]')?.getAttribute('data-analytics-area');
+                if (explicitArea) return explicitArea.slice(0, 60);
+                if (target.closest('header, nav, [role="navigation"]')) return 'navigation';
+                if (target.closest('footer')) return 'footer';
+                if (target.closest('[data-related-link], [data-related-reading], [data-analytics-area="related_content"]')) return 'related_content';
+                if (target.closest('[class*="related"], [class*="recommend"], [class*="next-reading"]')) return 'related_content';
+                if (target.closest('[class*="sidebar"], aside')) return 'sidebar';
+                if (target.closest('.markdown-content, article')) return 'article_body';
+                if (target.closest('[class*="card"], [class*="grid"]')) return 'content_card';
+                return 'page_other';
+              };
+
+              const classifyLink = (target, url, linkArea) => {
+                const rawHref = String(target.getAttribute('href') || '');
+                const protocol = String(url.protocol || '').toLowerCase();
+                const path = String(url.pathname || '/');
+                const logicalPath = path.replace(/^\/en(?=\/|$)/, '') || '/';
+                const host = String(url.hostname || '').replace(/^www\./, '').toLowerCase();
+                const isHttp = protocol === 'http:' || protocol === 'https:';
+                const isExternal = isHttp && url.origin !== window.location.origin;
+                const isDownload =
+                  target.hasAttribute('download') ||
+                  /\.(pdf|zip|gz|tar|csv|xlsx?|docx?|pptx?|json|ya?ml|mp3|mp4|mov|webm)(?:$|[?#])/i.test(rawHref);
+
+                if (protocol === 'mailto:' || protocol === 'tel:') return 'contact';
+                if (isDownload) return 'download';
+                if (isExternal && host === 'github.com') return 'github';
+                if (isExternal) return 'external';
+                if (logicalPath.startsWith('/go/')) return 'affiliate';
+                if (logicalPath.startsWith('/tools/') || logicalPath.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
+                if (logicalPath.startsWith('/newsletter/')) return 'newsletter';
+                if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
+                if (linkArea === 'related_content') return 'related_article';
+                if (linkArea === 'article_body') return 'internal_article';
+                return 'internal';
+              };
+
+              const handleClick = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const target = e.target.closest('a,button');
+                if (!target) return;
+
+                const label = (target.getAttribute('aria-label') || target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+                if (target.tagName === 'BUTTON') {
+                  window.xbTrackEvent('click_button', {
+                    event_category: 'engagement',
+                    event_label: label,
+                    link_area: inferLinkArea(target),
+                    link_position: inferLinkArea(target),
+                    source_page_path: window.location.pathname,
+                  });
+                  return;
+                }
+
+                const rawHref = String(target.getAttribute('href') || '').trim();
+                if (!rawHref || rawHref.toLowerCase().startsWith('javascript:')) return;
+
+                try {
+                  const url = new URL(rawHref, window.location.href);
+                  const linkArea = inferLinkArea(target);
+                  const linkType = classifyLink(target, url, linkArea);
+                  const isExternalHttp =
+                    (url.protocol === 'http:' || url.protocol === 'https:') &&
+                    url.origin !== window.location.origin;
+                  const payload = {
+                    event_category:
+                      ['affiliate', 'tool', 'newsletter'].includes(linkType)
+                        ? 'conversion'
+                        : isExternalHttp
+                          ? 'outbound'
+                          : 'navigation',
+                    event_label: url.href,
+                    link_text: label,
+                    link_url: url.href,
+                    link_domain: url.hostname.replace(/^www\./, ''),
+                    link_id: target.id || '',
+                    link_classes: String(target.className || '').slice(0, 120),
+                    outbound: isExternalHttp,
+                    link_type: linkType,
+                    link_area: linkArea,
+                    link_position: String(target.closest('[data-related-slot]')?.getAttribute('data-related-slot') || linkArea).slice(0, 60),
+                    link_context: String(target.getAttribute('data-related-reason') || target.closest('[data-related-reason]')?.getAttribute('data-related-reason') || '').slice(0, 100),
+                    source_page_path: window.location.pathname,
+                    target_page_path: url.pathname || '',
+                  };
+
+                  // 所有真实链接统一进入 link_click，运营报表以该事件为准。
+                  window.xbTrackEvent('link_click', payload);
+
+                  if (linkType === 'external' || linkType === 'github') {
+                    window.xbTrackEvent('click_external', payload);
+                  }
+                  if (linkType === 'github') {
+                    window.xbTrackEvent('github_click', payload);
+                  }
+                  if (linkType === 'download') {
+                    window.xbTrackEvent('download_click', payload);
+                  }
+                  if (linkType === 'affiliate') {
+                    window.xbTrackEvent('affiliate_click', {
+                      ...payload,
+                      affiliate_slug: url.pathname.replace(/^\/go\//, '').replace(/\/$/, ''),
+                    });
+                  }
+                  if (linkType === 'tool') {
+                    window.xbTrackEvent('click_tool', payload);
+                  }
+                  if (linkType === 'newsletter') {
+                    window.xbTrackEvent('newsletter_click', payload);
+                  }
+                  if (linkType === 'related_article') {
+                    window.xbTrackEvent('related_article_click', payload);
+                  }
+                  if (['internal', 'internal_article', 'related_article', 'anchor'].includes(linkType)) {
+                    window.xbTrackEvent('internal_link_click', payload);
+                  }
+                  if (
+                    !isExternalHttp &&
+                    ['/ai/', '/newsletter/', '/search/', '/life/', '/investing/'].some((prefix) => url.pathname.replace(/^\/en(?=\/|$)/, '').startsWith(prefix))
+                  ) {
+                    window.xbTrackEvent('click_internal_entry', payload);
+                  }
+                } catch (err) {}
+              };
+
+              const handleSubmit = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                const action = form.getAttribute('action') || '';
+                const formType = form.getAttribute('data-analytics-form') || '';
+                const formData = new FormData(form);
+                const searchTerm = String(formData.get('q') || '').trim();
+
+                if (action.includes('/search') || formType === 'site-search') {
+                  window.xbTrackEvent('view_search_results', {
+                    event_category: 'site_search',
+                    search_term: searchTerm,
+                  });
+                }
+
+                if (action.includes('buttondown.email') || formType === 'newsletter') {
+                  const provider = action.includes('buttondown.email') ? 'buttondown' : 'xbstack_api';
+                  window.xbTrackEvent('newsletter_subscribe_attempt', {
+                    event_category: 'conversion',
+                    event_label: window.location.pathname,
+                    newsletter_provider: provider,
+                  });
+                  // The form posts to an external provider. A submit event does not
+                  // establish provider acceptance or email double opt-in.
+                  // Keep conversion success unreported until a verifiable
+                  // provider callback/webhook confirms it.
+                }
+              };
+
+              document.addEventListener('click', handleClick);
+              document.addEventListener('submit', handleSubmit, true);
+            };
+
+            // 原始访问先进入 GA4，再通过 traffic_verification 区分未验证访问与真人互动。
+            // 这样既保留完整 page_view / session_start 基线，也能在报表层排除低质量流量。
+            window.loadGA4Client = () => {
+              if (window.__ga4_client_loaded) return;
+              window.__ga4_client_loaded = true;
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function() {
+                window.dataLayer.push(arguments);
+              };
+
+              const ga4Script = document.createElement('script');
+              ga4Script.async = true;
+              ga4Script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`;
+              document.head.appendChild(ga4Script);
+
+              window.gtag('js', new Date());
+              window.gtag('config', googleAnalyticsId, {
+                send_page_view: false,
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
+              });
+            };
+
+            window.startGA4Tracking = (
+              reason = 'page_load',
+              sessionClass = 'unverified_session',
+              humanVerified = false,
+            ) => {
+              if (window.__ga4_tracking_started) {
+                if (humanVerified && !window.__ga4_human_verified) {
+                  window.verifyGA4Human(reason, sessionClass);
+                }
+                return;
+              }
+              window.__ga4_tracking_start_reason = String(reason || 'page_load').slice(0, 60);
+              window.__ga4_session_class = String(sessionClass || 'unverified_session').slice(0, 40);
+              window.__ga4_human_verified = Boolean(humanVerified);
+              window.__ga4_tracking_started = true;
+              window.loadGA4Client();
+              window.sendGA4PageView();
+              window.initGA4Tracking();
+            };
+
+            window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
+              if (!window.__ga4_tracking_started) {
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
+              }
+              if (window.__ga4_human_verified) return;
+
+              const previousClass = window.__ga4_session_class || 'unverified_session';
+              window.__ga4_human_verified = true;
+              window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
+              window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
+              window.gtag('event', 'traffic_verified', {
+                transport_type: 'beacon',
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+                previous_traffic_verification: previousClass,
+                verification_reason: window.__ga4_tracking_start_reason,
+                page_path: window.location.pathname,
+                page_title: document.title || '',
+              });
+              // Components that defer engagement events until a real interaction can retry now.
+              window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
+            };
+
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
+            });
+
+            let pointerMoveCount = 0;
+            let pointerMoveDistance = 0;
+            let lastPointerX = null;
+            let lastPointerY = null;
+            const handleHumanPointerMove = (event) => {
+              if (
+                window.__ga4_human_verified ||
+                !event?.isTrusted ||
+                event.pointerType === 'touch'
+              ) return;
+              if (lastPointerX !== null && lastPointerY !== null) {
+                pointerMoveDistance += Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY);
+              }
+              lastPointerX = event.clientX;
+              lastPointerY = event.clientY;
+              pointerMoveCount += 1;
+              if (pointerMoveCount >= 3 && pointerMoveDistance >= 120) {
+                window.removeEventListener('pointermove', handleHumanPointerMove);
+                window.verifyGA4Human('interaction:pointermove', 'human_interaction');
+              }
+            };
+            window.addEventListener('pointermove', handleHumanPointerMove, { passive: true });
+
+            // 放宽采集：所有可见前台页面都记录原始访问；真人互动后再升级质量标签。
+            const startVisiblePageTracking = () => {
+              if (
+                window.__ga4_tracking_started ||
+                window.__ga4_requires_human_interaction ||
+                document.visibilityState !== 'visible'
+              ) return;
+              window.startGA4Tracking('page_load:visible_800ms', 'unverified_session', false);
+            };
+            window.setTimeout(startVisiblePageTracking, 800);
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') window.setTimeout(startVisiblePageTracking, 800);
+            });
+
+            document.addEventListener("astro:page-load", () => {
+              if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+              if (window.__ga4_tracking_started) {
+                window.sendGA4PageView();
+                window.initGA4Tracking();
+              }
+            });
+          } else {
+            // View Transitions 切换页面时先清理内部 UTM，再触发新页面上报。
+            if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+            if (window.__ga4_tracking_started && typeof window.sendGA4PageView === 'function') {
+              window.sendGA4PageView();
+            }
+          }
+        })();</script><script data-baidu-id="c7bfaf645bfc8974405a85c2a55573a0">
+          const baiduId = document.currentScript?.dataset.baiduId || '';
+          if (!window.__baidu_analytics_initialized) {
+            window._hmt = window._hmt || [];
+            window.__baidu_analytics_initialized = true;
+            window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+
+            const loadBaiduAnalytics = () => {
+              if (window.__baidu_script_loaded || !baiduId) return;
+              window.__baidu_script_loaded = true;
+              const hm = document.createElement('script');
+              hm.async = true;
+              hm.src = "https://hm.baidu.com/hm.js?" + baiduId;
+              document.head.appendChild(hm);
+              window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+            };
+
+            // 百度统计不是首屏渲染依赖：首次交互时加载，若用户未交互则 12 秒后加载。
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((eventName) => {
+              window.addEventListener(eventName, loadBaiduAnalytics, { once: true, passive: true });
+            });
+            window.setTimeout(loadBaiduAnalytics, 12000);
+
+            document.addEventListener('astro:page-load', () => {
+              const pageKey = window.location.pathname + window.location.search;
+              if (!window.__baidu_script_loaded || pageKey === window.__lastBaiduPageKey) return;
+              window.__lastBaiduPageKey = pageKey;
+              window._hmt.push(['_trackPageview', pageKey]);
+            });
+          }
+        </script><link rel="stylesheet" href="/_astro/archive.m6LIW6ov.css">
+<style>.financial-disclaimer[data-astro-cid-qg2yevcq]{box-shadow:0 4px 20px -5px #f973161a}.xb-source-card[data-astro-cid-m7zhpdos]{margin-top:34px;padding:18px 20px;border:1px solid var(--xb-line);border-radius:12px;background:color-mix(in srgb,var(--xb-paper,#fff) 95%,var(--xb-blue) 5%);font-size:12px;line-height:1.7}.xb-source-brand[data-astro-cid-m7zhpdos]{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--xb-muted)}.xb-source-name[data-astro-cid-m7zhpdos]{font-weight:760;font-size:14px;color:var(--xb-ink)}.xb-source-slogan[data-astro-cid-m7zhpdos]{font-size:11px;color:var(--xb-muted)}.xb-source-description[data-astro-cid-m7zhpdos]{margin:7px 0 9px;color:var(--xb-muted)}.xb-source-original[data-astro-cid-m7zhpdos]{margin:0;display:flex;gap:6px;flex-wrap:wrap;color:var(--xb-ink)}.xb-source-original[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.xb-source-actions[data-astro-cid-m7zhpdos]{margin-top:11px;display:flex;gap:12px;flex-wrap:wrap}.xb-source-actions[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);font-weight:650;text-decoration:underline;text-underline-offset:3px}.xb-source-card[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]:focus-visible{outline:2px solid var(--xb-blue);outline-offset:3px}.xb-article-grid.xb-article-v21{width:min(calc(100% - 40px),1180px);grid-template-columns:minmax(0,760px) 228px;gap:54px;justify-content:center}.xb-article-v21 .xb-article-paper{padding:36px 40px 40px}.xb-article-v21 .xb-article-side{top:126px}.xb-article-v21 .xb-article-panel{padding:17px;border-radius:10px}.xb-article-v21 .xb-article-panel__title{font-size:12px;margin-bottom:10px;letter-spacing:0;font-weight:760}.xb-v21-toc{display:flex;flex-direction:column;gap:0}.xb-v21-toc a,.xb-v21-toc button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 0;border-bottom:1px solid var(--xb-line);font-size:13px;line-height:1.5;color:var(--xb-text)}.xb-v21-toc a:hover,.xb-v21-toc button:hover{color:var(--xb-blue)}.xb-v21-toc .xb-v21-toc-nested{padding-left:12px;font-size:12px}.xb-v21-evidence[data-astro-cid-ce2bgkb3]{margin:0 0 24px;border-block:1px solid var(--xb-line);padding:12px 0}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--xb-muted);cursor:pointer}.xb-v21-evidence[data-astro-cid-ce2bgkb3] strong[data-astro-cid-ce2bgkb3]{font-size:13px;color:var(--xb-ink)}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]>span[data-astro-cid-ce2bgkb3]:last-child{margin-left:auto;color:var(--xb-blue)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3]{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--xb-line)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3] a[data-astro-cid-ce2bgkb3]{font-size:12px;line-height:1.5;color:var(--xb-blue)}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:none;border:1px solid var(--xb-line);border-radius:10px;margin:0 0 24px;padding:13px 16px;font-size:14px}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;justify-content:space-between;cursor:pointer;font-weight:700}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] nav[data-astro-cid-ce2bgkb3]{display:grid;gap:12px;padding-top:18px;color:var(--xb-text)}@media(max-width:1060px){.xb-article-grid.xb-article-v21{width:min(calc(100% - 32px),820px);display:block}.xb-article-grid.xb-article-v21>.xb-article-side{display:none}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:block}}@media(max-width:640px){.xb-article-v21 .xb-article-paper{padding:24px 18px 30px}}
+</style>
+<link rel="stylesheet" href="/_astro/_slug_.CoqtapaZ.css">
+<link rel="stylesheet" href="/_astro/_slug_.QFd94UQU.css">
+<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.CqZePd56.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
+  (() => {
+    const bindBackground = () => {
+      const root = document.documentElement;
+      const background = document.getElementById('app-background-image');
+      if (!background || background.dataset.themeObserverBound === 'true') return;
+
+      const applyBackground = () => {
+        const source = root.classList.contains('dark') ? background.dataset.night : background.dataset.day;
+        if (!source) return;
+        const nextValue = `url("${source}")`;
+        if (background.style.backgroundImage !== nextValue) {
+          background.style.backgroundImage = nextValue;
+        }
+      };
+
+      applyBackground();
+      const observer = new MutationObserver(applyBackground);
+      observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+      background.dataset.themeObserverBound = 'true';
+    };
+
+    bindBackground();
+    document.addEventListener('astro:page-load', bindBackground);
+  })();
+</script> <header id="site-header" class="sticky top-0 z-[500] border-b border-[var(--xb-line)] bg-[color:var(--xb-bg)]/95 backdrop-blur-xl"> <div class="xb-shell flex min-h-[66px] items-center gap-7"> <a href="/" class="flex shrink-0 items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]" aria-label="XBSTACK Home"> <span class="xb-brand-logo" data-xbstack-logo-motion="load" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <nav id="primary-navigation" class="hidden items-center gap-1 lg:flex" aria-label="主导航" data-active-menu-index="0"> <a href="/ai/" data-primary-nav-index="0" data-has-secondary="true" aria-current="page" aria-controls="secondary-preview-menu-0" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors bg-blue-500/[0.06] text-blue-600 dark:text-blue-400"> AI <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/products/" data-primary-nav-index="1" data-has-secondary="true" aria-controls="secondary-preview-menu-1" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Products <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/horizon/" data-primary-nav-index="2" data-has-secondary="true" aria-controls="secondary-preview-menu-2" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Insights <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/life/" data-primary-nav-index="3" data-has-secondary="true" aria-controls="secondary-preview-menu-3" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Lens <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/about/" data-primary-nav-index="4" data-has-secondary="false" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> About  </a> </nav> <div class="ml-auto flex items-center gap-2"> <a id="global-search-trigger" data-xbstack-search-trigger href="/search/" aria-label="打开站内搜索" class="hidden h-9 min-w-[190px] items-center gap-2 rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] px-3 text-left text-[11px] text-[var(--xb-muted)] transition-colors hover:border-blue-400 md:flex"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="shrink-0" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> <span class="truncate">搜索文章、工具、主题…</span> <kbd class="ml-auto rounded border border-[var(--xb-line)] px-1.5 py-0.5 text-[9px] text-[var(--xb-faint)]">⌘K</kbd> </a> <div class="hidden sm:block"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <details class="language-switcher-details relative" data-language-switcher-details data-astro-cid-iemtoba4> <summary class="language-switcher-summary flex h-10 min-w-[88px] cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-slate-200/60 bg-white/50 px-3 text-[12px] font-bold text-slate-600 shadow-sm backdrop-blur-md transition-all hover:border-blue-300 hover:bg-blue-50/80 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-400 dark:focus-visible:ring-offset-slate-950" aria-label="选择语言" title="选择语言" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span class="whitespace-nowrap" data-astro-cid-iemtoba4>中文</span> <svg aria-hidden="true" viewBox="0 0 20 20" class="language-chevron h-3 w-3 flex-none text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-iemtoba4> <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </summary> <div class="language-switcher-menu absolute right-0 top-[calc(100%+0.65rem)] z-[520] w-44 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-[0_18px_50px_-18px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1020]/95" role="menu" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="px-3 pb-1.5 pt-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500" data-astro-cid-iemtoba4> 语言 </div> <a href="/ai/post-quantum-cryptography/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" role="menuitemradio" aria-checked="true" title="当前语言：中文" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors cursor-default bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" data-astro-cid-iemtoba4> <path d="m4.5 10 3.2 3.2 7.8-7.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </span> <span class="flex-1" data-astro-cid-iemtoba4>中文</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>ZH</span> </a><a href="/en/ai/post-quantum-cryptography/" data-language-choice="en" data-language-current="false" data-language-available="true" role="menuitemradio" aria-checked="false" title="Switch to the English version" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors text-slate-600 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <span class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700" data-astro-cid-iemtoba4></span> </span> <span class="flex-1" data-astro-cid-iemtoba4>English</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>EN</span> </a> </div> </details> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="relative flex items-center justify-center w-full h-full"> <input class="sr-only" id="theme-switcher" data-theme-switcher type="checkbox"> <label class="flex items-center justify-center cursor-pointer w-full h-full group/theme" for="theme-switcher" aria-label="切换主题">  <svg class="w-5 h-5 transition-all duration-500 scale-100 dark:scale-0 opacity-100 dark:opacity-0 absolute text-orange-500 group-hover/theme:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg>  <svg class="w-5 h-5 transition-all duration-500 scale-0 dark:scale-100 opacity-0 dark:opacity-100 absolute text-sky-400 group-hover/theme:-rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </label> </div> <script>
+  // 立即执行以防止闪烁
+  (function() {
+    const theme = localStorage.getItem("theme");
+    const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  })();
+
+  // 页面加载和切换后的初始化逻辑
+  function initTheme() {
+    const themeSwitchers = document.querySelectorAll("[data-theme-switcher]");
+    const isDark = document.documentElement.classList.contains("dark");
+
+    const favicon = document.getElementById("xbstack-favicon");
+    if (favicon) {
+      favicon.setAttribute(
+        "href",
+        isDark
+          ? "/favicon/logo-dark.svg"
+          : "/favicon/logo-light.svg",
+      );
+    }
+
+    // 同步所有切换按钮的状态
+    themeSwitchers.forEach((el) => {
+      el.checked = isDark;
+      
+      // 移除旧的监听器（如果存在），防止重复绑定
+      // 由于是匿名函数难以移除，我们采用 cloneNode 或者简单的标志位
+      // Astro 的 View Transitions 会重新运行脚本，所以只需确保不累积
+      // 最简单的方式是直接覆盖 onclick 或 onchange，但这里用 addEventListener
+      // 我们可以给元素加个标记
+      if (el.dataset.initialized) return;
+      
+      el.addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        if (checked) {
+          document.documentElement.classList.add("dark");
+          localStorage.setItem("theme", "dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+          localStorage.setItem("theme", "light");
+        }
+
+        const favicon = document.getElementById("xbstack-favicon");
+        if (favicon) {
+          favicon.setAttribute(
+            "href",
+            checked
+              ? "/favicon/logo-dark.svg"
+              : "/favicon/logo-light.svg",
+          );
+        }
+        
+        // 同步其他可能存在的切换按钮（例如移动端和桌面端各有一个）
+        document.querySelectorAll("[data-theme-switcher]").forEach(other => {
+            if (other !== el) other.checked = checked;
+        });
+      });
+      
+      el.dataset.initialized = "true";
+    });
+  }
+
+  // 绑定事件
+  document.addEventListener("DOMContentLoaded", initTheme);
+  document.addEventListener("astro:page-load", initTheme);
+  document.addEventListener("astro:after-swap", initTheme);
+</script> </div> <button id="mobile-menu-trigger" type="button" aria-label="打开导航菜单" aria-controls="mobile-menu" aria-expanded="false" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] text-[var(--xb-text)] lg:hidden"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z"></path></svg></button> </div> </div> <div id="desktop-secondary-navigation"> <div class="xb-shell min-h-[45px] overflow-x-auto"> <nav class="flex min-w-max items-center gap-1 py-2" aria-label="AI 二级导航"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav> </div> </div> <div id="desktop-secondary-preview" data-visible="false" aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[66px] z-30 hidden bg-[color:var(--xb-bg)] shadow-lg lg:block"> <div class="xb-shell min-h-[45px] overflow-x-auto pointer-events-none"> <nav id="secondary-preview-menu-0" data-secondary-preview-index="0" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="AI 二级导航预览"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav><nav id="secondary-preview-menu-1" data-secondary-preview-index="1" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Products 二级导航预览"> <a href="/products/lunest/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> SleepAnew </a><a href="/products/recalia/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> OwnRAG </a><a href="/tools/ai-finance/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> AI Finance </a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP Inspector </a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Readiness </a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Security </a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Compound Calculator </a><a href="/tools/utm-builder/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> UTM Builder </a> </nav><nav id="secondary-preview-menu-2" data-secondary-preview-index="2" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Insights 二级导航预览"> <a href="/investing/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Investing </a><a href="/horizon/reading/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Reading </a><a href="/investing/thoughts/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Thinking </a> </nav><nav id="secondary-preview-menu-3" data-secondary-preview-index="3" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Lens 二级导航预览"> <a href="/life/hiking/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Outdoor </a><a href="/life/road-trip/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Travel </a><a href="/life/photo/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Photography </a><a href="/life/gear/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Gear </a> </nav> </div> </div> <div id="mobile-menu" class="invisible fixed inset-0 z-[600] pointer-events-none"> <div id="mobile-menu-overlay" class="absolute inset-0 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity"></div> <aside id="mobile-menu-panel" class="absolute right-0 top-0 flex h-full w-[300px] translate-x-full flex-col border-l border-[var(--xb-line)] bg-[var(--xb-surface)] transition-transform"> <div class="flex h-16 items-center justify-between border-b border-[var(--xb-line)] px-5"> <strong class="text-sm tracking-tight text-[var(--xb-ink)]">XBSTACK</strong> <button id="mobile-menu-close" type="button" aria-label="关闭导航菜单" class="text-[var(--xb-muted)]"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg></button> </div> <div class="border-b border-[var(--xb-line)] p-4"> <a id="mobile-search-trigger" data-xbstack-search-trigger href="/search/" class="flex h-10 w-full items-center gap-2 rounded-lg border border-[var(--xb-line)] px-3 text-[12px] text-[var(--xb-muted)]"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> 搜索 XBSTACK </a> </div> <nav class="flex flex-1 flex-col gap-2 overflow-y-auto p-4"> <details class="group/mobile" open> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden bg-blue-500/[0.07] text-blue-600 dark:text-blue-400"> <span>AI</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Overview</a> <a href="/ai/agent/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agents</a><a href="/ai/mcp/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP</a><a href="/ai/security/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Security</a><a href="/ai/local-ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Local AI</a><a href="/ai/tools-lab/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Tools Lab</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Products</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/products/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Products Overview</a> <a href="/products/lunest/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">SleepAnew</a><a href="/products/recalia/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">OwnRAG</a><a href="/tools/ai-finance/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Finance</a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP Inspector</a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Readiness</a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Security</a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Compound Calculator</a><a href="/tools/utm-builder/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">UTM Builder</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Insights</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/horizon/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Insights Overview</a> <a href="/investing/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Investing</a><a href="/horizon/reading/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Reading</a><a href="/investing/thoughts/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Thinking</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Lens</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/life/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Lens Overview</a> <a href="/life/hiking/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Outdoor</a><a href="/life/road-trip/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Travel</a><a href="/life/photo/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Photography</a><a href="/life/gear/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Gear</a> </div> </details><a href="/about/" class="block rounded-lg px-4 py-3 text-[15px] font-semibold text-[var(--xb-text)]">About</a> </nav> <div class="border-t border-[var(--xb-line)] p-4 sm:hidden"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex w-full items-center justify-between gap-4" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span data-astro-cid-iemtoba4>语言</span> </div> <div class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5" data-astro-cid-iemtoba4> <a href="/ai/post-quantum-cryptography/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" title="当前语言：中文" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all cursor-default bg-white text-blue-600 shadow-sm dark:bg-blue-500/15 dark:text-blue-400" data-astro-cid-iemtoba4> 中文 </a><a href="/en/ai/post-quantum-cryptography/" data-language-choice="en" data-language-current="false" data-language-available="true" title="Switch to the English version" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400" data-astro-cid-iemtoba4> English </a> </div> </div> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> </aside> </div> <script>
+    if (!window.__xbstackSearchShortcutReady) {
+      window.__xbstackSearchShortcutReady = true;
+      window.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.isContentEditable;
+        const isCommandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+        const isSlash = event.key === '/' && !isTyping;
+        if (!isCommandK && !isSlash) return;
+        event.preventDefault();
+        window.location.href = window.location.pathname.startsWith('/en/') ? '/en/search/' : '/search/';
+      });
+    }
+
+    const bindHeader = () => {
+      const header = document.getElementById('site-header');
+      const trigger = document.getElementById('mobile-menu-trigger');
+      const close = document.getElementById('mobile-menu-close');
+      const menu = document.getElementById('mobile-menu');
+      const overlay = document.getElementById('mobile-menu-overlay');
+      const panel = document.getElementById('mobile-menu-panel');
+      const primaryNavigation = document.getElementById('primary-navigation');
+      const persistentSecondaryNavigation = document.getElementById('desktop-secondary-navigation');
+      const secondaryPreview = document.getElementById('desktop-secondary-preview');
+      const primaryLinks = Array.from(primaryNavigation?.querySelectorAll('[data-primary-nav-index]') || []);
+      const previewMenus = Array.from(secondaryPreview?.querySelectorAll('[data-secondary-preview-index]') || []);
+      const activeMenuIndex = Number(primaryNavigation?.dataset.activeMenuIndex ?? '-1');
+
+      const hideSecondaryPreview = () => {
+        if (!secondaryPreview) return;
+        previewMenus.forEach((item) => {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+        });
+        secondaryPreview.dataset.visible = 'false';
+        secondaryPreview.setAttribute('aria-hidden', 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.remove('invisible', 'pointer-events-none');
+          persistentSecondaryNavigation.setAttribute('aria-hidden', 'false');
+        }
+      };
+
+      const showSecondaryPreview = (index) => {
+        if (!secondaryPreview || index === activeMenuIndex) {
+          hideSecondaryPreview();
+          return;
+        }
+        const target = previewMenus.find((item) => Number(item.dataset.secondaryPreviewIndex) === index);
+        previewMenus.forEach((item) => {
+          const visible = item === target;
+          item.classList.toggle('hidden', !visible);
+          item.classList.toggle('flex', visible);
+        });
+        secondaryPreview.dataset.visible = target ? 'true' : 'false';
+        secondaryPreview.setAttribute('aria-hidden', target ? 'false' : 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.toggle('invisible', Boolean(target));
+          persistentSecondaryNavigation.classList.toggle('pointer-events-none', Boolean(target));
+          persistentSecondaryNavigation.setAttribute('aria-hidden', target ? 'true' : 'false');
+        }
+      };
+
+      primaryLinks.forEach((link) => {
+        if (link.dataset.secondaryPreviewBound === '1') return;
+        link.dataset.secondaryPreviewBound = '1';
+        const index = Number(link.dataset.primaryNavIndex);
+        const preview = () => {
+          if (link.dataset.hasSecondary === 'true') showSecondaryPreview(index);
+          else hideSecondaryPreview();
+        };
+        link.addEventListener('mouseenter', preview);
+        link.addEventListener('focus', preview);
+      });
+
+      if (header && header.dataset.secondaryRestoreBound !== '1') {
+        header.dataset.secondaryRestoreBound = '1';
+        header.addEventListener('mouseleave', hideSecondaryPreview);
+        header.addEventListener('focusout', () => {
+          requestAnimationFrame(() => {
+            if (!header.contains(document.activeElement)) hideSecondaryPreview();
+          });
+        });
+        header.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') hideSecondaryPreview();
+        });
+      }
+
+      hideSecondaryPreview();
+
+      const setOpen = (open) => {
+        if (!menu || !overlay || !panel) return;
+        trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          menu.classList.remove('invisible', 'pointer-events-none');
+          overlay.classList.add('opacity-100');
+          panel.classList.remove('translate-x-full');
+          document.body.style.overflow = 'hidden';
+        } else {
+          overlay.classList.remove('opacity-100');
+          panel.classList.add('translate-x-full');
+          document.body.style.overflow = '';
+          setTimeout(() => menu.classList.add('invisible', 'pointer-events-none'), 220);
+        }
+      };
+      if (trigger && trigger.dataset.mobileMenuBound !== '1') {
+        trigger.dataset.mobileMenuBound = '1';
+        trigger.addEventListener('click', () => setOpen(true));
+      }
+      if (close && close.dataset.mobileMenuBound !== '1') {
+        close.dataset.mobileMenuBound = '1';
+        close.addEventListener('click', () => setOpen(false));
+      }
+      if (overlay && overlay.dataset.mobileMenuBound !== '1') {
+        overlay.dataset.mobileMenuBound = '1';
+        overlay.addEventListener('click', () => setOpen(false));
+      }
+    };
+    const bindBrandLogoMotion = () => {
+      const logos = document.querySelectorAll('[data-xbstack-logo-motion]');
+      logos.forEach((logo) => {
+        if (logo.dataset.logoMotionBound === '1') return;
+        logo.dataset.logoMotionBound = '1';
+
+        const play = () => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          requestAnimationFrame(() => logo.classList.add('is-animating'));
+        };
+
+        if (logo.dataset.xbstackLogoMotion === 'view' && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            play();
+          }, { threshold: 0.35 });
+          observer.observe(logo);
+        } else {
+          play();
+        }
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindBrandLogoMotion, { once: true });
+    } else {
+      bindBrandLogoMotion();
+    }
+    document.addEventListener('astro:page-load', bindHeader);
+    document.addEventListener('astro:page-load', bindBrandLogoMotion);
+    bindHeader();
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI 工程实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">后量子密码（PQC）：AI 与量子时代的互联网安全变革、技术实测与未来趋势</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">AI 真的破解了 RSA 吗？以 Mac/Linux 60次 TLS 试验、真实 HTTPS 证书链及独立行业研究，解析后量子密码、ML-KEM、互联网信任体系与未来5年趋势。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-12-10</span><span>53 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>49 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://access.redhat.com/kb/guidance-on-accelerated-post-quantum-migration" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>access.redhat.com ↗</a><a href="https://arxiv.org/abs/2612.07544" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>arxiv.org ↗</a><a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>blog.cloudflare.com ↗</a><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>blog.google ↗</a><a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>blog.mozilla.org ↗</a><a href="https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>blogs.windows.com ↗</a><a href="https://castjournals.cast.org.cn/joweb/kjdb/CN/10.3981/j.issn.1000-7857.2026.05.00051" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>castjournals.cast.org.cn ↗</a><a href="https://cirg.org/statements/1/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>cirg.org ↗</a><a href="https://claude.com/changelog/cyber-safeguards-cryptanalysis" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>claude.com ↗</a><a href="https://cloud.tencent.com/announce/detail/2551" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>cloud.tencent.com ↗</a><a href="https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>csrc.nist.gov ↗</a><a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>csrc.nist.gov ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/" data-astro-cid-ce2bgkb3>所属专题：AI 工程实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#一ai-密码分析量子威胁与互联网安全变革的证据" data-astro-cid-ce2bgkb3>一、AI 密码分析、量子威胁与互联网安全变革的证据</a><a href="#二现代密码体系安全能力与信任边界" data-astro-cid-ce2bgkb3>二、现代密码体系：安全能力与信任边界</a><a href="#rsaecc-与前向保密的区别" data-astro-cid-ce2bgkb3>RSA、ECC 与前向保密的区别</a><a href="#用安全边界理解后量子时代而不是给系统贴标签" data-astro-cid-ce2bgkb3>用安全边界理解后量子时代，而不是给系统贴标签</a><a href="#三ai-密码分析与量子计算是两条不同的风险路径" data-astro-cid-ce2bgkb3>三、AI 密码分析与量子计算是两条不同的风险路径</a><a href="#四风险窗口先收集后解密信任寿命与三条时间线" data-astro-cid-ce2bgkb3>四、风险窗口：先收集后解密、信任寿命与三条时间线</a><a href="#风险排序示例先收集后解密并非全部风险" data-astro-cid-ce2bgkb3>风险排序示例：先收集后解密并非全部风险</a><a href="#三条时间线为何不会同步" data-astro-cid-ce2bgkb3>三条时间线为何不会同步</a><a href="#五后量子密码的技术原理和标准ml-kemml-dsaslh-dsa" data-astro-cid-ce2bgkb3>五、后量子密码的技术原理和标准：ML-KEM、ML-DSA、SLH-DSA</a><a href="#从算法家族到实际选型" data-astro-cid-ce2bgkb3>从算法家族到实际选型</a><a href="#六tls-13https-与-ssh混合协商如何改变传输安全" data-astro-cid-ce2bgkb3>六、TLS 1.3、HTTPS 与 SSH：混合协商如何改变传输安全</a><a href="#如何检查自己的-tls-服务" data-astro-cid-ce2bgkb3>如何检查自己的 TLS 服务</a><a href="#工程实操从客户端到源站再到-ssh" data-astro-cid-ce2bgkb3>工程实操：从客户端到源站、再到 SSH</a><a href="#七xbstack-原创实测双环境60次-tls-连接与密码原语" data-astro-cid-ce2bgkb3>七、XBSTACK 原创实测：双环境60次 TLS 连接与密码原语</a><a href="#实验一不同密钥协商组的互操作" data-astro-cid-ce2bgkb3>实验一：不同密钥协商组的互操作</a><a href="#实验二ml-kem-三参数密钥封装" data-astro-cid-ce2bgkb3>实验二：ML-KEM 三参数密钥封装</a><a href="#实验三数字签名与消息修改后的拒绝验证" data-astro-cid-ce2bgkb3>实验三：数字签名与消息修改后的拒绝验证</a><a href="#独立环境复验linux-x86-64-与-openssl-355" data-astro-cid-ce2bgkb3>独立环境复验：Linux x86-64 与 OpenSSL 3.5.5</a><a href="#从实验结果可以推断什么不能推断什么" data-astro-cid-ce2bgkb3>从实验结果可以推断什么，不能推断什么</a><a href="#八互联网身份信任浏览器ca-与本站真实证书链" data-astro-cid-ce2bgkb3>八、互联网身份信任：浏览器、CA 与本站真实证书链</a><a href="#ca-迁移的近期节点与检查步骤" data-astro-cid-ce2bgkb3>CA 迁移的近期节点与检查步骤</a><a href="#九全球与中国的产业演进独立测量采用差距与标准" data-astro-cid-ce2bgkb3>九、全球与中国的产业演进：独立测量、采用差距与标准</a><a href="#实际部署数据而非仅靠厂商时间表" data-astro-cid-ce2bgkb3>实际部署数据，而非仅靠厂商时间表</a><a href="#国际与中国的路线差异" data-astro-cid-ce2bgkb3>国际与中国的路线差异</a><a href="#独立互联网测量采用率背后的集中化与认证差距" data-astro-cid-ce2bgkb3>独立互联网测量：采用率背后的集中化与认证差距</a><a href="#十密码敏捷性面向长期变化的安全架构能力" data-astro-cid-ce2bgkb3>十、密码敏捷性：面向长期变化的安全架构能力</a><a href="#可执行的密码资产清单cbom-思路" data-astro-cid-ce2bgkb3>可执行的密码资产清单（CBOM 思路）</a><a href="#十一工程应用网站appapi-网关与软件信任链" data-astro-cid-ce2bgkb3>十一、工程应用：网站、App、API 网关与软件信任链</a><a href="#一个可落地的迁移验收单" data-astro-cid-ce2bgkb3>一个可落地的迁移验收单</a><a href="#按场景定义可验证的完成标准" data-astro-cid-ce2bgkb3>按场景定义可验证的完成标准</a><a href="#十二未来趋势6个月2年5年的情景与可验证判断" data-astro-cid-ce2bgkb3>十二、未来趋势：6个月、2年、5年的情景与可验证判断</a><a href="#未来6个月2年与5年三种情景" data-astro-cid-ce2bgkb3>未来6个月、2年与5年：三种情景</a><a href="#xbstack-长期研究基线与可推翻的判断" data-astro-cid-ce2bgkb3>XBSTACK 长期研究基线与可推翻的判断</a><a href="#长期维护与更正" data-astro-cid-ce2bgkb3>长期维护与更正</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/post-quantum-cryptography/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <p><strong>XBSTACK 后量子密码（PQC）独立技术研究｜资料复核至 2026 年 12 月 10 日；实验日期 12 月 9 日</strong></p>
+<p>后量子密码（Post-Quantum Cryptography，PQC）正在改变互联网的信任基础，但改变并不是同时发生在所有安全层面。本研究的核心问题不是“如何安装一个支持 PQC 的库”，而是：在 AI 辅助密码分析、量子计算进展与密码标准演进的共同作用下，哪些安全能力已经在真实系统中发生改变，哪些仍停留在理论、标准或厂商承诺阶段？</p>
+<p><strong>研究发现：</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>核心发现</th><th>证据与边界</th></tr></thead><tbody><tr><td>AI 密码分析和量子计算是不同的风险来源</td><td>截至研究日，公开证据不足以确认 RSA-2048 已被 AI 实用破解；不能把公开格研究与未披露的密码数学弱点混为一谈。见<a href="#pqc-01">事件核验</a>。</td></tr><tr><td>后量子密钥协商已从标准进入工程实践，但不等于后量子身份认证</td><td>XBSTACK 在 Mac / Linux 两套隔离环境完成60次 TLS 连接试验：48次连接成功、12次按预期拒绝；混合协商成功时仍使用 RSA-PSS 认证。见<a href="#pqc-07">完整实验</a>。</td></tr><tr><td>混合协商增加握手字节，不直接决定网络性能</td><td>传统/混合在 Mac 分别为 1,672 / 3,938 B，在 Linux 为 1,683 / 3,947 B；控制条件下增加 2,266 / 2,264 B。仅为 OpenSSL 握手计数，不是生产网络延迟或总流量。见<a href="#pqc-07">实验解释</a>。</td></tr><tr><td>公共 HTTPS 端点与完整信任链存在实证差异</td><td>本站公开端点已协商 X25519MLKEM768，但观测到传统 ECDSA 认证与 P-256 中间 CA；源站与完整浏览器信任路径未测。见<a href="#pqc-08">真实案例</a>。</td></tr><tr><td>部署扩散与组织自主升级不是同一过程</td><td>独立互联网规模研究显示，混合协商扩张可能高度集中于基础设施提供商；浏览器、CA、软件签名和密码资产管理应分别追踪。见<a href="#pqc-09">全球采用证据</a>。</td></tr></tbody></table>
+<p>我们的分析判断是：未来几年最重要的变化并非某一个算法成为赢家，而是互联网如何在保留兼容、身份绑定和业务连续性的同时，应对不断变化的密码安全假设。评价系统不能只问“是否支持 PQC”，而应核查<strong>威胁证据、协议实况、信任链、数据生命周期与可验证的演进能力</strong>。这一框架是本文的工程分析方法，不是新密码标准、安全认证或对破解时间的预测。</p>
+<p><strong>核心问题速览</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>你可能正在寻找的答案</th><th>结论</th></tr></thead><tbody><tr><td>后量子密码（PQC）是什么？</td><td>在普通计算平台运行、旨在抵抗已知经典及量子攻击的密码技术，又常称抗量子计算密码、量子安全密码（quantum-safe cryptography）。不需要量子计算机。</td></tr><tr><td>AI 真的破解 RSA-2048 了吗？</td><td>截至研究日，公开证据不足以证明实用破解。已公开的格研究与未披露数学弱点是不同事件。</td></tr><tr><td>RSA、ECC、AES 还能用吗？</td><td>不能用单一结论回答所有算法。优先迁移量子脆弱的公钥密钥建立与签名；强对称加密需按密钥、封装及实现评估。</td></tr><tr><td>网站已经支持 ML-KEM，是否全面抗量子？</td><td>不一定。检查实际协商、身份认证和每段连接，不能仅依赖 TLS 版本或厂商标签。</td></tr><tr><td>现在应该做什么？</td><td>盘点密码资产、评估数据保密期限及不可替换信任根，再在隔离环境验证混合协商和受控回退。</td></tr></tbody></table>
+<p><strong>如何阅读本文</strong>：希望直接阅读原创发现，可进入<a href="#pqc-07">双环境实验</a>、<a href="#pqc-08">实际证书链</a>与<a href="#pqc-09">独立产业测量</a>；普通读者从<a href="#pqc-02">密码系统</a>和<a href="#pqc-03">威胁机制</a>开始；开发者可直接进入<a href="#pqc-05">标准参数</a>、<a href="#pqc-06">TLS/SSH 检查</a>和<a href="#pqc-07">双环境实验</a>；安全负责人重点阅读<a href="#pqc-04">风险窗口</a>、<a href="#pqc-09">产业路线</a>、<a href="#pqc-10">密码敏捷性</a>、<a href="#pqc-11">迁移验收</a>和<a href="#pqc-12">情景趋势</a>。</p>
+<p><strong>目录</strong></p>
+<ol>
+<li><a href="#pqc-01">AI、量子威胁与事件证据</a></li>
+<li><a href="#pqc-02">传统密码体系及保护对象</a></li>
+<li><a href="#pqc-03">AI 与量子计算威胁路径</a></li>
+<li><a href="#pqc-04">HNDL 与风险时间线</a></li>
+<li><a href="#pqc-05">算法家族、标准与参数</a></li>
+<li><a href="#pqc-06">混合 TLS、HTTPS 与 SSH</a></li>
+<li><a href="#pqc-07">真实实验、数据和复现</a></li>
+<li><a href="#pqc-08">互联网身份信任与本站案例</a></li>
+<li><a href="#pqc-09">全球产业及独立采用测量</a></li>
+<li><a href="#pqc-10">密码敏捷性及资产清单</a></li>
+<li><a href="#pqc-11">工程应用与安全验收</a></li>
+<li><a href="#pqc-12">未来 6 个月、2 年及 5 年情景</a></li>
+</ol>
+<p>研究署名及发布日期待作者按正式发布流程确认；本文不是安全认证或生产性能评测。</p>
+<p>后量子密码（Post-Quantum Cryptography，PQC）是指能够在普通计算机上运行、以抵抗已知经典与量子攻击为设计目标的密码技术。它不要求使用量子计算机，也不等同于量子密钥分发。对于当前的互联网，PQC 迁移的首要任务，是逐步替换容易受到大规模容错量子计算威胁的公钥密钥协商与签名体系，同时保留经过验证的对称加密、密钥管理及身份认证功能和严格验证语义，并按风险迁移量子脆弱的签名实现。</p>
+<p>截至2026年12月10日复核，公开证据尚不足以证明 RSA-2048 已被 AI 实用性破解。然而，密码迁移已经不再只是遥远的量子计算议题：AI 辅助数学研究带来的风险重新评估、浏览器证书信任政策的变化，以及 TLS 和 SSH 混合密钥协商的成熟，正在改变工程团队的升级优先级。</p>
+<p>这篇研究不尝试破解任何在用密码。XBSTACK 在 Mac OpenSSL 3.6.3 与独立 Linux OpenSSL 3.5.5 环境分别完成30次受控 TLS 连接试验，累计48次成功连接、12次预期拒绝；另进行了 ML-KEM、ML-DSA、SLH-DSA 等原语功能验证，并对本站公开 HTTPS 端点做了只读检查。以下将厂商声明、标准与独立评估、本站实测和趋势判断分别呈现。</p>
+<p><a id="pqc-01"></a></p>
+<h2 id="一ai-密码分析量子威胁与互联网安全变革的证据">一、AI 密码分析、量子威胁与互联网安全变革的证据</h2>
+<p>2026年11月底至12月初，密码安全领域接连发生了多项重要事件。它们共同提高了迁移的紧迫性，但不能被合并成“AI 已攻破互联网加密”的单一结论。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>日期</th><th>事件与公开来源</th><th>证据边界</th></tr></thead><tbody><tr><td>11月30日</td><td><a href="https://www.reuters.com/business/media-telecom/german-cybersecurity-agency-examines-claim-rsa-2048-encryption-was-cracked-2026-11-30/" rel="nofollow noopener noreferrer" target="_blank">Reuters：德国 BSI 核查 RSA-2048 破解传闻</a>（<a href="https://www.straitstimes.com/world/europe/german-cybersecurity-agency-examines-claim-rsa-2048-encryption-was-cracked" rel="nofollow noopener noreferrer" target="_blank">Reuters 授权转载</a>）</td><td>核查传闻不等于证实成功破解</td></tr><tr><td>11月30日</td><td><a href="https://cirg.org/statements/1/" rel="nofollow noopener noreferrer" target="_blank">CIRG 对 Anthropic 格密码研究的独立评估</a></td><td>理论量子算法的渐近复杂度进展，不等于现行参数下的实际攻击</td></tr><tr><td>12月1日</td><td><a href="https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research" rel="nofollow noopener noreferrer" target="_blank">英国 NCSC 官方声明</a></td><td>公开研究未对标准化 ML-KEM、ML-DSA 构成实用威胁，迁移建议不变</td></tr><tr><td>12月2日</td><td><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" rel="nofollow noopener noreferrer" target="_blank">NSA 加速后量子迁移建议</a></td><td>针对国家安全体系的风险处置，不是全球统一失效公告</td></tr><tr><td>12月3日</td><td><a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" rel="nofollow noopener noreferrer" target="_blank">NIST 对近期密码研究的声明</a></td><td>继续信任现行 PQC 标准，要求高风险系统加速迁移，并准备修订传统算法退役时间表</td></tr><tr><td>12月5日</td><td><a href="https://www.anthropic.com/news/joint-statement-cryptography" rel="nofollow noopener noreferrer" target="_blank">Anthropic 与 OpenAI 联合声明</a></td><td>两家公司分别在未发布模型测试中发现部分现用互联网密码的数学弱点；未公开具体算法、参数与实际破解成本</td></tr><tr><td>12月8日</td><td><a href="https://claude.com/changelog/cyber-safeguards-cryptanalysis" rel="nofollow noopener noreferrer" target="_blank">Claude 密码分析安全政策</a></td><td>厂商收紧针对广泛使用密码的新破解方法研究用途，不等于停止正常防御性迁移</td></tr></tbody></table>
+<p>CIRG 的评估尤其重要。格密码理论研究可以改变对某一数学问题随参数规模增长时计算复杂度的认识，但渐近意义上的改进，不必然使现实参数更容易受到攻击。CIRG 判断，针对现行 ML-KEM 和 ML-DSA 参数，新研究要求的计算资源远大于已知最佳攻击，而后者本身已远超实用范围。其结论还区分了结构格与非结构格，并未将所有格密码归为同一类风险。</p>
+<p>12月5日的联合声明明确将未披露的数学弱点与11月30日的公开格研究分开，且指出发现不影响 NIST PQC 标准。两家企业将自身迁移目标提前至2027年上半年，关键系统更早。这说明风险管理的时间表发生了变化，不是对 RSA、ECC 或 AES 的具体破坏证明。</p>
+<p>德国 <a href="https://www.aisec.fraunhofer.de/en/spotlights/Competence-Center-PQC/developments-in-pqc.html" rel="nofollow noopener noreferrer" target="_blank">Fraunhofer AISEC 2026年12月9日评估</a> 进一步指出，AI 加速数学密码分析是独立于容错量子计算的风险因素。现有公开证据尚不足以确认 AI 已实际完成 RSA-2048 因数分解；未披露发现也不能在缺少技术细节时独立评估。PQC 对已知量子算法的优势并不意味着对未来 AI 辅助数学突破免疫。这一独立评估支持本文将威胁证据、算法假设和可替换能力分别研究的框架，而非给出破解时间预测。</p>
+<p>公开研究原文目录在本次研究中未能完整读取，因此这里依赖 CIRG 和 NCSC 的独立评估，不声称逐篇验证了论文或形式化证明。若后续公布可复核的新证据，应重新审查本文的事实判断。</p>
+<p>真正值得关注的问题是：当分析工具能够越来越快地发现数学或实现缺陷时，为什么大量业务还依赖无法迅速替换的密码组件？这与 <a href="/ai/ai-agent-security/">AI Agent 安全中的执行边界和持续治理</a> 是同一种架构问题：安全不能仅依靠一个当前看起来可靠的组件。</p>
+<p><a id="pqc-02"></a></p>
+<h2 id="二现代密码体系安全能力与信任边界">二、现代密码体系：安全能力与信任边界</h2>
+<p>互联网的密码系统不是一条算法，而是由不同密码原语、协议和信任体系共同组成。讨论“某种加密被攻破”之前，先要知道它承担什么任务。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类别</th><th>常见算法或机制</th><th>作用</th><th>量子时代的主要关注点</th></tr></thead><tbody><tr><td>公钥加密与密钥建立</td><td>RSA、ECDH、X25519、SM2相关公钥机制</td><td>建立共享密钥或保护小量密钥材料</td><td>因数分解、离散对数类问题面临 Shor 算法威胁</td></tr><tr><td>数字签名</td><td>RSA-PSS、ECDSA、EdDSA、SM2签名</td><td>身份认证、软件和文档完整性验证</td><td>未来私钥恢复可能导致签名伪造</td></tr><tr><td>对称认证加密</td><td>AES-GCM、ChaCha20-Poly1305</td><td>高效加密大量业务数据并验证完整性</td><td>密钥长度、nonce、实现及密钥管理</td></tr><tr><td>哈希与消息认证</td><td>SHA-256、SHA-384、HMAC</td><td>摘要、完整性、消息认证</td><td>根据碰撞、原像、认证等具体用途评估</td></tr><tr><td>密钥派生与口令保护</td><td>HKDF、Argon2id、scrypt、PBKDF2</td><td>派生密钥或保护低熵口令</td><td>口令熵、盐值、计算与内存成本，不能仅靠公钥迁移解决</td></tr></tbody></table>
+<p>哈希不是可逆加密；数字签名不提供数据机密性；密钥封装机制 KEM 不是用来直接加密任意长度文件的通用接口。在 TLS 1.3 中，X25519 等密钥协商机制与证书认证签名及 AEAD 数据加密是不同部分。HTTPS 中仍出现 RSA 证书也不意味着使用了旧式 RSA 密钥传输；<a href="https://www.rfc-editor.org/rfc/rfc8446.html" rel="nofollow noopener noreferrer" target="_blank">TLS 1.3（RFC 8446）</a>已移除静态 RSA 密钥交换。</p>
+<p>这也是判断 AES 是否需要替换的关键。当前没有公开证据表明本轮 AI 研究使 AES-256 失效。对称密码受到量子搜索算法的影响，与 RSA 和椭圆曲线公钥体系不同。已经正确使用强对称密码的文件，并不必然需要全部重新加密；如果保护数据密钥的封装层依赖量子脆弱的公钥算法，则仍需评估并升级封装或轮换策略。一个加密数据库可能有强大的 AES 数据层，却将数据密钥通过不合适的公钥机制保护，这两层风险不能相互抵消。</p>
+<h3 id="rsaecc-与前向保密的区别">RSA、ECC 与前向保密的区别</h3>
+<p>TLS 1.2 中旧式 RSA 密钥传输使用服务端长期密钥保护预主秘密，长期私钥泄露可能使已记录的对应会话面临风险；临时 ECDHE 可以在传统计算威胁模型下提供前向保密，但若未来出现足够能力的量子计算，对记录的临时公钥仍可能形成新的风险。TLS 1.3 移除了静态 RSA 密钥传输，不代表其所有公钥机制自动具有量子抗性。认证证书的 RSA/ECDSA 签名与 ECDHE 密钥协商是分开的；PQC 迁移应保留认证功能和严格验证语义，同时逐步替换量子脆弱签名实现。</p>
+<p>不要把 AES-256 密钥长度当作对所有风险的证明：AEAD nonce 唯一性、随机数、KDF、密钥封装、硬件与访问控制仍决定真实系统的安全边界。</p>
+<h3 id="用安全边界理解后量子时代而不是给系统贴标签">用安全边界理解后量子时代，而不是给系统贴标签</h3>
+<p>一条 HTTPS 请求、一份已加密备份和一个已签名的软件包，即使都使用同一种密码库，失效后果也不同。本文将它们放在六个相互关联但不能相互替代的研究维度中：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>研究维度</th><th>要证明的事实</th><th>2026-12-09 XBSTACK 证据状态</th></tr></thead><tbody><tr><td>数学安全假设</td><td>针对具体算法、参数和攻击模型的可复核结论</td><td>独立研究与标准资料；未做算法攻破实验</td></tr><tr><td>密钥建立</td><td>实际协商的算法及失败行为</td><td>双环境受控测试通过；自有公共端点两次只读观察</td></tr><tr><td>身份与信任</td><td>验签、CA 公钥、浏览器信任路径</td><td>RSA-PSS/ECDSA 传统认证被观察到；完整后量子认证未验证</td></tr><tr><td>数据保护</td><td>AEAD、封装密钥、密钥生命周期与恢复</td><td>原理及工程要求；未测试生产备份恢复</td></tr><tr><td>软件与设备信任</td><td>软件签名历史、固件信任根、旧版本兼容</td><td>官方平台文档；未做真机与固件迁移测试</td></tr><tr><td>密码演进能力</td><td>实际资产发现、替换、回退、监测与退役</td><td>本地复现脚本和示例清单；生产资产与部署未验收</td></tr></tbody></table>
+<p>这是一套证据状态表，而不是给产品打出一个“量子安全分数”。任一维度的未知状态都不能由另一维度的成功连接填补。后续研究可以逐个补齐证据，而不是重复发布同一个 PQC 支持声明。</p>
+<p><a id="pqc-03"></a></p>
+<h2 id="三ai-密码分析与量子计算是两条不同的风险路径">三、AI 密码分析与量子计算是两条不同的风险路径</h2>
+<p><img src="/images/post-quantum-cryptography/zh/pqc-threat-model.webp" alt="AI辅助密码分析与容错量子计算的不同风险路径"></p>
+<p><em>GPT 解释图：不同风险与准备时间线，并非攻破证据。</em></p>
+<p>AI 不是量子计算机。AI 辅助数学研究可以帮助发现新的猜想、构造证明、改进分析方法和找出实现缺陷，进而改变我们对已知困难问题的判断。其危险不仅在于计算资源，还在于研究速度、自动化程度与可重复扩散的能力。模型发现一个弱点，并不意味着该弱点可以立即转化为现实攻击。</p>
+<p>量子计算的威胁来自不同的计算模型。Shor 算法能够在理想量子计算模型中高效解决整数分解和离散对数问题，这构成了 RSA、传统 Diffie-Hellman 和椭圆曲线密码的根本长期风险。但要攻击现实参数，还需要足够规模的容错量子计算、纠错及逻辑门资源。不能把物理量子比特数直接等同于可执行实际密码攻击的逻辑能力。</p>
+<p>Grover 算法则提供理想情况下对无结构搜索的平方根级查询加速。例如，对256位密钥的理想穷举查询复杂度量级由 2^256 变为 2^128，但真实硬件、纠错、量子电路与并行代价并非这个简单指数可以完整表达。哈希碰撞与原像问题也不能统一套用同一条结论。关于 Grover 查询模型与实际并行攻击成本的区别，可参阅 <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/faqs" rel="nofollow noopener noreferrer" target="_blank">NIST 后量子密码常见问题</a>。</p>
+<p>对于工程决策，最不可靠的做法是预测某一天 RSA 必然失效。更合理的方法是将两条威胁路径分别纳入风险模型：AI 可能缩短密码缺陷发现周期；量子计算可能改变某些数学困难问题的可解性。任何标准仍需接受持续分析，PQC 的目标是抵御已知攻击，并非数学上保证未来永远不被破解。</p>
+<p>量子密钥分发（QKD）使用物理量子通信机制建立密钥，具有设备和网络部署前提；PQC 则以普通计算平台可实现的新密码算法为基础，可整合到现有协议。两者不应混称为一种“量子加密”。</p>
+<p><a id="pqc-04"></a></p>
+<h2 id="四风险窗口先收集后解密信任寿命与三条时间线">四、风险窗口：先收集后解密、信任寿命与三条时间线</h2>
+<p>“先收集后解密”（Harvest Now, Decrypt Later，HNDL）意味着攻击者可能保存当前的通信握手和密文，等待将来出现可用的密码分析能力。对需要多年保密的业务，风险并非从量子计算机真正出现的那一天才开始。</p>
+<p>工程上可以借鉴 <a href="https://csrc.nist.gov/pubs/ir/8547/final" rel="nofollow noopener noreferrer" target="_blank">NIST IR 8547</a>所讨论的 Mosca 时间不等式，用三个时间变量理解风险：</p>
+<ul>
+<li>D：数据还需要保密多久；</li>
+<li>M：从发现密码资产到完成兼容性迁移需要多久；</li>
+<li>Q：未来具备相关破解能力的时间，通常无法可靠确定。</li>
+</ul>
+<p>如果 D + M 可能超过 Q，那么即使当前没有实用攻击，延迟迁移也可能留下长期暴露窗口。这是定性规划模型，不是对未来破解日期的数值预测。</p>
+<p>对于已经被截获的旧通信密文，后来启用 PQC 不能追溯消除当时的风险。新的混合密钥协商只能改善新连接的机密性；旧备份和归档则要根据保密需求、密钥封装、保留策略和能否重新封装或加密另行处理。</p>
+<p>认证风险也不应被忽略。能够多年运行的固件、离线设备和长期签署的文档，依赖的信任根可能极难替换。不能仅因未来伪造签名通常需要未来能力，就推迟所有代码签名与信任根治理。迁移的优先级应结合业务重要性、数据生命周期、更新能力和供应商承诺，而不是一律认定传输优先于所有签名任务。</p>
+<h3 id="风险排序示例先收集后解密并非全部风险">风险排序示例：先收集后解密并非全部风险</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>资产类型（示例，不是生产盘点）</th><th>优先度</th><th>决策依据</th></tr></thead><tbody><tr><td>长期保密的公网健康、财务、研究资料传输</td><td>P0</td><td>密文可能长期保留，迁移耗时与保密期限同时较长</td></tr><tr><td>存在公开 CA 退役日期的证书链</td><td>P0</td><td>明确的兼容性期限与业务中断风险</td></tr><tr><td>多年不可更换信任根的固件、离线设备</td><td>P0/P1，按可恢复性</td><td>认证迁移前置期可能超过网络迁移周期</td></tr><tr><td>短寿命公开内容与可快速更换的内部服务</td><td>P1/P2，按实际影响</td><td>优先确认依赖与验证路径，不机械延期或强制改造</td></tr></tbody></table>
+<p>即使系统仅处理公开内容，证书身份与软件供应链完整性仍可能是高优先级。没有明确的数据生命周期、依赖和风险责任人，不应直接决定全量重加密。</p>
+<h3 id="三条时间线为何不会同步">三条时间线为何不会同步</h3>
+<p>从现有证据看，风险判断需要同时考虑三条时间线：密码分析能力改变安全假设的时间、标准与浏览器/CA/供应商形成可用实现的时间、组织完成库存发现和安全升级的时间。第一条可能随新研究非线性变化，第二条依赖生态协作，第三条则受遗留设备、密钥控制及业务恢复约束。</p>
+<p>这解释了为什么公开研究尚未证明 RSA 实用失效，并不等于工程准备可以推迟；同样，供应商完成混合协商，也不意味着第三条时间线结束。高风险数据的保密需求与不可替换的签名信任根必须分别评估。三条时间线是决策视角，不提供破解概率或统一截止日。</p>
+<p><a id="pqc-05"></a></p>
+<h2 id="五后量子密码的技术原理和标准ml-kemml-dsaslh-dsa">五、后量子密码的技术原理和标准：ML-KEM、ML-DSA、SLH-DSA</h2>
+<p><img src="/images/post-quantum-cryptography/zh/pqc-primitive-map.webp" alt="密码原语功能"></p>
+<p><em>GPT 解释图：密钥封装、签名、认证加密和哈希承担不同功能。HQC 为 NIST 已选中的后续标准化算法，不是已发布的 FIPS 203；签名身份保证依赖可信公钥，哈希本身不提供来源认证。</em></p>
+<p><a href="https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved/" rel="nofollow noopener noreferrer" target="_blank">NIST 于2024年8月13日发布的三项 FIPS 标准</a> 是现有主流工程迁移的重要基础。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>标准及算法</th><th>技术基础</th><th>实际用途</th><th>参数集</th></tr></thead><tbody><tr><td><a href="https://csrc.nist.gov/pubs/fips/203/final" rel="nofollow noopener noreferrer" target="_blank">FIPS 203：ML-KEM</a></td><td>模格困难问题，源自 CRYSTALS-Kyber</td><td>建立共享秘密、密钥封装</td><td>512、768、1024</td></tr><tr><td><a href="https://csrc.nist.gov/pubs/fips/204/final" rel="nofollow noopener noreferrer" target="_blank">FIPS 204：ML-DSA</a></td><td>模格密码，源自 CRYSTALS-Dilithium</td><td>数字签名与验签</td><td>44、65、87</td></tr><tr><td><a href="https://csrc.nist.gov/pubs/fips/205/final" rel="nofollow noopener noreferrer" target="_blank">FIPS 205：SLH-DSA</a></td><td>无状态哈希签名，源自 SPHINCS+</td><td>提供不同数学基础的签名选择</td><td>SHA2/SHAKE 系列，多种参数</td></tr><tr><td>HQC</td><td>基于编码的密钥封装方向</td><td>提供不同于格密码的算法储备</td><td><a href="https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption" rel="nofollow noopener noreferrer" target="_blank">2025年入选标准化</a>，不在本文中视为已经发布的 FIPS 标准</td></tr></tbody></table>
+<p>NIST 的<a href="https://csrc.nist.gov/projects/post-quantum-cryptography" rel="nofollow noopener noreferrer" target="_blank">标准化进度页</a>还列出源于 FALCON 的 FN-DSA（拟 FIPS 206），在截稿时仍处于标准开发阶段。应将其与已正式发布的三项 FIPS 区分。</p>
+<p>ML-KEM 的工作方式不是发送加密后的整个业务消息。接收方生成封装公钥与解封装私钥；发送方使用封装公钥生成封装密文和共享秘密；接收方用私钥从密文恢复相同的共享秘密。上层协议通过经过审查的密钥派生及认证机制建立会话密钥，再使用 AEAD 保护实际数据。</p>
+<p>ML-DSA 则用于签名，不具备 KEM 的功能；验证者使用公钥检验消息与签名是否匹配。SLH-DSA 采用不同的安全假设，有助于避免把所有签名体系的未来完全押在同一数学家族上，但签名尺寸及实现成本需要结合场景评估。</p>
+<p>算法名称中的数字也不能直接当作有效安全位数。不同 FIPS 参数集、NIST 安全类别、密钥和签名长度之间不是简单的数值等价关系。工程团队应该使用标准定义的参数及受支持的实现，不自行改变参数、拼装协议或通过“更大的数字”决定安全性。</p>
+<p>从标准到实际业务至少存在四个层次：算法标准存在、协议完成定义、使用的库具备正确实现、实际连接或签名链通过验证。任何一个层次的通过都不能代替其他层次。</p>
+<h3 id="从算法家族到实际选型">从算法家族到实际选型</h3>
+<p>格密码利用具有噪声的代数结构问题（例如 MLWE）作为安全基础；编码密码方向利用纠错码相关困难问题；无状态哈希签名依赖哈希安全性及树形签名结构。Kyber、Dilithium、SPHINCS+ 是标准的来源名称，正式集成应核对最终 FIPS 定义，不能仅凭旧算法名称假定字节兼容。FN-DSA 与 HQC 属于不同的标准化进展阶段。</p>
+<p>以下为 <strong>NIST 标准定义的原始字节长度</strong>，不是 XBSTACK DER 编码测量，也不是性能跑分。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>KEM</th><th align="right">NIST 安全类别</th><th align="right">原始封装公钥 B</th><th align="right">解封装私钥 B</th><th align="right">封装密文 B</th><th align="right">共享秘密 B</th></tr></thead><tbody><tr><td>ML-KEM-512</td><td align="right">1</td><td align="right">800</td><td align="right">1632</td><td align="right">768</td><td align="right">32</td></tr><tr><td>ML-KEM-768</td><td align="right">3</td><td align="right">1184</td><td align="right">2400</td><td align="right">1088</td><td align="right">32</td></tr><tr><td>ML-KEM-1024</td><td align="right">5</td><td align="right">1568</td><td align="right">3168</td><td align="right">1568</td><td align="right">32</td></tr></tbody></table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>签名</th><th align="right">NIST 安全类别</th><th align="right">原始公钥 B</th><th align="right">完整私钥 B</th><th align="right">签名 B</th></tr></thead><tbody><tr><td>ML-DSA-44</td><td align="right">2</td><td align="right">1312</td><td align="right">2560</td><td align="right">2420</td></tr><tr><td>ML-DSA-65</td><td align="right">3</td><td align="right">1952</td><td align="right">4032</td><td align="right">3309</td></tr><tr><td>ML-DSA-87</td><td align="right">5</td><td align="right">2592</td><td align="right">4896</td><td align="right">4627</td></tr></tbody></table>
+<p>来源：<a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf" rel="nofollow noopener noreferrer" target="_blank">FIPS 203 表 2、3 与第 8 节</a>；<a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf" rel="nofollow noopener noreferrer" target="_blank">FIPS 204 表 1、2 与第 4 节</a>。类别是计算资源比较基准，不直接等同固定经典或量子安全位数；私钥存储格式可能采用种子或其他编码，不能把表格长度当作所有库文件长度。FIPS 203 在一般选择中建议以 ML-KEM-768 为默认，但仍需符合适用协议、政策和资源约束。</p>
+<p><a href="https://csrc.nist.gov/pubs/sp/800/227/final" rel="nofollow noopener noreferrer" target="_blank">NIST SP 800-227</a> 补充 KEM 安全使用和组合指导。KEM 不自动验证对方身份，不应直接用共享秘密充当未派生的应用密钥。应通过标准协议完成认证、密钥派生、密钥确认（按协议要求）和 AEAD；使用成熟库处理输入检查、解封装失败语义、随机数和临时秘密清理。不要自行拼接密码原语或根据异常返回设计未审查的协议。</p>
+<p>标准及勘误需要持续跟踪：FIPS 203/204 的正式发布页、勘误提示和后续版本是实施基线。存在勘误记录本身不证明算法失效，部署时应明确使用的标准版次及库版本。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>证据层</th><th>可证明什么</th><th>不能证明什么</th></tr></thead><tbody><tr><td>FIPS / RFC 正式标准</td><td>算法或协议规范存在</td><td>某产品已经正确部署</td></tr><tr><td>IETF Internet-Draft</td><td>技术方案仍在讨论</td><td>已完成正式标准化</td></tr><tr><td>厂商支持文档</td><td>特定版本/配置具备功能</td><td>当前连接已实际协商</td></tr><tr><td>实际协商、验签与失败样本</td><td>指定环境和路径功能得到验证</td><td>所有链路、设备、硬件及负载全面安全</td></tr></tbody></table>
+<p><a id="pqc-06"></a></p>
+<h2 id="六tls-13https-与-ssh混合协商如何改变传输安全">六、TLS 1.3、HTTPS 与 SSH：混合协商如何改变传输安全</h2>
+<p><img src="/images/post-quantum-cryptography/zh/pqc-hybrid-tls.webp" alt="两段TLS链路及认证边界"></p>
+<p><em>GPT 解释图：2026-12-09 本站公开端点观测到混合协商及传统 ECDSA 认证，源站未测。</em></p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc10024.html" rel="nofollow noopener noreferrer" target="_blank">IETF RFC 10024</a> 于2026年8月定义了三种 TLS 1.3 传统与后量子混合密钥协商组：X25519MLKEM768、SecP256r1MLKEM768、SecP384r1MLKEM1024。</p>
+<p>混合协商在协议规定的方式下组合 ECDHE 与 ML-KEM 的密钥材料，再通过 TLS 密钥派生过程建立会话秘密。它的设计意图是在组合方式和实现正确、满足对应安全假设的情况下，不必将全部机密性押在一种算法上。不能把这一原则扩展为任意拼接两种算法都安全，也不能把混合密钥协商当作混合数字签名。</p>
+<p>一个 HTTPS 连接至少应分别检查：</p>
+<ol>
+<li>密钥协商组：是否实际使用 X25519MLKEM768 等目标组；</li>
+<li>认证：CertificateVerify 签名与证书信任链使用什么算法，是否通过主机名与信任验证；</li>
+<li>应用数据：使用什么 AEAD 和密钥派生机制；</li>
+<li>后端边界：若 CDN 终止 TLS，CDN 到源站是另一条需要单独验证的连接。</li>
+</ol>
+<p><a href="https://www.openssh.org/pq.html" rel="nofollow noopener noreferrer" target="_blank">OpenSSH 官方文档</a> 显示，OpenSSH 9.0 开始默认提供后量子密钥协商，10.0 将 mlkem768x25519-sha256 作为默认方案，10.1 对未协商后量子 KEX 的连接增加警告。<a href="https://www.rfc-editor.org/rfc/rfc10042.html" rel="nofollow noopener noreferrer" target="_blank">RFC 10042</a> 涉及 SSH 混合密钥交换。SSH 主机身份验证、用户认证与会话加密仍须分别检查。简单关闭警告既不能改变已协商算法，也不能消除 HNDL 风险。</p>
+<h3 id="如何检查自己的-tls-服务">如何检查自己的 TLS 服务</h3>
+<p>在已获授权的测试站点上，使用支持相应组的 OpenSSL（参阅 <a href="https://docs.openssl.org/3.6/man1/openssl-s_client/" rel="nofollow noopener noreferrer" target="_blank">s_client 官方文档</a>）：</p>
+<pre class="language-sh" data-language="sh"><code is:raw="" class="language-sh">openssl version
+openssl list <span class="token parameter variable">-tls1_3</span> -tls-groups
+openssl s_client <span class="token parameter variable">-connect</span> www.example.com:443 <span class="token parameter variable">-servername</span> www.example.com <span class="token punctuation">\</span>
+  <span class="token parameter variable">-verify_hostname</span> www.example.com <span class="token parameter variable">-verify_return_error</span> <span class="token parameter variable">-tls1_3</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-groups</span> X25519MLKEM768 <span class="token parameter variable">-showcerts</span>
+</code></pre>
+<p>这里的 example.com 是示例域名，应替换为自己管理的站点，并使用正确的本地信任库。旧版本系统自带的 openssl 可能实际是 LibreSSL，不能根据命令名假定支持 ML-KEM。检查连接退出状态、实际协商组、有效的密码套件、证书验证及主机名；只看到 TLS 1.3 或 Verify return code: 0 并不足以证明连接成功。对于没有共同组的情况，先检查双方支持组、软件版本和协议配置，不通过关闭证书验证或降低安全策略掩盖错误。</p>
+<h3 id="工程实操从客户端到源站再到-ssh">工程实操：从客户端到源站、再到 SSH</h3>
+<p>以下仅在有权管理的端点检查，使用正确的本地信任库，并保存时间、版本、主机名、退出状态和实际组。</p>
+<pre class="language-sh" data-language="sh"><code is:raw="" class="language-sh"><span class="token comment"># Linux / macOS：列出受支持的 TLS 组</span>
+openssl list <span class="token parameter variable">-tls1_3</span> -tls-groups
+<span class="token comment"># 各自单独运行传统与混合组（将域名换为授权目标）</span>
+openssl s_client <span class="token parameter variable">-connect</span> www.example.com:443 <span class="token parameter variable">-servername</span> www.example.com <span class="token punctuation">\</span>
+  <span class="token parameter variable">-verify_hostname</span> www.example.com <span class="token parameter variable">-verify_return_error</span> <span class="token parameter variable">-tls1_3</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-groups</span> X25519 <span class="token operator">&#x3C;</span> /dev/null
+openssl s_client <span class="token parameter variable">-connect</span> www.example.com:443 <span class="token parameter variable">-servername</span> www.example.com <span class="token punctuation">\</span>
+  <span class="token parameter variable">-verify_hostname</span> www.example.com <span class="token parameter variable">-verify_return_error</span> <span class="token parameter variable">-tls1_3</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-groups</span> X25519MLKEM768 <span class="token operator">&#x3C;</span> /dev/null
+</code></pre>
+<p>对于 OpenSSL 3.5/3.6，不同构建的输出可能不同。成功必须具有有效密码套件、证书及主机名验证、正确退出状态；若混合组明确打印为 X25519MLKEM768，则可记录明确协商证据；传统单组日志未打印时只能标记单组配置推断。若日志为 no suitable key share、(NONE) 或非零退出，则连接失败，不得因为 Verify return code: 0 就登记成功。</p>
+<p>Cloudflare <a href="https://developers.cloudflare.com/use-cases/solutions/protect-traffic-post-quantum-encryption/" rel="nofollow noopener noreferrer" target="_blank">2026-12-08 官方部署指南</a> 将访客和源站连接分开。对代理网站，核对 TLS 1.3 与 TLS Key Exchange 数据；对直连源站，确认源站库和协议支持，优先经过授权测试的 Automatic 协商策略；若组织政策要求强制混合，必须先确认全部源站和 Workers 外部 API 目的端，避免不兼容引发 HTTP 525。现有日志若可用，可核对 ClientTLSKeyExchangeGroup 和 OriginTLSKeyExchangeGroup；本研究不建议为此开通付费日志，也没有改动生产配置。Cloudflare Tunnel 连接器到本地服务仍是另一个边界。mTLS 与源站验证的证书签名需另行测试。</p>
+<p>SSH 可先查看本机支持项（不是实际协商证明）：</p>
+<pre class="language-sh" data-language="sh"><code is:raw="" class="language-sh"><span class="token function">ssh</span> <span class="token parameter variable">-V</span>
+<span class="token function">ssh</span> <span class="token parameter variable">-Q</span> kex
+<span class="token comment"># 仅对有权登录的服务器，正常验证主机密钥</span>
+<span class="token function">ssh</span> <span class="token parameter variable">-v</span> user@authorized-host
+</code></pre>
+<p>检查调试输出中的实际 KEX 与主机签名；可关注 mlkem768x25519-sha256。未支持混合 KEX 时先确认客户端、服务端、系统密码策略和自动化任务；不关闭主机验证或放宽必要的安全策略。日志需脱敏，不公开账号、内部主机或凭据。</p>
+<p>标准状态注意：RFC 10024 是 Standards Track 文档；RFC 10042 已正式发布但类别为 Informational（信息性 RFC），不应将两者都写成互联网标准。</p>
+<p><a id="pqc-07"></a></p>
+<h2 id="七xbstack-原创实测双环境60次-tls-连接与密码原语">七、XBSTACK 原创实测：双环境60次 TLS 连接与密码原语</h2>
+<h3 id="实验一不同密钥协商组的互操作">实验一：不同密钥协商组的互操作</h3>
+<p>实验日期为2026年12月9日，环境为 Darwin ARM64、Homebrew OpenSSL 3.6.3。系统默认命令返回 LibreSSL 3.3.6，因此实际使用已安装的 Homebrew 二进制文件。未安装新依赖。所有服务端绑定本机回环地址，使用同一临时 RSA-2048 自签证书，通过 CAfile 信任该测试证书并核验 localhost 主机名。每次启动独立客户端与服务端，不使用会话恢复；五种配置各6次，交替测试顺序。实验仅为功能与握手字节数对照。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>服务端允许组</th><th>客户端允许组</th><th align="right">符合预期</th><th align="right">客户端握手读取</th><th align="right">写入</th><th align="right">合计</th></tr></thead><tbody><tr><td>X25519</td><td>X25519</td><td align="right">6/6成功</td><td align="right">1,359 B</td><td align="right">313 B</td><td align="right">1,672 B</td></tr><tr><td>X25519MLKEM768</td><td>X25519MLKEM768</td><td align="right">6/6成功</td><td align="right">2,447 B</td><td align="right">1,491 B</td><td align="right">3,938 B</td></tr><tr><td>混合组＋X25519</td><td>X25519</td><td align="right">6/6成功</td><td align="right">1,369 B</td><td align="right">313 B</td><td align="right">1,682 B</td></tr><tr><td>混合组＋X25519</td><td>X25519MLKEM768</td><td align="right">6/6成功</td><td align="right">2,447 B</td><td align="right">1,491 B</td><td align="right">3,938 B</td></tr><tr><td>X25519MLKEM768</td><td>X25519</td><td align="right">6/6按预期失败</td><td align="right">7 B</td><td align="right">233 B</td><td align="right">240 B（失败统计）</td></tr></tbody></table>
+<p>成功组的认证签名均为 rsa_pss_rsae_sha256，密码套件均为 TLS_AES_256_GCM_SHA384。混合组在日志明确显示 Negotiated TLS1.3 group: X25519MLKEM768；传统单组测试中 X25519 是唯一允许的共同组，但日志没有单独打印协商组名。每种配置六次字节统计一致。</p>
+<p>控制条件下，混合连接比传统连接多2,266字节，握手读写合计为原来的约2.36倍，增加约135.5%。这是 OpenSSL 报告的握手统计，不是 TCP/IP 网络包总量、应用数据开销或生产环境固定倍率。服务端同时支持两组可以兼容本次测试中的新旧客户端，但真实客户端还受到协议栈、代理、中间设备、证书与组织策略限制，不能据此承诺普遍兼容。</p>
+<p>失败组服务端报告 no suitable key share，客户端退出状态为1且无有效密码套件；某些摘要仍显示证书验证返回码0，证明单独读取该字段可能产生误判。测试也记录了客户端进程时间，但该时间混入启动、HTTP 和关闭开销，本研究不据此发表握手延迟、吞吐量或生产性能结论。</p>
+<h3 id="实验二ml-kem-三参数密钥封装">实验二：ML-KEM 三参数密钥封装</h3>
+<p>在相同环境中使用 OpenSSL genpkey、pkey 和 <a href="https://docs.openssl.org/3.6/man1/openssl-pkeyutl/" rel="nofollow noopener noreferrer" target="_blank">pkeyutl 的标准接口</a>生成一次性密钥，执行封装、解封装，比较双方秘密是否一致；不保存私钥和秘密内容。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>算法</th><th align="right">公钥 SPKI DER 大小</th><th align="right">封装密文大小</th><th align="right">共享秘密大小</th><th>一致性</th></tr></thead><tbody><tr><td>ML-KEM-512</td><td align="right">822 B</td><td align="right">768 B</td><td align="right">32 B</td><td>一致</td></tr><tr><td>ML-KEM-768</td><td align="right">1,206 B</td><td align="right">1,088 B</td><td align="right">32 B</td><td>一致</td></tr><tr><td>ML-KEM-1024</td><td align="right">1,590 B</td><td align="right">1,568 B</td><td align="right">32 B</td><td>一致</td></tr></tbody></table>
+<p>公钥列是 SubjectPublicKeyInfo 的 DER 编码长度，不是标准中原始公钥长度。三组每种一个功能样本，不构成统计性能测试或标准合规认证。结果说明，参数变化会影响密钥材料与封装密文尺寸，但32字节共享秘密并不意味着三种参数集的安全强度完全相同。</p>
+<h3 id="实验三数字签名与消息修改后的拒绝验证">实验三：数字签名与消息修改后的拒绝验证</h3>
+<p>使用同一固定测试消息，分别生成 ECDSA P-384、ML-DSA-65、SLH-DSA-SHA2-192s 的一次性密钥与签名，验证原消息，然后修改消息内容重新验签。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>算法</th><th align="right">公钥 SPKI DER</th><th align="right">实际签名</th><th>原消息验签</th><th>修改后</th></tr></thead><tbody><tr><td>ECDSA P-384</td><td align="right">120 B</td><td align="right">103 B</td><td>成功</td><td>拒绝</td></tr><tr><td>ML-DSA-65</td><td align="right">1,974 B</td><td align="right">3,309 B</td><td>成功</td><td>拒绝</td></tr><tr><td>SLH-DSA-SHA2-192s</td><td align="right">66 B</td><td align="right">16,224 B</td><td>成功</td><td>拒绝</td></tr></tbody></table>
+<p>每种算法一个样本，ECDSA DER 签名长度可以随编码变化。不同算法并非安全等级完全等价的性能竞赛。签名尺寸差异的工程意义在于协议消息、证书链、软件包、内存与受限设备的预算需要重新审查。不能由单个原语的签名长度推导完整 TLS 证书链开销，也不能证明浏览器已信任该签名算法。</p>
+<p>实验原始脱敏结果和脚本已保存于 XBSTACK 本地研究台账，未向公共仓库发布。三类实验均未攻击现实系统、未修改生产配置。临时密钥文件在实验结束后清除。读者可以使用相应版本的 OpenSSL 标准接口在自己的隔离环境中复核，具体数据不应脱离测试条件使用。</p>
+<h3 id="独立环境复验linux-x86-64-与-openssl-355">独立环境复验：Linux x86-64 与 OpenSSL 3.5.5</h3>
+<p>2026-12-09 07:43 UTC，XBSTACK 在独立 Linux x86-64 环境（Python 3.13.5，OpenSSL 3.5.5）执行可配置的 loopback 实验。继续使用五配置、每组6次、新进程、同一环境内临时 RSA 测试证书及严格验证。Linux 的独立证书与软件构建不同于 Mac，因此仅比较相同配置的观测及兼容结论，不将差值归因于操作系统或库版本。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>配置</th><th align="right">Mac 3.6.3 总字节</th><th align="right">Linux 3.5.5 总字节</th><th>Linux 结果</th></tr></thead><tbody><tr><td>传统 X25519</td><td align="right">1672</td><td align="right">1683</td><td>6/6连接成功</td></tr><tr><td>混合 X25519MLKEM768</td><td align="right">3938</td><td align="right">3947</td><td>6/6连接成功</td></tr><tr><td>双组服务端＋传统客户端</td><td align="right">1682</td><td align="right">1693</td><td>6/6连接成功</td></tr><tr><td>双组服务端＋混合客户端</td><td align="right">3938</td><td align="right">3947</td><td>6/6连接成功</td></tr><tr><td>无共同组</td><td align="right">240（失败）</td><td align="right">251（失败）</td><td>6/6预期拒绝</td></tr></tbody></table>
+<p>两套环境累计60次试验，48次成功连接、12次预期拒绝。Linux 混合连接比同环境传统连接多2264字节（约134.5%）；这仍是 OpenSSL 握手字节统计，而非端到端性能。两套实验均保持 RSA-PSS 认证，不能证明后量子证书签名已完成迁移。</p>
+<p>Linux 的三组 ML-KEM 封装/解封装全部匹配，DER 公钥 822/1206/1590 B、封装密文 768/1088/1568 B、共享秘密 32 B，与原 Mac 观测一致。进一步验证 ML-DSA 全参数集（44/65/87）的单样本签名，签名长度分别为 2420、3309、4627 B，原始消息通过、修改消息拒绝。ECDSA P-384 和 SLH-DSA-SHA2-192s 也符合预期。本轮共有8种原语功能样本，不是统计性能或安全等级对比。</p>
+<p><strong>如何复现</strong>：配套实验脚本要求 Python 3 与支持相关算法的 OpenSSL 3.5+（3.x）。选择新的输出目录，以参数指定 OpenSSL 版本；默认仅使用本机回环接口，生成独立 JSON/CSV 和 SHA-256 清单，不保存秘密。研究包随稿件进入独立公开审核；在公开仓库或下载地址真实可访问之前，不声称第三方已成功复现，不放虚构链接。原始 Mac 数据保持不可覆盖。</p>
+<h3 id="从实验结果可以推断什么不能推断什么">从实验结果可以推断什么，不能推断什么</h3>
+<p>两套环境中混合与传统连接的额外握手字节相差仅 2 B（2,266 B 与 2,264 B），说明在这两次受控配置中，观察到的增量相近；并不能把这个差值归因于操作系统、库版本或某一种证书编码。真实 Internet 的 RTT、丢包、MTU、重传、QUIC、证书体积及会话复用均未受控。关键研究结论是兼容路径的存在、负例的可识别性和协商与认证的独立性，而不是“混合 TLS 更慢”或“性能没有影响”。</p>
+<p>同日另使用可移植脚本在 Mac 上完成一次独立回归（30次连接试验均符合预期、8项原语单样本检查通过），并对离线证书检查器进行了4项一次性证书夹具测试。该工具曾因系统 LibreSSL 缺少命名曲线信息而无法正确判断 CA 曲线，修复后显式要求受支持的 OpenSSL；未知参数需人工复核。原始双环境60次样本不被后续回归替换。这个负例也表明，诊断工具本身的输出边界必须纳入安全研究，而不能将未识别参数解释为安全。</p>
+<p><a id="pqc-08"></a></p>
+<h2 id="八互联网身份信任浏览器ca-与本站真实证书链">八、互联网身份信任：浏览器、CA 与本站真实证书链</h2>
+<p><img src="/images/post-quantum-cryptography/zh/pqc-certificate-transition.webp" alt="证书序列与浏览器信任路径"></p>
+<p><em>GPT 解释图：服务器发送的证书序列不等于浏览器实际验证路径，二者可能相同也可能不同，验证也可能失败。具体 P-256 CA 政策范围与日期见正文。</em></p>
+<p><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" rel="nofollow noopener noreferrer" target="_blank">Chrome 安全团队12月3日公告</a>与<a href="https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/" rel="nofollow noopener noreferrer" target="_blank">Edge 12月4日公告</a>提出：计划于2027年3月15日停止默认信任链至 ECDSA P-256 CA 密钥的站点证书，Edge 还指出 WebView2 应用受相关变化影响。站点自身叶证书密钥迁离 P-256 是另行提出的建议。不能将这一政策简化为“所有 P-256 用途在当天失效”。</p>
+<p><a href="https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults" rel="nofollow noopener noreferrer" target="_blank">Google Trust Services 12月3日公告、12月7日更新</a>提出计划在截止日之前撤销使用 P-256 密钥的中间 CA，并准备新的 P-384 或更高参数中间 CA；近期 RSA 签发没有相应变更。P-384 仍是传统椭圆曲线密码，它只是当前过渡措施的一部分，并非后量子签名。</p>
+<p>XBSTACK 对 <a href="http://www.xbstack.com" rel="nofollow noopener noreferrer" target="_blank">www.xbstack.com</a> 公共端点执行两次只读 TLS 1.3 检查，时间为2026年12月9日14:59（北京时间）。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>传统测试</th><th>混合测试</th></tr></thead><tbody><tr><td>请求组</td><td>X25519</td><td>X25519MLKEM768</td></tr><tr><td>连接与证书、主机名验证</td><td>通过</td><td>通过</td></tr><tr><td>混合协商日志</td><td>未打印独立组名</td><td>X25519MLKEM768</td></tr><tr><td>认证签名</td><td>ecdsa_secp256r1_sha256</td><td>ecdsa_secp256r1_sha256</td></tr><tr><td>握手读＋写</td><td>2,785＋319 B</td><td>3,873＋1,497 B</td></tr></tbody></table>
+<p>两次连接中服务端均返回叶证书 <a href="http://www.xbstack.com%EF%BC%88P-256%EF%BC%89%E3%80%81Google" rel="nofollow noopener noreferrer" target="_blank">www.xbstack.com（P-256）、Google</a> Trust Services WE1 中间证书（P-256）和 GTS Root R4 的 P-384 交叉签发证书。此处是本次实际发送的证书序列，不是所有浏览器可能构建的完整信任路径。</p>
+<p>本站已经在该可见端点成功协商混合密钥，但仍采用传统认证，且当时提供的 P-256 中间 CA 是浏览器计划的相关迁移检查对象。当前连接是有效的；未来是否出现故障，要取决于托管商实际换链、客户端信任路径和政策执行情况。本次检查不证明源站连接的后量子状态，也未修改证书、CDN 或任何线上配置。</p>
+<p>实际维护应检查站点各域名及终止点的证书链，包括 CA 公钥而不仅仅是证书签名算法；核对托管商和 CA 的换链计划，先在测试环境验证，待更新后检查真实浏览器、WebView、客户端证书固定及自动续期。避免为追求迁移而贸然更换生产证书，或绕过验证。</p>
+<p>MTC（Merkle Tree Certificates）是为 Web 后量子认证研究的新证书机制，通过 Merkle 树承诺与包含性证明等设计减少重复的大型签名开销。<a href="https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/" rel="nofollow noopener noreferrer" target="_blank">IETF MTC 文档</a> 在截稿时仍属于草案；GTS 计划于2027年1月提供测试端点。可测试不等于正式标准或所有浏览器、CA 与自动签发客户端已普遍互通。</p>
+<h3 id="ca-迁移的近期节点与检查步骤">CA 迁移的近期节点与检查步骤</h3>
+<p><a href="https://developers.google.com/public-key-infrastructure/updates/december2026-ecdsa-certificate-lifetime" rel="nofollow noopener noreferrer" target="_blank">GTS 12月7日补充公告</a> 指出，计划在2026年12月12日之前把 P-256 中间 CA 签发的 ECDSA 证书默认及最大有效期从90天缩短为60天。<a href="https://developers.google.com/public-key-infrastructure/updates/december2026-ecdsa-intermediate-revocation" rel="nofollow noopener noreferrer" target="_blank">中间 CA 撤销公告</a> 与原换链计划应一并跟踪。这些是 CA 公开计划，不能推断本站证书已经缩短或失效。</p>
+<ol>
+<li>对已授权服务使用上一节 s_client 的 -showcerts 输出，保存该次公开证书链（不包含任何私钥）。</li>
+<li>分离每张 PEM 证书，在本机使用 <code>openssl x509 -in ca.pem -noout -subject -issuer -dates -text</code> 检查公钥算法、曲线、CA Basic Constraints 与有效期；不要将签名摘要算法误当作 CA 公钥。</li>
+<li>对受管 CDN 核对托管商自动续期及换链安排；测试证书链替换、浏览器默认信任路径、固定证书的客户端及 WebView。</li>
+<li>换链后保存新的时间、证书链和连接证据，再登记完成。对证书更新提前预警；不要因临时验证通过就忽略未来截止时间。</li>
+</ol>
+<p>离线检查器需要 OpenSSL 3.x 或更高版本；macOS 的系统 openssl 可能是 LibreSSL，无法可靠输出命名曲线。遇到未知 EC CA 参数应人工复核，不把缺失结果视为安全。该检查器只分析公开 PEM，不建立浏览器信任路径，也不预测站点故障。</p>
+<p>记录中必须区分“服务端提供的证书序列”“浏览器构建的验证路径”“证书当前有效”“未来默认信任计划”。四者不是同一状态。</p>
+<p>GTS 的范围限定为上述中间 CA 签发的 ECDSA 证书，RSA 证书有效期近期不变。检查自管 ACME 客户端是否显式请求超过60天有效期；按实际有效期或支持的 ACME Renewal Information（ARI）续期，而不是固定90天周期。GTS 建议无 ARI 时可按约三分之二有效期规划续期（60天证书约40天），并避免固定中间 CA。实际托管证书由提供商负责，不能直接套用自管客户端操作。</p>
+<p><a id="pqc-09"></a></p>
+<h2 id="九全球与中国的产业演进独立测量采用差距与标准">九、全球与中国的产业演进：独立测量、采用差距与标准</h2>
+<p><img src="/images/post-quantum-cryptography/zh/pqc-adoption-evidence.webp" alt="域名样本、厂商连接和本站端点的观测口径"></p>
+<p><em>GPT 解释图：不同样本和分母不能合并；密钥协商普及不代表后量子身份认证普及。</em></p>
+<p>PQC 不是2026年12月才出现的技术。NIST 多年来持续推进标准化，2024年发布前三项 FIPS 标准，随后库、协议、操作系统、云平台开始整合。<a href="https://csrc.nist.gov/pubs/ir/8547/final" rel="nofollow noopener noreferrer" target="_blank">NIST IR 8547</a> 于2026年10月形成最终迁移指导，12月3日的声明又预告将修订传统密码的退役时间表。其中传统量子脆弱公钥算法的2030年后弃用、2035年后禁用属于 NIST 原有迁移框架；12月3日的更新预告意味着需要持续核查后续正式指导，不能把旧日期视为不可变化的全球期限。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>主体</th><th>已公开的实施方向或时间目标</th><th>证据性质</th></tr></thead><tbody><tr><td>NIST</td><td>优先关键和高风险应用，准备更积极的退役时间表</td><td>标准与政策指导</td></tr><tr><td><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" rel="nofollow noopener noreferrer" target="_blank">英国 NCSC</a></td><td>2028年发现及规划，2031年高优先级迁移，2035年完成</td><td>面向相关组织的指导时间线</td></tr><tr><td><a href="https://blog.cloudflare.com/project-quantum-leap/" rel="nofollow noopener noreferrer" target="_blank">Cloudflare</a></td><td>将全面后量子化目标提前到2027年</td><td>厂商路线图；实际支持范围须逐连接验证</td></tr><tr><td>OpenAI、Anthropic</td><td>自身系统迁移目标2027年上半年</td><td>联合声明中的目标</td></tr><tr><td><a href="https://cloud.tencent.com/announce/detail/2551" rel="nofollow noopener noreferrer" target="_blank">腾讯云</a></td><td>2026年启动迁移，2029年为产品和服务保护能力的规划目标</td><td>厂商规划，不构成 SLA</td></tr><tr><td><a href="https://help.aliyun.com/zh/edge-security-acceleration/esa/user-guide/post-quantum-encryption" rel="nofollow noopener noreferrer" target="_blank">阿里云 ESA</a></td><td>产品文档说明后量子混合协商能力</td><td>产品能力，依配置、客户端及边界而异</td></tr></tbody></table>
+<p>国内标准和适用监管要求须独立核对。腾讯云路线图特别提到国内后量子算法标准进展与国密、国际算法体系的共同迁移；SM2 等椭圆曲线公钥机制也面对同类长期量子威胁，而 SM3、SM4 属于不同原语，不能直接套用 SM2 的结论。国内<a href="https://castjournals.cast.org.cn/joweb/kjdb/CN/10.3981/j.issn.1000-7857.2026.05.00051" rel="nofollow noopener noreferrer" target="_blank">学术研究</a>可以提供路线参考，但不等同于正式国标或强制性监管期限。本文不声称任何系统已经取得国内外认证。</p>
+<p>软件生态同样在变化。<a href="https://source.android.com/docs/security/features/apksigning/v3-2" rel="nofollow noopener noreferrer" target="_blank">Android 17 APK 签名方案 v3.2</a>使用传统与 PQC 签名组合，并要求新的签名材料、连续的签名历史以及旧版本兼容。<a href="https://developer.apple.com/videos/play/wwdc2025/314/" rel="nofollow noopener noreferrer" target="_blank">Apple WWDC25 的 CryptoKit 密码学介绍</a>呈现了系统级 PQC API 的演进。拥有 API 不代表所有旧手机、所有硬件密钥存储或者所有应用 TLS 连接都自动升级。本研究未进行这些平台真机验证。</p>
+<h3 id="实际部署数据而非仅靠厂商时间表">实际部署数据，而非仅靠厂商时间表</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>来源（2026-12-03）</th><th align="right">已公布的后量子加密采用数据</th><th>统计分母及限制</th></tr></thead><tbody><tr><td><a href="https://blog.cloudflare.com/project-quantum-leap/" rel="nofollow noopener noreferrer" target="_blank">Cloudflare Project Quantum Leap</a></td><td align="right">73%</td><td>其网络的人类连接；厂商自报，非网站数量或全球流量占比</td></tr><tr><td><a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/" rel="nofollow noopener noreferrer" target="_blank">Mozilla Firefox 迁移声明</a></td><td align="right">52%</td><td>Firefox 发起的 TLS 握手；厂商自报，非浏览器市场份额</td></tr></tbody></table>
+<p>这两项数据不是同一统计样本，不能合并或比较为市场份额，也不代表全面后量子身份认证。它们能支持一个更谨慎的结论：部分网络基础设施及浏览器已从标准支持进入实际混合协商采用阶段。后续只有取得相同分母、同口径新观测才能形成趋势曲线。</p>
+<h3 id="国际与中国的路线差异">国际与中国的路线差异</h3>
+<p><a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography" rel="nofollow noopener noreferrer" target="_blank">欧盟2025年6月23日协调实施路线图</a>面向成员国推动协调迁移；<a href="https://www.cyber.gov.au/ism/2026-12/guidelines-for-cryptography" rel="nofollow noopener noreferrer" target="_blank">澳大利亚2026年12月 ISM 密码指南</a>提供面向适用系统的密码迁移与混合机制指导；其适用范围、政策版本及具体行业要求须分别核对。国内<a href="https://www.nca.gov.cn/sca/xwdt/2026-01/30/content_1061322.shtml" rel="nofollow noopener noreferrer" target="_blank">国家密码管理局2026年1月30日第55号公告</a>发布密码科学基金重点项目申报指南，涵盖抗量子算法、迁移适配、敏捷密码模块与 AI 密码研究。这是科研征集与支持方向，不等于正式国标、产品已部署或统一强制期限。</p>
+<p><a href="https://access.redhat.com/kb/guidance-on-accelerated-post-quantum-migration" rel="nofollow noopener noreferrer" target="_blank">Red Hat 2026年12月7日迁移说明</a>指出，RHEL 10.1 及之后的受支持环境优先使用可协商的混合 TLS/SSH 密钥交换；入口容器的策略变更与验证仍需独立实施。本文没有 RHEL 真机实测，不能将资料研究归为本站兼容性结果。</p>
+<p>新加坡 <a href="https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-020/" rel="nofollow noopener noreferrer" target="_blank">CSA 2026年12月4日公告 AD-2026-020</a> 重申原迁移安排：关键资讯基础设施（CII）所有者须在2031年底前完成相关系统迁移，其他依赖数字系统、数据或通信的组织被鼓励在2035年前完成，并在可行时提早行动。其优先对象包括长期敏感数据、互联网暴露服务及难以升级的长寿命设备；不是全世界统一法定期限。与欧洲、英国及国内路线相比，风险驱动的治理和持续密码敏捷性比单一日期更具共通性。</p>
+<h3 id="独立互联网测量采用率背后的集中化与认证差距">独立互联网测量：采用率背后的集中化与认证差距</h3>
+<p>2026年11月26日，<a href="https://pulse.internetsociety.org/en/blog/2026/11/post-quantum-tls-is-reaching-the-web-but-adoption-is-more-concentrated-than-it-looks/" rel="nofollow noopener noreferrer" target="_blank">Internet Society Pulse 上的 UNSW 研究者文章</a>介绍了对约100万个公开 HTTPS 端点的三轮测量（2025年7月、11月及2026年3月），从11个位置观察。其中在三轮与各位置均可比较的 684,494 个域名样本中，混合密钥交换协商比例从31.3%增至49.2%；该稳定样本未发现经验证的 TLS 后量子签名认证部署。到2026年3月，93.9%的被观察到的 PQ-TLS 部署被研究者归因于可能由基础设施提供商管理的配置。本文引用的是研究者的公开总结，不声称重新运行百万端点实验或全文验证 ACM 论文。</p>
+<p>同一研究还报告，逾328,000个域名的匹配协商测量中，X25519MLKEM768 与 X25519 的握手延迟中位数差值为0 ms。这是其互联网样本的统计结果，不意味着所有连接都无性能开销。它与本文的本地握手字节增量并不矛盾，因为测量对象和指标不同。</p>
+<p>另有2026年12月4日公开的预印本 <a href="https://arxiv.org/abs/2612.07544" rel="nofollow noopener noreferrer" target="_blank">Exploring The Industry Transition To Post-Quantum Cryptography</a>，基于欧洲、北美八个国家20名安全专业人员与管理者的访谈，指出资产清单和第三方依赖支持对转型十分重要。访谈是定性研究，不是全行业部署比例，且预印本不能等同于已同行评审的最终结论。</p>
+<p>上述两类独立研究给本文增加了两个不同尺度的证据：基础设施能够推动边缘协商扩散，而企业内部的升级成本和信任治理仍需单独观察。本站仅是可复核的单点案例和受控实验，不代表全网；但可以在统一方法下持续记录端点、协议、认证与恢复能力的变化。后续不将域名样本、连接次数、厂商流量与组织访谈混为一个“全球普及率”。</p>
+<p><a id="pqc-10"></a></p>
+<h2 id="十密码敏捷性面向长期变化的安全架构能力">十、密码敏捷性：面向长期变化的安全架构能力</h2>
+<p>如果把密码算法写死在数据库格式、服务接口、证书固定逻辑、应用签名或设备固件中，那么每次标准变更都可能演变成大规模业务重构。</p>
+<p><a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final" rel="nofollow noopener noreferrer" target="_blank">NIST CSWP 39 更新版</a>为密码敏捷性的策略和实践提供指导。本文建议将它落地为一套可验证的工程能力，而非营销标签。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层次</th><th>需要具备的能力</th><th>验收证据</th></tr></thead><tbody><tr><td>资产发现与治理</td><td>密码资产清单（可采用 CBOM 思路），责任人、生命周期、供应商、依赖与风险等级</td><td>能找到算法、库版本、用途与每个信任边界</td></tr><tr><td>算法与实现</td><td>受支持的标准密码库、清晰的允许策略、可替换实现</td><td>已知输入输出、功能验证、负例与升级测试</td></tr><tr><td>协议与连接</td><td>标准化协商、禁止不安全回退、区分前端和后端终止点</td><td>实际协商日志、连接结果、客户端兼容矩阵</td></tr><tr><td>身份与密钥</td><td>证书生命周期、密钥轮换、签名历史、密钥标识与受控恢复</td><td>新旧证书和密钥切换、恢复演练、验签结果</td></tr><tr><td>数据与格式</td><td>版本化且经过认证的加密容器、可管理的密钥封装策略</td><td>旧数据可读、迁移结果一致、损坏或未知版本被拒绝</td></tr><tr><td>运维与监测</td><td>分批部署、可观测性、故障隔离、批准的回滚路径</td><td>失败率、协商比例、证书到期、变更及回滚记录</td></tr></tbody></table>
+<p>推荐的迁移顺序是：先发现资产和依赖，再定义风险及允许策略；选择标准实现，构建隔离兼容测试；为高风险场景优先提供受保护的新路径；逐步扩大覆盖，持续观察失败和传统回退；最后在客户端覆盖、恢复能力及合规条件满足时，批准退役旧路径。</p>
+<p>回滚是业务连续性措施，不是允许任意降级。需要严格区分兼容连接与安全策略：例如仅允许混合协商的高敏感接口，若客户端不支持就应失败并提供明确升级提示，而不是静默回退至不符合要求的算法。算法选择、版本标记与身份绑定应采用既有安全协议和认证机制，不自创密码组合。</p>
+<p>最值得维护的是密码资产的真实可见性：记录什么数据在哪里加密、用什么密钥、谁持有密钥、哪些终止点能看见明文。否则即使供应商宣布“支持 PQC”，团队仍无法判断自己真正受保护的范围。</p>
+<h3 id="可执行的密码资产清单cbom-思路">可执行的密码资产清单（CBOM 思路）</h3>
+<p>每个密码资产应记录一行，按服务/协议/密钥用途拆分，而不是把整家公司记成一个“支持 PQC”的对象。如下为示例字段（除已明确实测的公共端点外，均不是 XBSTACK 生产资产盘点）。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>字段</th><th>填写内容</th></tr></thead><tbody><tr><td>asset_id、owner、environment</td><td>唯一标识、责任人、环境</td></tr><tr><td>purpose、boundary、data_class</td><td>机密性/认证/签名/封装，实际网络或存储边界，数据类别</td></tr><tr><td>algorithm、protocol、library_version</td><td>实际算法、协议、运行时和版本</td></tr><tr><td>key_storage、key_rotation、trust_anchor</td><td>密钥存储类型、轮换、信任根，不记录密钥内容</td></tr><tr><td>confidentiality_years、migration_lead_time</td><td>保密需求及估计迁移周期（注明假设）</td></tr><tr><td>dependency、supplier_target、policy</td><td>客户端、供应商、公开路线、适用策略</td></tr><tr><td>evidence、last_verified、status</td><td>日志/证据引用、核验日期、验证状态</td></tr><tr><td>replacement、priority、rollback、retirement</td><td>目标策略、优先级、受控回退与退役条件</td></tr></tbody></table>
+<p>优先级 P0 为真实截止期、长寿命敏感数据、不可替换信任根或高影响边界；P1 为关键依赖与可分阶段迁移的系统；P2 为较低风险、可快速升级的资产。优先级是可解释决策，不是虚构数值评分。</p>
+<p><strong>验收阶段</strong>：发现资产 → 评审目标和安全策略 → 隔离环境正/负例 → 有授权的分批迁移 → 真实端点验证和恢复 → 独立批准旧方案退役。每一步必须保留输入、动作、结果、失败与责任人；不通过则回到上一可恢复的安全状态，而非静默降级。</p>
+<p><a id="pqc-11"></a></p>
+<h2 id="十一工程应用网站appapi-网关与软件信任链">十一、工程应用：网站、App、API 网关与软件信任链</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>优先检查</th><th>推荐行动与验收</th></tr></thead><tbody><tr><td>网站与 CDN</td><td>访客到边缘、边缘到源站、CA 证书链</td><td>分别核查实际协商与认证，跟进 CA 换链，测试常见浏览器与自动续期</td></tr><tr><td>API / mTLS</td><td>SDK、服务网关、内部服务与客户端证书</td><td>检查双方算法支持及信任链，分批验证新旧客户端，保留严格证书验证</td></tr><tr><td>iOS / macOS</td><td>系统版本、CryptoKit、URLSession、Secure Enclave 实际能力</td><td>使用可用性检测与官方接口，不能假定系统密码 API 与硬件密钥支持等价；验证低版本升级</td></tr><tr><td>Android</td><td>TLS provider、Keystore、APK 签名历史与商店要求</td><td>核对系统与库实际支持，签名升级验证应用连续性、旧版本安装和受控回滚</td></tr><tr><td>本地知识库与加密备份</td><td>数据密钥、口令 KDF、封装密钥、恢复密钥、文件格式</td><td>保持受支持的认证加密；需要时重新封装或迁移密钥并验证恢复完整性，避免无意义全量重加密</td></tr><tr><td>SSH / NAS</td><td>实际 KEX、服务端版本、主机认证、无人值守任务</td><td>先检查已协商组及旧客户端，分阶段升级，保证合法管理入口与恢复路径</td></tr><tr><td>软件包与固件</td><td>发布签名、信任根、版本防回滚、设备升级能力</td><td>在隔离环境测试签名链与更新，不能自行替换商店签名规则或制造不可恢复的设备</td></tr><tr><td>AI Agent 与 BYOK</td><td>服务间 TLS、API 密钥、授权与数据出站边界</td><td>迁移传输加密的同时保留最小权限、凭据管理、数据保留与撤销控制</td></tr></tbody></table>
+<p>AI Agent 的密码安全只是其中一个维度。模型使用混合 TLS 发送工具调用，不意味着调用本身已获得授权；本地知识库数据通过 PQC 保护的通道发给远端模型，也不代表远端不会保留数据。有关这两类问题，可进一步阅读 <a href="/ai/security/">XBSTACK 的 AI Agent 执行安全专题</a> 和 <a href="/ai/byok-local-ai-cloud-model-data-privacy/">BYOK、本地 AI 与云端 API 数据保留边界</a>。</p>
+<h3 id="一个可落地的迁移验收单">一个可落地的迁移验收单</h3>
+<p>对每项资产回答以下问题：是否明确业务和数据保密期限、当前算法及真实软件版本？有无受支持的新实现及明确的兼容策略？是否取得真实连接或验签证据、失败样本和恢复记录？是否区分网络端点、源站、身份认证及存储？旧密钥、旧格式和旧客户端何时能安全退役？责任人是谁？</p>
+<p>可以将资产登记为“未调查”“已盘点”“隔离验证”“生产验证”“退役完成”等状态。不要把库支持、单次握手成功、产品路线图或采购完成直接登记为生产迁移完成。</p>
+<h3 id="按场景定义可验证的完成标准">按场景定义可验证的完成标准</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>正向验收</th><th>负向及恢复验收</th></tr></thead><tbody><tr><td>TLS 与 CDN</td><td>每段连接目标组、主机名和认证链正确</td><td>无共同组按策略失败；旧客户端合法兼容或明确拒绝</td></tr><tr><td>API / mTLS</td><td>双向身份、证书续期、客户端版本与授权正确</td><td>未授权客户端、错误信任链被拒绝；续期与回滚可恢复</td></tr><tr><td>App / 软件签名</td><td>支持版本验证签名历史及安装升级，保持发布方身份</td><td>修改包、无效签名被拒；旧版本及受控恢复通过</td></tr><tr><td>备份和本地数据</td><td>新旧版本解密与全量恢复一致，正确密钥封装</td><td>错密钥、损坏或未知格式被拒；中断不破坏原始数据</td></tr><tr><td>SSH / NAS</td><td>实际 KEX、主机验证、授权及自动化任务通过</td><td>无共同组及不可信主机按策略拒绝，保留授权救援入口</td></tr></tbody></table>
+<p>检查完成后逐项记录状态，旧算法退役前验证所有依赖与恢复边界；软件包签名及移动平台需遵守商店和系统的正式机制。安全策略、KMS/HSM 能力及合规要求必须按实际版本和部署验证。本文未声称这些平台已实测。</p>
+<p>相关技术研究可从 <a href="/ai/">XBSTACK AI 工程入口</a> 与 <a href="/engineering/">独立软件工程入口</a> 继续阅读；PQC 与一般 Agent 安全并不等价。</p>
+<p><a id="pqc-12"></a></p>
+<h2 id="十二未来趋势6个月2年5年的情景与可验证判断">十二、未来趋势：6个月、2年、5年的情景与可验证判断</h2>
+<p><img src="/images/post-quantum-cryptography/zh/pqc-research-outlook.webp" alt="未来三阶段的研究轨道与条件情景"></p>
+<p><em>GPT 解释图：条件情景，不是概率、量化进度或确定期限。</em></p>
+<p>以下为基于截至2026年12月9日公开信息与实验的独立工程判断，不是厂商未宣布的路线图，不预测 RSA 具体被破解的时间。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>趋势</th><th>依据与判断</th><th>后续观察及反证</th></tr></thead><tbody><tr><td>混合密钥协商成为重要迁移路径</td><td>TLS、SSH 已有标准或成熟实现；保留兼容与分散算法风险的需求同时存在</td><td>实际混合协商覆盖率、旧端兼容、网络中间设备失败；若新算法或标准变更，需调整</td></tr><tr><td>HTTPS 认证进入独立迁移周期</td><td>Chrome、Edge 的 CA 政策与 MTC 草案显示信任链演进不止于 KEX</td><td>观察2027年测试端点、证书替代链、浏览器实际信任行为、MTC 标准与互操作进展</td></tr><tr><td>密码敏捷性成为长期基础设施能力</td><td>NIST 指导和厂商路线图表明升级不再是单一算法项目</td><td>观察库和协议升级、资产清单覆盖、可审计策略、轮换与恢复；仅宣传支持而无验证则不能算成熟</td></tr><tr><td>软件与设备信任链逐步迁移</td><td>Android 混合签名等机制表明认证扩展到发布和设备生命周期</td><td>检查商店及平台实际要求、签名连续性、旧设备和固件恢复</td></tr><tr><td>AI 推动安全研究与风险披露治理</td><td>AI 可加速分析，但公开格研究仍需要独立评估，未披露弱点不能当作确认的破解</td><td>观察可核验研究、专家评估、标准机构修订及负责任披露；不要根据传闻改变生产算法</td></tr></tbody></table>
+<p>未来1—4周最应观察的不是某个模型能不能“破解一切”，而是浏览器与 CA 的兼容政策、供应商对换链的安排、标准机构的补充指导及具体协议实现更新。未来6—24个月，真正具有持续价值的工程任务将是密码资产治理、传输与认证迁移、跨版本兼容和长期数据保护。实施节奏可能受新密码分析结果、供应链成熟度、监管和成本影响。</p>
+<p>研究结论可以概括为：后量子密码（PQC）不是用一种新算法替换所有旧算法的工程。它是对密码系统的密钥建立、信任认证、数据保护与演进能力进行分层改造。AI 与量子计算的进步，既要求我们更重视经过独立审查的数学证据，也要求业务系统能够在安全边界不被破坏的前提下持续升级。真正可靠的迁移，应能够用具体的协议协商、证书链、签名、恢复与兼容性结果证明，而不是用一个“抗量子”标签证明。</p>
+<h3 id="未来6个月2年与5年三种情景">未来6个月、2年与5年：三种情景</h3>
+<p>下表以2026-12-09为基准。未来时间窗是条件性工程判断，不是对标准发布日期、产业份额、RSA破解日期或搜索流量的确定预测。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>时间窗口</th><th>基准情景</th><th>加速条件</th><th>延期条件</th></tr></thead><tbody><tr><td>0—6个月（至2027年6月）</td><td>混合 KEX 扩展、CA 换链与具体兼容检查成为优先工作</td><td>官方更短退役期限、自动签发与测试端点快速成熟</td><td>CA或浏览器计划变化、旧客户端及网络中间设备阻塞</td></tr><tr><td>6—24个月（至2028年12月）</td><td>Web、内部服务、移动软件签名与密码资产治理分阶段演进</td><td>协议、库、CA/平台互操作及受控密钥管理成熟</td><td>PKI和受限设备的签名体积、硬件、供应商和合规约束</td></tr><tr><td>24—60个月（至2031年12月）</td><td>密码敏捷性成为长期架构能力，传统路径按风险逐步退出</td><td>可核验的新风险与成熟替代方案共同推进</td><td>新密码研究导致方案调整，历史设备升级及恢复成本长期存在</td></tr></tbody></table>
+<p>需要持续观察六类事实：实际协商采用率（保持分母）、CA 真实换链与浏览器兼容、FIPS/RFC/草案状态和勘误、系统/库版本支持、认证/签名与恢复验证、受监管系统实际要求。若新证据改变关键安全假设，立即重新评估而不是机械维持预测。</p>
+<h3 id="xbstack-长期研究基线与可推翻的判断">XBSTACK 长期研究基线与可推翻的判断</h3>
+<p>我们将这次研究视为2026年12月的基线，而不是给未来五年的安全行业写下一个固定答案。以下是独立分析判断及反证条件，后续有新证据应公开说明变化原因。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>判断</th><th>现有支持</th><th>什么会改变判断</th></tr></thead><tbody><tr><td>密钥建立与认证将持续以不同节奏演进</td><td>本站混合协商与传统认证同存；独立稳定域名样本有混合协商而未发现经验证的 PQ TLS 认证</td><td>主流 CA/浏览器可互操作的新认证机制广泛部署，且重复测量证实覆盖趋同</td></tr><tr><td>云/CDN 推动的边缘能力扩散可能快于自管系统</td><td>互联网测量观察到提供商配置集中；厂商数据与自有端点说明边缘支持</td><td>同口径、按基础设施类型分层的后续测量显示自管端点独立跟进或平台优势明显缩小</td></tr><tr><td>密码资产可见性和安全替换能力比“采购某算法”更耐久</td><td>NIST 敏捷指导、行业访谈与工具兼容负例</td><td>替代技术成熟使资产发现、认证历史与恢复验证不再是主要约束；需有实证，而非营销声明</td></tr><tr><td>AI 对密码安全的影响首先需要独立的数学与披露证据</td><td>公开格研究、联合声明与独立评估的证据等级不同</td><td>公开可复核、针对具体标准参数的实际攻击成本或新的标准机构风险评估出现</td></tr></tbody></table>
+<p>持续观测时，对每条指标记录观测时间、来源/版本、样本与分母、部署边界、证据等级、限制以及变化原因。优先补充自有端点证书换链与实际浏览器信任验证；源站、移动端与生产恢复只有在获得授权并真实测试后才能更新状态。对于独立行业研究，优先保存原始定义及同口径复测；没有新数据时保留旧观测日期和未知状态。这样才能形成可随时间验证的技术研究资产，而不是每次产业热点出现时再写一篇相似指南。</p>
+<h3 id="长期维护与更正">长期维护与更正</h3>
+<p>以同一个稳定双语 URL 保存长期知识体系；行业新闻作为注明日期的事实快照，算法定义、参数、实验记录和迁移原则独立保留。重大标准、证书计划、公开密码研究和采用数据发生变化后，核对原始来源并记录实质更新理由，不改真实首发日期。本文实验以2026年12月9日版本为历史快照，后续测量采用新的独立证据版本。作者：<a href="/about/">小白（Xiaobai）</a>，出版方：XBSTACK。欢迎通过<a href="/contact/">联系与内容更正入口</a>或邮箱 <a href="mailto:xbstack@163.com">xbstack@163.com</a> 提交可核查的事实、链接或实验问题。研究代码和原始记录保持本地审核状态，本文不提供公开下载或开放许可承诺。</p>
+<blockquote>
+<p>研究说明：本文涉及的未来日期均为截至研究日的公开规划或研究中的技术判断；研究可能随标准与实证更新。本站实测限定于列明的本地环境及自有公开端点，不代表安全认证、算法破解验证或跨平台生产性能测试。原始论文全文未完整取得，相关理论结论以已链接独立评估为依据。</p>
+</blockquote>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside> </div> <aside class="xb-source-card" aria-label="原文来源与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文出自：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文链接：</span> <a href="https://www.xbstack.com/ai/post-quantum-cryptography/" data-astro-cid-m7zhpdos>后量子密码（PQC）：AI 与量子时代的互联网安全变革、技术实测与未来趋势</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end" data-astro-cid-ce2bgkb3> <div class="mb-2 flex items-center justify-between gap-4" data-astro-cid-ce2bgkb3><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>下一步：把执行边界补完整</h2><a href="/ai/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]" data-astro-cid-ce2bgkb3>继续处理下一层权限、工具、凭据或生产控制，不让问题停在“模型回答正确”这一层。</p> <div class="xb-article-related" data-astro-cid-ce2bgkb3><a href="/ai/iphone-duo-uikit-adaptation/" data-related-link data-related-reason="同一专题的下一层问题" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>同一专题的下一层问题</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>iPhone Duo 怎么适配？Apple 官方指南下的 UIKit、Tab Bar 与折叠布局实战</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>基于 Apple 最新 iPhone Duo 官方文档，系统梳理 UIKit App 的 Size Classes、系统导航、自定义 Tab Bar、Safe Area、Reserved Regions、折叠姿态与 Xcode 27.1 测试方法。</span></a><a href="/ai/python-quant-backtest/" data-related-link data-related-reason="继续处理工具与协议边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>继续处理工具与协议边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>Python 网格交易教程：手搓向量化回测引擎与 Docker 容器化实战</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>Python 网格交易回测教程：用 NumPy/Pandas/Vectorbt 构建向量化实验，建模手续费、滑点和成交假设，做样本外验证，并用 Docker 固化运行环境。</span></a><a href="/ai/gemini-tool-retrieval-dynamic-mcp-tools/" data-related-link data-related-reason="补齐权限与安全边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>Gemini Tool Retrieval 怎么用？64 工具对照与 MCP 授权边界</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>Gemini Tool Retrieval 如何按需加载 AI Agent 工具？本文介绍 Gemini Interactions API 的 tool_search、defer_loading 和 MCP 工具发现，比较三种检索方式，并用 64 个合成工具、4 项离线测试说明成本与授权边界。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28" data-astro-cid-ce2bgkb3> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]" data-astro-cid-ce2bgkb3></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/post-quantum-cryptography/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航" data-astro-cid-ce2bgkb3> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录" data-astro-cid-ce2bgkb3> <a href="#一ai-密码分析量子威胁与互联网安全变革的证据" data-astro-cid-ce2bgkb3>一、AI 密码分析、量子威胁与互联网安全变革的证据</a><a href="#二现代密码体系安全能力与信任边界" data-astro-cid-ce2bgkb3>二、现代密码体系：安全能力与信任边界</a><a href="#rsaecc-与前向保密的区别" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>RSA、ECC 与前向保密的区别</a><a href="#用安全边界理解后量子时代而不是给系统贴标签" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>用安全边界理解后量子时代，而不是给系统贴标签</a><a href="#三ai-密码分析与量子计算是两条不同的风险路径" data-astro-cid-ce2bgkb3>三、AI 密码分析与量子计算是两条不同的风险路径</a><a href="#四风险窗口先收集后解密信任寿命与三条时间线" data-astro-cid-ce2bgkb3>四、风险窗口：先收集后解密、信任寿命与三条时间线</a><a href="#风险排序示例先收集后解密并非全部风险" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>风险排序示例：先收集后解密并非全部风险</a><a href="#三条时间线为何不会同步" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>三条时间线为何不会同步</a><a href="#五后量子密码的技术原理和标准ml-kemml-dsaslh-dsa" data-astro-cid-ce2bgkb3>五、后量子密码的技术原理和标准：ML-KEM、ML-DSA、SLH-DSA</a><a href="#从算法家族到实际选型" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>从算法家族到实际选型</a><a href="#六tls-13https-与-ssh混合协商如何改变传输安全" data-astro-cid-ce2bgkb3>六、TLS 1.3、HTTPS 与 SSH：混合协商如何改变传输安全</a><a href="#如何检查自己的-tls-服务" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>如何检查自己的 TLS 服务</a><a href="#工程实操从客户端到源站再到-ssh" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>工程实操：从客户端到源站、再到 SSH</a><a href="#七xbstack-原创实测双环境60次-tls-连接与密码原语" data-astro-cid-ce2bgkb3>七、XBSTACK 原创实测：双环境60次 TLS 连接与密码原语</a><a href="#实验一不同密钥协商组的互操作" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>实验一：不同密钥协商组的互操作</a><a href="#实验二ml-kem-三参数密钥封装" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>实验二：ML-KEM 三参数密钥封装</a><a href="#实验三数字签名与消息修改后的拒绝验证" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>实验三：数字签名与消息修改后的拒绝验证</a><a href="#独立环境复验linux-x86-64-与-openssl-355" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>独立环境复验：Linux x86-64 与 OpenSSL 3.5.5</a><a href="#从实验结果可以推断什么不能推断什么" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>从实验结果可以推断什么，不能推断什么</a><a href="#八互联网身份信任浏览器ca-与本站真实证书链" data-astro-cid-ce2bgkb3>八、互联网身份信任：浏览器、CA 与本站真实证书链</a><a href="#ca-迁移的近期节点与检查步骤" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>CA 迁移的近期节点与检查步骤</a><a href="#九全球与中国的产业演进独立测量采用差距与标准" data-astro-cid-ce2bgkb3>九、全球与中国的产业演进：独立测量、采用差距与标准</a><a href="#实际部署数据而非仅靠厂商时间表" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>实际部署数据，而非仅靠厂商时间表</a><a href="#国际与中国的路线差异" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>国际与中国的路线差异</a><a href="#独立互联网测量采用率背后的集中化与认证差距" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>独立互联网测量：采用率背后的集中化与认证差距</a><a href="#十密码敏捷性面向长期变化的安全架构能力" data-astro-cid-ce2bgkb3>十、密码敏捷性：面向长期变化的安全架构能力</a><a href="#可执行的密码资产清单cbom-思路" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>可执行的密码资产清单（CBOM 思路）</a><a href="#十一工程应用网站appapi-网关与软件信任链" data-astro-cid-ce2bgkb3>十一、工程应用：网站、App、API 网关与软件信任链</a><a href="#一个可落地的迁移验收单" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>一个可落地的迁移验收单</a><a href="#按场景定义可验证的完成标准" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>按场景定义可验证的完成标准</a><a href="#十二未来趋势6个月2年5年的情景与可验证判断" data-astro-cid-ce2bgkb3>十二、未来趋势：6个月、2年、5年的情景与可验证判断</a><a href="#未来6个月2年与5年三种情景" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>未来6个月、2年与5年：三种情景</a><a href="#xbstack-长期研究基线与可推翻的判断" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>XBSTACK 长期研究基线与可推翻的判断</a><a href="#长期维护与更正" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>长期维护与更正</a> </nav> </section> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>文章工具</h2> <div class="xb-v21-toc" data-astro-cid-ce2bgkb3> <button type="button" data-copy-article data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>复制链接</span><span aria-hidden="true" data-astro-cid-ce2bgkb3>↗</span></button> <a href="/ai/" data-astro-cid-ce2bgkb3>返回专题 →</a> </div> </section> </aside> </div>  <script>
+  const bindArticleTools=()=>{document.querySelectorAll('[data-copy-article]').forEach((button)=>{if(button.dataset.ready)return;button.dataset.ready='1';button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.location.href);const original=button.querySelector('span')?.textContent;if(button.querySelector('span'))button.querySelector('span').textContent='已复制';setTimeout(()=>{if(button.querySelector('span'))button.querySelector('span').textContent=original||'复制链接'},1200)}catch{}})})};
+  const trackRelatedContentView=(section)=>{if(!section||section.dataset.viewTracked||!window.__ga4_human_verified||typeof window.xbTrackEvent!=='function')return false;section.dataset.viewTracked='1';window.xbTrackEvent('related_content_view',{event_category:'engagement',link_area:'related_content',link_position:section.getAttribute('data-related-slot')||'unknown',source_page_path:window.location.pathname});return true};
+  const bindRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewObserverReady)return;section.dataset.viewObserverReady='1';const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting||entry.intersectionRatio<0.35||section.dataset.viewTracked)return;if(trackRelatedContentView(section))observer.disconnect()})},{threshold:[0.35]});observer.observe(section)})};
+  const retryVisibleRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewTracked)return;const rect=section.getBoundingClientRect();const viewportHeight=window.innerHeight||document.documentElement.clientHeight;if(rect.bottom<=0||rect.top>=viewportHeight)return;const visible=Math.min(rect.bottom,viewportHeight)-Math.max(rect.top,0);if(visible/Math.max(rect.height,1)>=0.35)trackRelatedContentView(section)})};
+  const bindArticlePageTools=()=>{bindArticleTools();bindRelatedContentViews();retryVisibleRelatedContentViews()};document.addEventListener('astro:page-load',bindArticlePageTools);window.addEventListener('xb:ga4-human-verified',retryVisibleRelatedContentViews);bindArticlePageTools();
+</script> </main> <script>
+    function initProgress() {
+      const progressBar = document.getElementById('reading-progress');
+      if (!progressBar) return;
+      window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + "%";
+      });
+    }
+    document.addEventListener('astro:page-load', initProgress);
+    initProgress();
+  </script>   </main> <footer class="xb-v21-footer mt-12 border-t border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="xb-shell py-10 md:py-12"> <div class="grid gap-10 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.6fr)] lg:gap-16"> <div class="max-w-[430px]"> <a href="/" class="inline-flex items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]"> <span class="xb-brand-logo" data-xbstack-logo-motion="view" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <p class="mt-5 text-[18px] font-bold leading-7 tracking-[-0.02em] text-[var(--xb-ink)]"> 在高处看世界，在底层堆资产。 </p> <p class="mt-3 text-[12px] leading-6 text-[var(--xb-muted)]"> 工程实践、可用产品、投资与阅读记录，以及旅行和户外现场。 </p> </div> <nav class="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4" aria-label="页脚导航"> <div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">主题</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">AI</a><a href="/products/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Products</a><a href="/horizon/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Insights</a><a href="/life/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Lens</a><a href="/about/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">About</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">AI 工程</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/agent/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Agents</a><a href="/ai/mcp/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">MCP</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">资源</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/search/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">搜索</a><a href="/archive/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">归档</a><a href="/newsletter/#subscribe" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">小白周刊 · 订阅</a><a href="/rss.xml" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">RSS</a><a href="/friends/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">朋友与独立站</a><a href="https://github.com/xbstack" target="_blank" rel="noopener noreferrer" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">GitHub：@xbstack</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">联系</h2> <div class="flex flex-col items-start gap-2.5"> <a href="mailto:xbstack@163.com" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">邮箱：xbstack@163.com</a><a href="/wechat/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 wechat-trigger" data-wechat-qr="/assets/qrcode_guizhou_outdoor.png">微信公众号：贵州户外</a><a href="/contact/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">商务合作</a> </div> </div> </nav> </div> <div class="mt-9 flex flex-col gap-3 border-t border-[var(--xb-line)] pt-5 sm:flex-row sm:items-center sm:justify-between"> <div class="text-[10px] text-[var(--xb-faint)]">© 2026 XBSTACK. All rights reserved.</div> <div class="flex flex-wrap gap-x-4 gap-y-2"> <a href="/privacy/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">隐私政策</a><a href="/tos/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">服务条款</a><a href="/disclosure/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">免责声明</a><a href="/advertising/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">广告政策</a><a href="/cookies/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Cookie 政策</a> </div> </div> <div class="mt-4 text-center text-[11px] leading-6 text-[var(--xb-faint)]"> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--xb-ink)]">黔ICP备2026019006号-1</a> </div> </div> </footer> <!-- 桌面悬停卡：由全局脚本定位到当前公众号入口附近 --><div id="wechat-hover-card" class="fixed z-[9998] hidden w-[390px] pointer-events-none opacity-0 translate-y-2 transition-all duration-200" aria-hidden="true"> <div class="rounded-[30px] border border-white/15 bg-[#0d1728]/95 p-6 text-white shadow-[0_28px_80px_rgba(2,6,23,0.48)] backdrop-blur-2xl"> <div class="text-[10px] font-black uppercase tracking-[0.34em] text-orange-400">XBSTACK 微信公众号</div> <div class="mt-2 text-[24px] font-black tracking-tight">关注内容更新</div> <div class="mt-1 text-[12px] font-bold tracking-[0.12em] text-slate-400">AI 工程 · 产品构建 · 户外实践</div> <div class="mt-5 grid grid-cols-[148px_1fr] items-center gap-5"> <img id="wechat-hover-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="block aspect-square w-full object-contain"> <div class="space-y-3 text-[13px] font-bold leading-relaxed text-slate-300"> <p>贵州徒步与路线实测</p> <p>AI 工具与独立产品</p> <p>投资体系与长期复盘</p> </div> </div> <div class="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-black text-slate-300"> 点击查看完整名片 </div> </div> </div> <!-- 全局点击弹窗 --> <div id="wechat-modal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="wechat-modal-title" aria-hidden="true"> <button id="wechat-modal-backdrop" type="button" aria-label="关闭微信公众号弹窗" class="absolute inset-0 cursor-default bg-slate-950/86 backdrop-blur-xl"></button> <div id="wechat-modal-content" class="relative max-h-[94vh] w-full max-w-[620px] scale-95 overflow-y-auto rounded-[38px] border border-slate-500/45 bg-[#0d1728] text-white opacity-0 shadow-[0_40px_140px_rgba(0,0,0,0.68)] transition-all duration-300 sm:rounded-[50px]"> <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"> <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/10 blur-[80px]"></div> <div class="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-orange-500/10 blur-[80px]"></div> </div> <button id="wechat-modal-close" type="button" aria-label="关闭微信公众号弹窗" class="absolute right-5 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg> </button> <div class="relative z-10 px-6 pb-6 pt-10 sm:px-10 sm:pb-9 sm:pt-12"> <header class="text-center"> <div class="text-[10px] font-black uppercase tracking-[0.44em] text-orange-400 sm:text-xs">XBSTACK 微信公众号</div> <h2 id="wechat-modal-title" class="mt-4 text-3xl font-black tracking-tight text-white sm:text-[38px]" style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;">关注内容更新</h2> <p class="mt-3 text-sm font-bold tracking-[0.16em] text-slate-400 sm:text-base">AI 工程 · 产品构建 · 户外实践</p> </header> <div class="mt-8 grid items-center gap-7 sm:grid-cols-[210px_1fr] sm:gap-8"> <img id="wechat-modal-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="mx-auto block aspect-square w-full max-w-[210px] object-contain sm:max-w-none"> <div class="divide-y divide-white/10"> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 first:pt-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M634.92 462.7l-288-448C341.03 5.54 330.89 0 320 0s-21.03 5.54-26.92 14.7l-288 448a32.001 32.001 0 0 0-1.17 32.64A32.004 32.004 0 0 0 32 512h576c11.71 0 22.48-6.39 28.09-16.67a31.983 31.983 0 0 0-1.17-32.63zM320 91.18L405.39 224H320l-64 64-38.06-38.06L320 91.18z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">户外徒步 · 贵州路线实探与分享</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">记录每一次出发，提供真实路况、补给、风险和下撤信息。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">独立开发 · AI、工具与产品实战</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">从真实需求到上线复盘，持续构建可长期积累的数字产品。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 last:pb-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16zM464 96H345.94c-21.38 0-32.09 25.85-16.97 40.97l32.4 32.4L288 242.75l-73.37-73.37c-12.5-12.5-32.76-12.5-45.25 0l-68.69 68.69c-6.25 6.25-6.25 16.38 0 22.63l22.62 22.62c6.25 6.25 16.38 6.25 22.63 0L192 237.25l73.37 73.37c12.5 12.5 32.76 12.5 45.25 0l96-96 32.4 32.4c15.12 15.12 40.97 4.41 40.97-16.97V112c.01-8.84-7.15-16-15.99-16z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">投资思考 · 复利、风险与长期主义</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">分享投资体系、市场观察和个人决策复盘，不构成投资建议。</p> </div> </div> </div> </div> <div class="mt-6 text-center text-sm font-black leading-relaxed text-slate-300"> 扫码关注微信公众号 <span class="text-orange-400">“贵州户外”</span> <p class="mt-1 text-xs font-bold text-slate-500">获取户外路线、独立开发与投资复盘的最新内容</p> </div> <button id="wechat-modal-confirm" type="button" class="mt-7 w-full rounded-[24px] bg-white px-6 py-4 text-sm font-black tracking-[0.12em] text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-slate-100 active:translate-y-0"> 知道了 / CLOSE </button> </div> </div> </div> <script type="module">const b="/assets/qrcode_guizhou_outdoor.png";function f(){const t=document.getElementById("wechat-modal"),y=document.getElementById("wechat-modal-backdrop"),d=document.getElementById("wechat-modal-content"),u=document.getElementById("wechat-modal-close"),E=document.getElementById("wechat-modal-confirm"),c=document.getElementById("wechat-modal-qr"),o=document.getElementById("wechat-hover-card"),i=document.getElementById("wechat-hover-qr");if(!t||!d||!o)return;let l=0;const p=window.matchMedia("(hover: hover) and (pointer: fine)"),w=e=>{const n=e.dataset.wechatQr||b;c&&c.src!==new URL(n,window.location.href).href&&(c.src=n),i&&i.src!==new URL(n,window.location.href).href&&(i.src=n)},s=()=>{window.clearTimeout(l),o.classList.add("opacity-0","translate-y-2"),l=window.setTimeout(()=>o.classList.add("hidden"),180)},v=e=>{if(!p.matches||!t.classList.contains("hidden"))return;window.clearTimeout(l),w(e),o.classList.remove("hidden");const n=e.getBoundingClientRect(),L=390,B=310,r=12;let m=n.left+n.width/2-L/2;m=Math.max(r,Math.min(m,window.innerWidth-L-r));let h=n.top-B-12;h<r&&(h=n.bottom+12),o.style.left=`${m}px`,o.style.top=`${h}px`,requestAnimationFrame(()=>o.classList.remove("opacity-0","translate-y-2"))},I=e=>{s(),w(e),t.classList.remove("hidden"),t.classList.add("flex"),t.setAttribute("aria-hidden","false"),document.body.style.overflow="hidden",requestAnimationFrame(()=>{d.classList.remove("scale-95","opacity-0"),d.classList.add("scale-100","opacity-100"),u?.focus()})},a=()=>{d.classList.remove("scale-100","opacity-100"),d.classList.add("scale-95","opacity-0"),window.setTimeout(()=>{t.classList.add("hidden"),t.classList.remove("flex"),t.setAttribute("aria-hidden","true"),document.body.style.overflow=""},260)};document.querySelectorAll(".wechat-trigger").forEach(e=>{e.dataset.wechatInitialized!=="true"&&(e.dataset.wechatInitialized="true",e.addEventListener("mouseenter",()=>v(e)),e.addEventListener("mouseleave",s),e.addEventListener("focus",()=>v(e)),e.addEventListener("blur",s),e.addEventListener("click",n=>{n.preventDefault(),I(e)}))}),t.dataset.wechatInitialized!=="true"&&(t.dataset.wechatInitialized="true",u?.addEventListener("click",a),E?.addEventListener("click",a),y?.addEventListener("click",a),document.addEventListener("keydown",e=>{e.key==="Escape"&&!t.classList.contains("hidden")&&a()}),window.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s))}f();document.addEventListener("astro:page-load",f);</script> <script>
+      const showLanguageSwitchNotice = () => {
+        let payload = null;
+        try {
+          const raw = sessionStorage.getItem('xbstack_language_notice');
+          if (!raw) return;
+          payload = JSON.parse(raw);
+          sessionStorage.removeItem('xbstack_language_notice');
+        } catch (error) {
+          return;
+        }
+
+        const notice = document.getElementById('language-switch-notice');
+        if (!notice) return;
+
+        const targetIsEnglish = String(payload?.language || '').toLowerCase().startsWith('en');
+        notice.textContent = targetIsEnglish
+          ? 'This page does not have an English version yet. You have been taken to the English home page.'
+          : '当前页面暂未提供中文版本，已为你打开中文首页。';
+        notice.classList.remove('hidden');
+        window.setTimeout(() => notice.classList.add('hidden'), 4800);
+      };
+
+      document.addEventListener('astro:page-load', showLanguageSwitchNotice);
+      showLanguageSwitchNotice();
+    </script> </body> </html>
