@@ -978,7 +978,7 @@ const analyticsRequiresHumanInteraction = false;
 <p>Astro 的静态组件通常不用客户端水合，但搜索框、相册、图表和交互工具仍可能发送 JS。打开开发者工具的 Network/Performance，记录脚本传输量、主线程长任务和交互延迟；只在确有收益时调整 `client:idle`、`client:visible` 或交互入口。减少客户端字节量可能改善主线程压力，但<strong>不是直接优化 TTFB 的数学保证</strong>，TTFB 还取决于网络和服务器。</p>
 <p>LCP 资源通常是首屏主要文字块或图片。确定是哪一个元素，再决定采用更小的格式、正确宽度、合理 `srcset` 或关键资源预加载。<strong>不要无条件对 Hero/LCP 图片使用 `loading=“lazy”`</strong>，这可能延迟关键内容出现。页面下方的正文配图才适合按需加载，且应提供宽高以降低位移风险。</p>
 <h2 id="二webp-与-astro-图片组件要区别对待">二、WebP 与 Astro 图片组件要区别对待</h2>
-<p>WebP、AVIF 等格式可降低某些图片大小，但效果依赖内容与编码质量；不能统一用“压缩到 80%”替代视觉质量评估。Astro `<img>` 可处理优化后的图片，而需要多格式回退时通常使用 `<picture>` 配合 `formats` 与 `fallbackFormat`。不能声称 `<img>` 一定自动生成所有浏览器所需的 `picture` 格式回退。具体行为应按当前 Astro 版本核对 <a href="https://docs.astro.build/en/reference/modules/astro-assets/" rel="nofollow noopener noreferrer" target="_blank">Image/Picture 官方 API</a>。</picture></p>
+<p>WebP、AVIF 等格式可降低某些图片大小，但效果依赖内容与编码质量；不能统一用“压缩到 80%”替代视觉质量评估。Astro <code>&#x3C;Image /></code> 可处理优化后的图片，而需要多格式回退时通常使用 <code>&#x3C;Picture /></code> 配合 <code>formats</code> 与 <code>fallbackFormat</code>。不能声称 <code>&#x3C;Image /></code> 一定自动生成所有浏览器所需的 <code>picture</code> 格式回退。具体行为应按当前 Astro 版本核对 <a href="https://docs.astro.build/en/reference/modules/astro-assets/" rel="nofollow noopener noreferrer" target="_blank">Image/Picture 官方 API</a>。</p>
 <p>宽高、响应式尺寸、图片 alt 和来源说明应在内容构建阶段校验。XBSTACK 的发布脚本包含图片与文章媒体审计，但这不代表网页上每一张图都拥有相同的最优压缩率。</p>
 <h2 id="三字体与-cls-需要实测而非预设结论">三、字体与 CLS 需要实测而非预设结论</h2>
 <p>字体引起布局偏移通常与后备字体和 Web Font 指标差异相关；`font-display`、系统字体回退、预加载和合理的文字度量都应对照测试。只有实际首屏必需且被使用的字体才值得预加载，盲目添加 preload 会争抢带宽。图片预留宽高、广告和评论区预留合理容器高度，可以减少布局位移，但不会自动保证 CLS 为零。</p>

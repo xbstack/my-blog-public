@@ -978,7 +978,7 @@ const analyticsRequiresHumanInteraction = false;
 <p>`client:idle` 让 Astro 在浏览器空闲时开始水合相应的客户端组件，<strong>并不意味着资源完全不下载</strong>。如果用户打开页面后马上点击图片，还需检查预览脚本是否已准备好；也可以考虑在用户首次交互时异步加载 PhotoSwipe，但这属于另一种初始化策略，不能只改一个指令就假定兼容所有场景。</p>
 <h2 id="二缩略图和预览图需要按用途设计">二、缩略图和预览图需要按用途设计</h2>
 <p>列表图通常优先考虑传输量和可读清晰度，放大预览则需要足够分辨率；不需要机械地把全部图片生成固定两档尺寸。可以按照实际布局宽度和设备像素比生成响应式图源，保留原始宽高或比例信息，避免打开预览之前发生不必要的布局跳动。<strong>首屏 Hero 图片不能仅因使用了 WebP 就无条件 lazy-load</strong>，应结合 LCP 性能剖析决定优先级。</p>
-<p>Astro 的 `<img>` 会执行图片优化，但格式降级需要检查 `<picture>` 与 `formats`、`fallbackFormat` 的配置，不能声称 `Image` 默认替所有浏览器生成格式回退。官方参考：<a href="https://docs.astro.build/en/reference/modules/astro-assets/" rel="nofollow noopener noreferrer" target="_blank">Astro Image/Picture API</a>。</picture></p>
+<p>Astro 的 <code>&#x3C;Image /></code> 会执行图片优化，但格式降级需要检查 <code>&#x3C;Picture /></code> 与 <code>formats</code>、<code>fallbackFormat</code> 的配置，不能声称 <code>Image</code> 默认替所有浏览器生成格式回退。官方参考：<a href="https://docs.astro.build/en/reference/modules/astro-assets/" rel="nofollow noopener noreferrer" target="_blank">Astro Image/Picture API</a>。</p>
 <h2 id="三移动端缩放要验证交互细节">三、移动端缩放要验证交互细节</h2>
 <p>PhotoSwipe 5 的缩放、拖动和切换效果取决于图库结构和设备输入方式。真正的验收应包含纵横屏、长图、异常尺寸、手势与系统返回操作、较低内存设备、网络中断和图片加载失败。遮罩动画是视觉效果，不能替代这些交互测试。按需加载策略若带来首次点击等待，应把它纳入用户体验，而不是只看初始 Lighthouse。</p>
 <h2 id="四如何把这类文章写成可复现教程">四、如何把这类文章写成可复现教程</h2>
