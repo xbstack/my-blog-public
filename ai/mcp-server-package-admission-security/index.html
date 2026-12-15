@@ -1,0 +1,1631 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark" data-analytics="ga4-baidu"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="google-adsense-account" content="ca-pub-2557606254410371"><script>
+      const applyTheme = () => {
+        const theme = localStorage.getItem("theme");
+        const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", isDark);
+      };
+      applyTheme();
+      document.addEventListener("astro:page-load", applyTheme);
+    </script><title>MCP Server 供应链安全实测：签名、哈希与工具授权 | AI - XBSTACK</title><meta name="description" content="XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="MCP 软件供应链安全, MCP Server 安装安全, MCP Server 安装前安全检查, MCP Server 安全准入, Zotero MCP 安全事件, zotero-mcp-server 0.18.1, PyPI Trusted Publishing, npm provenance, 软件包来源证明, 制品哈希, SHA-256, 版本锁定, 依赖锁文件, 容器镜像 digest, MCP stdio, MCP initialize, MCP tools/list, MCP tools/call, 工具清单摘要, MCP 工具授权, 环境变量白名单, 运行时权限, 最小权限, macOS sandbox-exec, 供应链事件响应, Ed25519 清单验签, pip --require-hashes, pip 哈希校验失败, 独立制品审批, 审批撤销, 不可变制品, TOCTOU, 策略版本, MCP Server 更新审核, 签名通过但哈希不匹配, MCP tools/list 分页, MCP list_changed 通知, MCP 工具调用门禁, MCP 独立安全研究, MCP 供应链实验, MCP Host 安全架构, MCP 运行时权限边界"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/mcp-server-package-admission-security/"><meta property="og:title" content="MCP Server 供应链安全实测：签名、哈希与工具授权 | AI - XBSTACK"><meta property="og:description" content="XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。"><meta property="og:image" content="https://www.xbstack.com/_astro/mcp-server-package-admission-security.c42WbsPI.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/mcp-server-package-admission-security/"><meta name="twitter:title" content="MCP Server 供应链安全实测：签名、哈希与工具授权 | AI - XBSTACK"><meta name="twitter:description" content="XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。"><meta name="twitter:image" content="https://www.xbstack.com/_astro/mcp-server-package-admission-security.c42WbsPI.webp"><link rel="canonical" href="https://www.xbstack.com/ai/mcp-server-package-admission-security/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/mcp-server-package-admission-security/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/mcp-server-package-admission-security/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/mcp-server-package-admission-security/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/mcp-server-package-admission-security/","url":"https://www.xbstack.com/ai/mcp-server-package-admission-security/","name":"MCP Server 供应链安全实测：签名、哈希与工具授权 | AI - XBSTACK","description":"XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"MCP 供应链安全深度研究：86项实验观察揭示签名、启动准入与运行时权限边界","description":"XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。","inLanguage":"zh-CN","image":"https://www.xbstack.com/_astro/mcp-server-package-admission-security.c42WbsPI.webp","datePublished":"2026-12-15T06:44:29.000Z","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/mcp-server-package-admission-security/"},"articleSection":"ai","keywords":["MCP 软件供应链安全","MCP Server 安装安全","MCP Server 安装前安全检查","MCP Server 安全准入","Zotero MCP 安全事件","zotero-mcp-server 0.18.1","PyPI Trusted Publishing","npm provenance","软件包来源证明","制品哈希","SHA-256","版本锁定","依赖锁文件","容器镜像 digest","MCP stdio","MCP initialize","MCP tools/list","MCP tools/call","工具清单摘要","MCP 工具授权","环境变量白名单","运行时权限","最小权限","macOS sandbox-exec","供应链事件响应","Ed25519 清单验签","pip --require-hashes","pip 哈希校验失败","独立制品审批","审批撤销","不可变制品","TOCTOU","策略版本","MCP Server 更新审核","签名通过但哈希不匹配","MCP tools/list 分页","MCP list_changed 通知","MCP 工具调用门禁","MCP 独立安全研究","MCP 供应链实验","MCP Host 安全架构","MCP 运行时权限边界"],"abstract":"XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。","about":[{"@type":"Thing","name":"MCP"},{"@type":"Thing","name":"Security"},{"@type":"Thing","name":"AI Agent"},{"@type":"Thing","name":"Software Supply Chain"},{"@type":"Thing","name":"Zotero MCP"},{"@type":"Thing","name":"PyPI"},{"@type":"Thing","name":"npm"},{"@type":"Thing","name":"GitHub Advisory Database"},{"@type":"Thing","name":"GHSA-997x-r2vh-w8r5"},{"@type":"Thing","name":"Trusted Publishing"},{"@type":"Thing","name":"Provenance"},{"@type":"Thing","name":"SHA-256"},{"@type":"Thing","name":"OWASP"},{"@type":"Thing","name":"Sigstore"},{"@type":"Thing","name":"Python"},{"@type":"Thing","name":"XBSTACK"},{"@type":"Thing","name":"Agent Security Auditor"},{"@type":"Thing","name":"Model Context Protocol"},{"@type":"Thing","name":"Python Package Index"},{"@type":"Thing","name":"OpenSSL"},{"@type":"Thing","name":"Ed25519"},{"@type":"Thing","name":"pip"},{"@type":"Thing","name":"TOCTOU"},{"@type":"Thing","name":"JSON-RPC"},{"@type":"Thing","name":"stdio"},{"@type":"Thing","name":"tools/list"},{"@type":"Thing","name":"tools/call"},{"@type":"Thing","name":"macOS"},{"@type":"Thing","name":"sandbox-exec"},{"@type":"Thing","name":"Host"},{"@type":"Thing","name":"artifact approval"},{"@type":"Thing","name":"tool manifest"},{"@type":"Thing","name":"policy revision"},{"@type":"Thing","name":"notifications/tools/list_changed"},{"@type":"Thing","name":"pagination"},{"@type":"Thing","name":"tool dispatch"},{"@type":"Thing","name":"nextCursor"},{"@type":"Thing","name":"XBSTACK public research release"}],"citation":["https://github.com/54yyyu/zotero-mcp/issues/955","https://github.com/advisories/GHSA-997x-r2vh-w8r5","https://safedep.io/blog/zotero-mcp-server-pypi-compromise","https://socket.dev/blog/zotero-mcp-compromise","https://docs.pypi.org/attestations/security-model/","https://docs.npmjs.com/generating-provenance-statements/","https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices","https://pip.pypa.io/en/stable/topics/secure-installs/","https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html","https://github.com/OWASP/MCP-Security-Testing-Guide/blob/main/03.%20MCP%20Threats%20and%20Attack%20Patterns/3.13-supply-chain.md","https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle","https://modelcontextprotocol.io/specification/2025-11-25/basic/transports","https://modelcontextprotocol.io/specification/2025-11-25/server/tools","https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/README.md"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"独立开发者，持续记录软件产品与技术实践、人工智能、投资研究、阅读、生活、徒步与旅行。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","worksFor":{"@id":"https://www.xbstack.com/#organization"},"knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development","Investing and Company Research","Reading and Learning","Outdoor Activities and Hiking","Travel and Photography"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="Tue Dec 15 2026 14:44:29 GMT+0800 (China Standard Time)"><meta name="abstract" content="XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
+const analyticsRequiresHumanInteraction = false;
+
+          const productionAnalyticsHosts = new Set(['www.xbstack.com', 'xbstack.com']);
+          const automationUserAgent = /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|Lighthouse|PageSpeed|bot\b|crawler|spider|slurp|curl|wget|python-requests|axios|node-fetch|facebookexternalhit|Twitterbot|LinkedInBot|Bytespider|GPTBot|ClaudeBot|PerplexityBot/i;
+          const analyticsUrl = new URL(window.location.href);
+          const analyticsSource = String(analyticsUrl.searchParams.get('utm_source') || '').toLowerCase();
+          const analyticsCampaign = String(analyticsUrl.searchParams.get('utm_campaign') || '').toLowerCase();
+          const internalAnalyticsAudit =
+            analyticsUrl.searchParams.has('ga4_audit') ||
+            analyticsUrl.searchParams.has('analytics_test') ||
+            ['internal', 'internal_test', 'qa', 'test'].includes(analyticsSource) ||
+            analyticsCampaign.includes('ga4_audit') ||
+            analyticsCampaign.includes('internal_test');
+          const shouldTrackAnalytics =
+            Boolean(googleAnalyticsId) &&
+            productionAnalyticsHosts.has(window.location.hostname.toLowerCase()) &&
+            navigator.webdriver !== true &&
+            !automationUserAgent.test(navigator.userAgent || '') &&
+            !internalAnalyticsAudit;
+
+          if (!shouldTrackAnalytics) {
+            window.__analytics_suppressed = true;
+            window.__analytics_suppression_reason = internalAnalyticsAudit ? 'internal_test' : 'environment_or_automation';
+          } else if (!window.__ga4_initialized) {
+            const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'];
+            const UTM_ALIASES = {
+              utmsource: 'utm_source',
+              utmmedium: 'utm_medium',
+              utmcampaign: 'utm_campaign',
+              utmcontent: 'utm_content',
+              utmterm: 'utm_term',
+              utmid: 'utm_id',
+            };
+            const INTERNAL_UTM_SOURCES = new Set(['inner', 'internal', 'internal_link', 'reading_system']);
+            window.normalizeUtmAliases = () => {
+              try {
+                const url = new URL(window.location.href);
+                let changed = false;
+                Object.entries(UTM_ALIASES).forEach(([alias, canonical]) => {
+                  const aliasValue = url.searchParams.get(alias);
+                  if (aliasValue && !url.searchParams.get(canonical)) {
+                    url.searchParams.set(canonical, aliasValue);
+                    changed = true;
+                  }
+                  if (url.searchParams.has(alias)) {
+                    url.searchParams.delete(alias);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.normalizeUtmAliases();
+            window.sanitizeInternalUtm = () => {
+              try {
+                const url = new URL(window.location.href);
+                const source = String(url.searchParams.get('utm_source') || '').toLowerCase();
+                const referrerUrl = document.referrer ? new URL(document.referrer) : null;
+                const sameOriginReferrer = Boolean(referrerUrl && referrerUrl.origin === window.location.origin);
+                if (!sameOriginReferrer && !INTERNAL_UTM_SOURCES.has(source)) return;
+                let changed = false;
+                UTM_KEYS.forEach((key) => {
+                  if (url.searchParams.has(key)) {
+                    url.searchParams.delete(key);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.sanitizeInternalUtm();
+
+            window.__ga4_initialized = true;
+            window.__ga4_client_loaded = false;
+            window.__ga4_tracking_started = false;
+            window.__ga4_human_verified = false;
+            window.__ga4_session_class = '';
+            window.__ga4_requires_human_interaction = Boolean(analyticsRequiresHumanInteraction);
+            window.__lastGA4PageKey = "";
+            window.__lastGA4PageLocation = document.referrer || "";
+            window.__ga4_tracking_start_reason = '';
+            window.__scroll50Reported = false;
+            window.__scroll90Reported = false;
+
+            const getReferrerHost = () => {
+              try {
+                return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+              } catch (err) {
+                return '';
+              }
+            };
+
+            const inferSourceHint = () => {
+              const refHost = getReferrerHost();
+              if (!refHost) return '';
+              // Observed referral only; no claim that an AI model cited this page.
+              if (refHost === 'chatgpt.com' || refHost === 'chat.openai.com') return 'chatgpt_referrer';
+              if (refHost === 'perplexity.ai' || refHost.endsWith('.perplexity.ai')) return 'perplexity_referrer';
+              if (refHost === 'gemini.google.com') return 'gemini_referrer';
+              if (refHost === 'copilot.microsoft.com') return 'copilot_referrer';
+              if (refHost === 'claude.ai') return 'claude_referrer';
+              if (refHost.includes('zhihu')) return 'zhihu_referrer';
+              if (refHost.includes('juejin')) return 'juejin_referrer';
+              if (refHost.includes('csdn')) return 'csdn_referrer';
+              if (refHost.includes('weixin') || refHost.includes('wechat')) return 'wechat_referrer';
+              if (refHost.includes('google')) return 'google_referrer';
+              if (refHost.includes('baidu')) return 'baidu_referrer';
+              return refHost;
+            };
+
+            let attributionInitialized = false;
+            const getAttributionPayload = () => {
+              const firstCapture = !attributionInitialized;
+              attributionInitialized = true;
+              const params = new URLSearchParams(window.location.search);
+              const current = {};
+              UTM_KEYS.forEach((key) => {
+                const value = params.get(key);
+                if (value) current[key] = value;
+              });
+
+              const referrerHost = getReferrerHost();
+              const currentHost = window.location.hostname.replace(/^www\./, '');
+              const sourceHint = inferSourceHint();
+              const hasExternalReferrer = Boolean(referrerHost && referrerHost !== currentHost);
+
+              let stored = {};
+              try {
+                stored = JSON.parse(sessionStorage.getItem('xbstack_attribution') || '{}');
+              } catch (err) {
+                stored = {};
+              }
+
+              if (Object.keys(current).length) {
+                stored = {
+                  ...current,
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: current.utm_source ? `utm:${current.utm_source}` : sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              } else if (hasExternalReferrer && (!stored.captured_at || (firstCapture && stored.referrer_host !== referrerHost))) {
+                // Preserve first-touch referral attribution even when the platform strips UTM parameters.
+                stored = {
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              }
+
+              if (stored.captured_at) {
+                try {
+                  sessionStorage.setItem('xbstack_attribution', JSON.stringify(stored));
+                } catch (err) {}
+              }
+
+              return {
+                utm_source: stored.utm_source || '',
+                utm_medium: stored.utm_medium || '',
+                utm_campaign: stored.utm_campaign || '',
+                utm_id: stored.utm_id || '',
+                utm_term: stored.utm_term || '',
+                utm_content: stored.utm_content || '',
+                attribution_landing_page: stored.landing_page || '',
+                referrer_host: stored.referrer_host || referrerHost,
+                source_hint: stored.source_hint || (stored.utm_source ? `utm:${stored.utm_source}` : sourceHint),
+              };
+            };
+
+            const getAnalyticsPageContext = () => {
+              const url = new URL(window.location.href);
+              const isCompoundCalculator = [
+                '/tools/compound-calculator/',
+                '/en/tools/compound-calculator/',
+              ].includes(url.pathname);
+
+              if (isCompoundCalculator) {
+                ['scenario', 'principal', 'monthly', 'rate', 'years', 'volatility', 'inflation', 'm2_drag', 'target', 'compare_rate'].forEach((key) => {
+                  url.searchParams.delete(key);
+                });
+              }
+
+              return {
+                pagePath: url.pathname,
+                pageLocation: url.href,
+                pageSearch: url.search,
+              };
+            };
+
+            window.xbTrackEvent = (eventName, payload = {}) => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !eventName ||
+                !window.__ga4_tracking_started ||
+                !window.__ga4_human_verified
+              ) return;
+              const analyticsPage = getAnalyticsPageContext();
+              window.gtag('event', eventName, {
+                transport_type: 'beacon',
+                page_path: analyticsPage.pagePath,
+                page_title: document.title || '',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+                ...payload,
+              });
+            };
+
+            window.sendGA4PageView = () => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !window.__ga4_tracking_started
+              ) return;
+
+              const analyticsPage = getAnalyticsPageContext();
+              const pageLocation = analyticsPage.pageLocation;
+              const pageTitle = document.title || '';
+              const pageKey = `${pageLocation}|${pageTitle}`;
+
+              if (pageKey === window.__lastGA4PageKey) return;
+              const pageReferrer = window.__lastGA4PageLocation;
+              window.__lastGA4PageKey = pageKey;
+              window.__lastGA4PageLocation = pageLocation;
+              window.__scroll50Reported = false;
+              window.__scroll90Reported = false;
+
+              window.gtag('event', 'page_view', {
+                page_title: pageTitle,
+                page_location: pageLocation,
+                page_path: analyticsPage.pagePath,
+                page_search: analyticsPage.pageSearch,
+                page_referrer: pageReferrer,
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+              });
+            };
+
+            window.initGA4Tracking = () => {
+              if (typeof window.gtag !== 'function') return;
+              if (window.__ga4_events_bound) return;
+              window.__ga4_events_bound = true;
+
+              // 1. 页面滚动深度上报
+              const handleScroll = (event) => {
+                if (!event?.isTrusted || !window.__ga4_human_verified) return;
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (scrollHeight <= 0) return;
+                const progress = (scrollTop / scrollHeight) * 100;
+
+                if (progress >= 50 && !window.__scroll50Reported) {
+                  window.xbTrackEvent('scroll_50', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll50Reported = true;
+                }
+                if (progress >= 90 && !window.__scroll90Reported) {
+                  window.xbTrackEvent('scroll_90', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll90Reported = true;
+                }
+              };
+
+              window.addEventListener('scroll', handleScroll, { passive: true });
+
+              // 2. 完整链接与按钮点击上报。link_click 是统一事实表，旧事件继续保留用于历史对比。
+              const inferLinkArea = (target) => {
+                const explicitArea = target.closest('[data-analytics-area]')?.getAttribute('data-analytics-area');
+                if (explicitArea) return explicitArea.slice(0, 60);
+                if (target.closest('header, nav, [role="navigation"]')) return 'navigation';
+                if (target.closest('footer')) return 'footer';
+                if (target.closest('[data-related-link], [data-related-reading], [data-analytics-area="related_content"]')) return 'related_content';
+                if (target.closest('[class*="related"], [class*="recommend"], [class*="next-reading"]')) return 'related_content';
+                if (target.closest('[class*="sidebar"], aside')) return 'sidebar';
+                if (target.closest('.markdown-content, article')) return 'article_body';
+                if (target.closest('[class*="card"], [class*="grid"]')) return 'content_card';
+                return 'page_other';
+              };
+
+              const classifyLink = (target, url, linkArea) => {
+                const rawHref = String(target.getAttribute('href') || '');
+                const protocol = String(url.protocol || '').toLowerCase();
+                const path = String(url.pathname || '/');
+                const logicalPath = path.replace(/^\/en(?=\/|$)/, '') || '/';
+                const host = String(url.hostname || '').replace(/^www\./, '').toLowerCase();
+                const isHttp = protocol === 'http:' || protocol === 'https:';
+                const isExternal = isHttp && url.origin !== window.location.origin;
+                const isDownload =
+                  target.hasAttribute('download') ||
+                  /\.(pdf|zip|gz|tar|csv|xlsx?|docx?|pptx?|json|ya?ml|mp3|mp4|mov|webm)(?:$|[?#])/i.test(rawHref);
+
+                if (protocol === 'mailto:' || protocol === 'tel:') return 'contact';
+                if (isDownload) return 'download';
+                if (isExternal && host === 'github.com') return 'github';
+                if (isExternal) return 'external';
+                if (logicalPath.startsWith('/go/')) return 'affiliate';
+                if (logicalPath.startsWith('/tools/') || logicalPath.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
+                if (logicalPath.startsWith('/newsletter/')) return 'newsletter';
+                if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
+                if (linkArea === 'related_content') return 'related_article';
+                if (linkArea === 'article_body') return 'internal_article';
+                return 'internal';
+              };
+
+              const handleClick = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const target = e.target.closest('a,button');
+                if (!target) return;
+
+                const label = (target.getAttribute('aria-label') || target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+                if (target.tagName === 'BUTTON') {
+                  window.xbTrackEvent('click_button', {
+                    event_category: 'engagement',
+                    event_label: label,
+                    link_area: inferLinkArea(target),
+                    link_position: inferLinkArea(target),
+                    source_page_path: window.location.pathname,
+                  });
+                  return;
+                }
+
+                const rawHref = String(target.getAttribute('href') || '').trim();
+                if (!rawHref || rawHref.toLowerCase().startsWith('javascript:')) return;
+
+                try {
+                  const url = new URL(rawHref, window.location.href);
+                  const linkArea = inferLinkArea(target);
+                  const linkType = classifyLink(target, url, linkArea);
+                  const isExternalHttp =
+                    (url.protocol === 'http:' || url.protocol === 'https:') &&
+                    url.origin !== window.location.origin;
+                  const payload = {
+                    event_category:
+                      ['affiliate', 'tool', 'newsletter'].includes(linkType)
+                        ? 'conversion'
+                        : isExternalHttp
+                          ? 'outbound'
+                          : 'navigation',
+                    event_label: url.href,
+                    link_text: label,
+                    link_url: url.href,
+                    link_domain: url.hostname.replace(/^www\./, ''),
+                    link_id: target.id || '',
+                    link_classes: String(target.className || '').slice(0, 120),
+                    outbound: isExternalHttp,
+                    link_type: linkType,
+                    link_area: linkArea,
+                    link_position: String(target.closest('[data-related-slot]')?.getAttribute('data-related-slot') || linkArea).slice(0, 60),
+                    link_context: String(target.getAttribute('data-related-reason') || target.closest('[data-related-reason]')?.getAttribute('data-related-reason') || '').slice(0, 100),
+                    source_page_path: window.location.pathname,
+                    target_page_path: url.pathname || '',
+                  };
+
+                  // 所有真实链接统一进入 link_click，运营报表以该事件为准。
+                  window.xbTrackEvent('link_click', payload);
+
+                  if (linkType === 'external' || linkType === 'github') {
+                    window.xbTrackEvent('click_external', payload);
+                  }
+                  if (linkType === 'github') {
+                    window.xbTrackEvent('github_click', payload);
+                  }
+                  if (linkType === 'download') {
+                    window.xbTrackEvent('download_click', payload);
+                  }
+                  if (linkType === 'affiliate') {
+                    window.xbTrackEvent('affiliate_click', {
+                      ...payload,
+                      affiliate_slug: url.pathname.replace(/^\/go\//, '').replace(/\/$/, ''),
+                    });
+                  }
+                  if (linkType === 'tool') {
+                    window.xbTrackEvent('click_tool', payload);
+                  }
+                  if (linkType === 'newsletter') {
+                    window.xbTrackEvent('newsletter_click', payload);
+                  }
+                  if (linkType === 'related_article') {
+                    window.xbTrackEvent('related_article_click', payload);
+                  }
+                  if (['internal', 'internal_article', 'related_article', 'anchor'].includes(linkType)) {
+                    window.xbTrackEvent('internal_link_click', payload);
+                  }
+                  if (
+                    !isExternalHttp &&
+                    ['/ai/', '/newsletter/', '/search/', '/life/', '/investing/'].some((prefix) => url.pathname.replace(/^\/en(?=\/|$)/, '').startsWith(prefix))
+                  ) {
+                    window.xbTrackEvent('click_internal_entry', payload);
+                  }
+                } catch (err) {}
+              };
+
+              const handleSubmit = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                const action = form.getAttribute('action') || '';
+                const formType = form.getAttribute('data-analytics-form') || '';
+                const formData = new FormData(form);
+                const searchTerm = String(formData.get('q') || '').trim();
+
+                if (action.includes('/search') || formType === 'site-search') {
+                  window.xbTrackEvent('view_search_results', {
+                    event_category: 'site_search',
+                    search_term: searchTerm,
+                  });
+                }
+
+                if (action.includes('buttondown.email') || formType === 'newsletter') {
+                  const provider = action.includes('buttondown.email') ? 'buttondown' : 'xbstack_api';
+                  window.xbTrackEvent('newsletter_subscribe_attempt', {
+                    event_category: 'conversion',
+                    event_label: window.location.pathname,
+                    newsletter_provider: provider,
+                  });
+                  // The form posts to an external provider. A submit event does not
+                  // establish provider acceptance or email double opt-in.
+                  // Keep conversion success unreported until a verifiable
+                  // provider callback/webhook confirms it.
+                }
+              };
+
+              document.addEventListener('click', handleClick);
+              document.addEventListener('submit', handleSubmit, true);
+            };
+
+            // 原始访问先进入 GA4，再通过 traffic_verification 区分未验证访问与真人互动。
+            // 这样既保留完整 page_view / session_start 基线，也能在报表层排除低质量流量。
+            window.loadGA4Client = () => {
+              if (window.__ga4_client_loaded) return;
+              window.__ga4_client_loaded = true;
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function() {
+                window.dataLayer.push(arguments);
+              };
+
+              const ga4Script = document.createElement('script');
+              ga4Script.async = true;
+              ga4Script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`;
+              document.head.appendChild(ga4Script);
+
+              window.gtag('js', new Date());
+              window.gtag('config', googleAnalyticsId, {
+                send_page_view: false,
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
+              });
+            };
+
+            window.startGA4Tracking = (
+              reason = 'page_load',
+              sessionClass = 'unverified_session',
+              humanVerified = false,
+            ) => {
+              if (window.__ga4_tracking_started) {
+                if (humanVerified && !window.__ga4_human_verified) {
+                  window.verifyGA4Human(reason, sessionClass);
+                }
+                return;
+              }
+              window.__ga4_tracking_start_reason = String(reason || 'page_load').slice(0, 60);
+              window.__ga4_session_class = String(sessionClass || 'unverified_session').slice(0, 40);
+              window.__ga4_human_verified = Boolean(humanVerified);
+              window.__ga4_tracking_started = true;
+              window.loadGA4Client();
+              window.sendGA4PageView();
+              window.initGA4Tracking();
+            };
+
+            window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
+              if (!window.__ga4_tracking_started) {
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
+              }
+              if (window.__ga4_human_verified) return;
+
+              const previousClass = window.__ga4_session_class || 'unverified_session';
+              window.__ga4_human_verified = true;
+              window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
+              window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
+              window.gtag('event', 'traffic_verified', {
+                transport_type: 'beacon',
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+                previous_traffic_verification: previousClass,
+                verification_reason: window.__ga4_tracking_start_reason,
+                page_path: window.location.pathname,
+                page_title: document.title || '',
+              });
+              // Components that defer engagement events until a real interaction can retry now.
+              window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
+            };
+
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
+            });
+
+            let pointerMoveCount = 0;
+            let pointerMoveDistance = 0;
+            let lastPointerX = null;
+            let lastPointerY = null;
+            const handleHumanPointerMove = (event) => {
+              if (
+                window.__ga4_human_verified ||
+                !event?.isTrusted ||
+                event.pointerType === 'touch'
+              ) return;
+              if (lastPointerX !== null && lastPointerY !== null) {
+                pointerMoveDistance += Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY);
+              }
+              lastPointerX = event.clientX;
+              lastPointerY = event.clientY;
+              pointerMoveCount += 1;
+              if (pointerMoveCount >= 3 && pointerMoveDistance >= 120) {
+                window.removeEventListener('pointermove', handleHumanPointerMove);
+                window.verifyGA4Human('interaction:pointermove', 'human_interaction');
+              }
+            };
+            window.addEventListener('pointermove', handleHumanPointerMove, { passive: true });
+
+            // 放宽采集：所有可见前台页面都记录原始访问；真人互动后再升级质量标签。
+            const startVisiblePageTracking = () => {
+              if (
+                window.__ga4_tracking_started ||
+                window.__ga4_requires_human_interaction ||
+                document.visibilityState !== 'visible'
+              ) return;
+              window.startGA4Tracking('page_load:visible_800ms', 'unverified_session', false);
+            };
+            window.setTimeout(startVisiblePageTracking, 800);
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') window.setTimeout(startVisiblePageTracking, 800);
+            });
+
+            document.addEventListener("astro:page-load", () => {
+              if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+              if (window.__ga4_tracking_started) {
+                window.sendGA4PageView();
+                window.initGA4Tracking();
+              }
+            });
+          } else {
+            // View Transitions 切换页面时先清理内部 UTM，再触发新页面上报。
+            if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+            if (window.__ga4_tracking_started && typeof window.sendGA4PageView === 'function') {
+              window.sendGA4PageView();
+            }
+          }
+        })();</script><script data-baidu-id="c7bfaf645bfc8974405a85c2a55573a0">
+          const baiduId = document.currentScript?.dataset.baiduId || '';
+          if (!window.__baidu_analytics_initialized) {
+            window._hmt = window._hmt || [];
+            window.__baidu_analytics_initialized = true;
+            window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+
+            const loadBaiduAnalytics = () => {
+              if (window.__baidu_script_loaded || !baiduId) return;
+              window.__baidu_script_loaded = true;
+              const hm = document.createElement('script');
+              hm.async = true;
+              hm.src = "https://hm.baidu.com/hm.js?" + baiduId;
+              document.head.appendChild(hm);
+              window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+            };
+
+            // 百度统计不是首屏渲染依赖：首次交互时加载，若用户未交互则 12 秒后加载。
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((eventName) => {
+              window.addEventListener(eventName, loadBaiduAnalytics, { once: true, passive: true });
+            });
+            window.setTimeout(loadBaiduAnalytics, 12000);
+
+            document.addEventListener('astro:page-load', () => {
+              const pageKey = window.location.pathname + window.location.search;
+              if (!window.__baidu_script_loaded || pageKey === window.__lastBaiduPageKey) return;
+              window.__lastBaiduPageKey = pageKey;
+              window._hmt.push(['_trackPageview', pageKey]);
+            });
+          }
+        </script><link rel="stylesheet" href="/_astro/archive.m6LIW6ov.css">
+<style>.financial-disclaimer[data-astro-cid-qg2yevcq]{box-shadow:0 4px 20px -5px #f973161a}.xb-source-card[data-astro-cid-m7zhpdos]{margin-top:34px;padding:18px 20px;border:1px solid var(--xb-line);border-radius:12px;background:var(--xb-surface-soft);color:var(--xb-text);font-size:12px;line-height:1.7}.xb-source-brand[data-astro-cid-m7zhpdos]{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--xb-text)}.xb-source-name[data-astro-cid-m7zhpdos]{font-weight:760;font-size:14px;color:var(--xb-ink)}.xb-source-slogan[data-astro-cid-m7zhpdos]{font-size:11px;color:var(--xb-text)}.xb-source-description[data-astro-cid-m7zhpdos]{margin:7px 0 9px;color:var(--xb-text)}.xb-source-original[data-astro-cid-m7zhpdos]{margin:0;display:flex;gap:6px;flex-wrap:wrap;color:var(--xb-ink)}.xb-source-original[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.xb-source-actions[data-astro-cid-m7zhpdos]{margin-top:11px;display:flex;gap:12px;flex-wrap:wrap}.xb-source-actions[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);font-weight:650;text-decoration:underline;text-underline-offset:3px}.xb-source-card[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]:focus-visible{outline:2px solid var(--xb-blue);outline-offset:3px}.xb-article-grid.xb-article-v21{width:min(calc(100% - 40px),1180px);grid-template-columns:minmax(0,760px) 228px;gap:54px;justify-content:center}.xb-article-v21 .xb-article-paper{padding:36px 40px 40px}.xb-article-v21 .xb-article-side{top:126px}.xb-article-v21 .xb-article-panel{padding:17px;border-radius:10px}.xb-article-v21 .xb-article-panel__title{font-size:12px;margin-bottom:10px;letter-spacing:0;font-weight:760}.xb-v21-toc{display:flex;flex-direction:column;gap:0}.xb-v21-toc a,.xb-v21-toc button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 0;border-bottom:1px solid var(--xb-line);font-size:13px;line-height:1.5;color:var(--xb-text)}.xb-v21-toc a:hover,.xb-v21-toc button:hover{color:var(--xb-blue)}.xb-v21-toc .xb-v21-toc-nested{padding-left:12px;font-size:12px}.xb-v21-evidence[data-astro-cid-ce2bgkb3]{margin:0 0 24px;border-block:1px solid var(--xb-line);padding:12px 0}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--xb-muted);cursor:pointer}.xb-v21-evidence[data-astro-cid-ce2bgkb3] strong[data-astro-cid-ce2bgkb3]{font-size:13px;color:var(--xb-ink)}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]>span[data-astro-cid-ce2bgkb3]:last-child{margin-left:auto;color:var(--xb-blue)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3]{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--xb-line)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3] a[data-astro-cid-ce2bgkb3]{font-size:12px;line-height:1.5;color:var(--xb-blue)}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:none;border:1px solid var(--xb-line);border-radius:10px;margin:0 0 24px;padding:13px 16px;font-size:14px}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;justify-content:space-between;cursor:pointer;font-weight:700}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] nav[data-astro-cid-ce2bgkb3]{display:grid;gap:12px;padding-top:18px;color:var(--xb-text)}@media(max-width:1060px){.xb-article-grid.xb-article-v21{width:min(calc(100% - 32px),820px);display:block}.xb-article-grid.xb-article-v21>.xb-article-side{display:none}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:block}}@media(max-width:640px){.xb-article-v21 .xb-article-paper{padding:24px 18px 30px}}
+</style>
+<link rel="stylesheet" href="/_astro/_slug_.CoqtapaZ.css">
+<link rel="stylesheet" href="/_astro/_slug_.QFd94UQU.css">
+<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.CqZePd56.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
+  (() => {
+    const bindBackground = () => {
+      const root = document.documentElement;
+      const background = document.getElementById('app-background-image');
+      if (!background || background.dataset.themeObserverBound === 'true') return;
+
+      const applyBackground = () => {
+        const source = root.classList.contains('dark') ? background.dataset.night : background.dataset.day;
+        if (!source) return;
+        const nextValue = `url("${source}")`;
+        if (background.style.backgroundImage !== nextValue) {
+          background.style.backgroundImage = nextValue;
+        }
+      };
+
+      applyBackground();
+      const observer = new MutationObserver(applyBackground);
+      observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+      background.dataset.themeObserverBound = 'true';
+    };
+
+    bindBackground();
+    document.addEventListener('astro:page-load', bindBackground);
+  })();
+</script> <header id="site-header" class="sticky top-0 z-[500] border-b border-[var(--xb-line)] bg-[color:var(--xb-bg)]/95 backdrop-blur-xl"> <div class="xb-shell flex min-h-[66px] items-center gap-7"> <a href="/" class="flex shrink-0 items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]" aria-label="XBSTACK Home"> <span class="xb-brand-logo" data-xbstack-logo-motion="load" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <nav id="primary-navigation" class="hidden items-center gap-1 lg:flex" aria-label="主导航" data-active-menu-index="0"> <a href="/ai/" data-primary-nav-index="0" data-has-secondary="true" aria-current="page" aria-controls="secondary-preview-menu-0" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors bg-blue-500/[0.06] text-blue-600 dark:text-blue-400"> AI <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/products/" data-primary-nav-index="1" data-has-secondary="true" aria-controls="secondary-preview-menu-1" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Products <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/horizon/" data-primary-nav-index="2" data-has-secondary="true" aria-controls="secondary-preview-menu-2" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Insights <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/life/" data-primary-nav-index="3" data-has-secondary="true" aria-controls="secondary-preview-menu-3" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Lens <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/about/" data-primary-nav-index="4" data-has-secondary="false" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> About  </a> </nav> <div class="ml-auto flex items-center gap-2"> <a id="global-search-trigger" data-xbstack-search-trigger href="/search/" aria-label="打开站内搜索" class="hidden h-9 min-w-[190px] items-center gap-2 rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] px-3 text-left text-[11px] text-[var(--xb-muted)] transition-colors hover:border-blue-400 md:flex"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="shrink-0" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> <span class="truncate">搜索文章、工具、主题…</span> <kbd class="ml-auto rounded border border-[var(--xb-line)] px-1.5 py-0.5 text-[9px] text-[var(--xb-faint)]">⌘K</kbd> </a> <div class="hidden sm:block"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <details class="language-switcher-details relative" data-language-switcher-details data-astro-cid-iemtoba4> <summary class="language-switcher-summary flex h-10 min-w-[88px] cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-slate-200/60 bg-white/50 px-3 text-[12px] font-bold text-slate-600 shadow-sm backdrop-blur-md transition-all hover:border-blue-300 hover:bg-blue-50/80 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-400 dark:focus-visible:ring-offset-slate-950" aria-label="选择语言" title="选择语言" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span class="whitespace-nowrap" data-astro-cid-iemtoba4>中文</span> <svg aria-hidden="true" viewBox="0 0 20 20" class="language-chevron h-3 w-3 flex-none text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-iemtoba4> <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </summary> <div class="language-switcher-menu absolute right-0 top-[calc(100%+0.65rem)] z-[520] w-44 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-[0_18px_50px_-18px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1020]/95" role="menu" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="px-3 pb-1.5 pt-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500" data-astro-cid-iemtoba4> 语言 </div> <a href="/ai/mcp-server-package-admission-security/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" role="menuitemradio" aria-checked="true" title="当前语言：中文" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors cursor-default bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" data-astro-cid-iemtoba4> <path d="m4.5 10 3.2 3.2 7.8-7.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </span> <span class="flex-1" data-astro-cid-iemtoba4>中文</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>ZH</span> </a><a href="/en/ai/mcp-server-package-admission-security/" data-language-choice="en" data-language-current="false" data-language-available="true" role="menuitemradio" aria-checked="false" title="Switch to the English version" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors text-slate-600 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <span class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700" data-astro-cid-iemtoba4></span> </span> <span class="flex-1" data-astro-cid-iemtoba4>English</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>EN</span> </a> </div> </details> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="relative flex items-center justify-center w-full h-full"> <input class="sr-only" id="theme-switcher" data-theme-switcher type="checkbox"> <label class="flex items-center justify-center cursor-pointer w-full h-full group/theme" for="theme-switcher" aria-label="切换主题">  <svg class="w-5 h-5 transition-all duration-500 scale-100 dark:scale-0 opacity-100 dark:opacity-0 absolute text-orange-500 group-hover/theme:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg>  <svg class="w-5 h-5 transition-all duration-500 scale-0 dark:scale-100 opacity-0 dark:opacity-100 absolute text-sky-400 group-hover/theme:-rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </label> </div> <script>
+  // 立即执行以防止闪烁
+  (function() {
+    const theme = localStorage.getItem("theme");
+    const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  })();
+
+  // 页面加载和切换后的初始化逻辑
+  function initTheme() {
+    const themeSwitchers = document.querySelectorAll("[data-theme-switcher]");
+    const isDark = document.documentElement.classList.contains("dark");
+
+    const favicon = document.getElementById("xbstack-favicon");
+    if (favicon) {
+      favicon.setAttribute(
+        "href",
+        isDark
+          ? "/favicon/logo-dark.svg"
+          : "/favicon/logo-light.svg",
+      );
+    }
+
+    // 同步所有切换按钮的状态
+    themeSwitchers.forEach((el) => {
+      el.checked = isDark;
+      
+      // 移除旧的监听器（如果存在），防止重复绑定
+      // 由于是匿名函数难以移除，我们采用 cloneNode 或者简单的标志位
+      // Astro 的 View Transitions 会重新运行脚本，所以只需确保不累积
+      // 最简单的方式是直接覆盖 onclick 或 onchange，但这里用 addEventListener
+      // 我们可以给元素加个标记
+      if (el.dataset.initialized) return;
+      
+      el.addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        if (checked) {
+          document.documentElement.classList.add("dark");
+          localStorage.setItem("theme", "dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+          localStorage.setItem("theme", "light");
+        }
+
+        const favicon = document.getElementById("xbstack-favicon");
+        if (favicon) {
+          favicon.setAttribute(
+            "href",
+            checked
+              ? "/favicon/logo-dark.svg"
+              : "/favicon/logo-light.svg",
+          );
+        }
+        
+        // 同步其他可能存在的切换按钮（例如移动端和桌面端各有一个）
+        document.querySelectorAll("[data-theme-switcher]").forEach(other => {
+            if (other !== el) other.checked = checked;
+        });
+      });
+      
+      el.dataset.initialized = "true";
+    });
+  }
+
+  // 绑定事件
+  document.addEventListener("DOMContentLoaded", initTheme);
+  document.addEventListener("astro:page-load", initTheme);
+  document.addEventListener("astro:after-swap", initTheme);
+</script> </div> <button id="mobile-menu-trigger" type="button" aria-label="打开导航菜单" aria-controls="mobile-menu" aria-expanded="false" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] text-[var(--xb-text)] lg:hidden"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z"></path></svg></button> </div> </div> <div id="desktop-secondary-navigation"> <div class="xb-shell min-h-[45px] overflow-x-auto"> <nav class="flex min-w-max items-center gap-1 py-2" aria-label="AI 二级导航"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav> </div> </div> <div id="desktop-secondary-preview" data-visible="false" aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[66px] z-30 hidden bg-[color:var(--xb-bg)] shadow-lg lg:block"> <div class="xb-shell min-h-[45px] overflow-x-auto pointer-events-none"> <nav id="secondary-preview-menu-0" data-secondary-preview-index="0" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="AI 二级导航预览"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav><nav id="secondary-preview-menu-1" data-secondary-preview-index="1" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Products 二级导航预览"> <a href="/products/lunest/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> SleepAnew </a><a href="/products/recalia/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> OwnRAG </a><a href="/tools/ai-finance/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> AI Finance </a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP Inspector </a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Readiness </a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Security </a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Compound Calculator </a><a href="/tools/utm-builder/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> UTM Builder </a> </nav><nav id="secondary-preview-menu-2" data-secondary-preview-index="2" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Insights 二级导航预览"> <a href="/investing/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Investing </a><a href="/horizon/reading/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Reading </a><a href="/investing/thoughts/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Thinking </a> </nav><nav id="secondary-preview-menu-3" data-secondary-preview-index="3" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Lens 二级导航预览"> <a href="/life/hiking/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Outdoor </a><a href="/life/road-trip/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Travel </a><a href="/life/photo/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Photography </a><a href="/life/gear/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Gear </a> </nav> </div> </div> <div id="mobile-menu" class="invisible fixed inset-0 z-[600] pointer-events-none"> <div id="mobile-menu-overlay" class="absolute inset-0 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity"></div> <aside id="mobile-menu-panel" class="absolute right-0 top-0 flex h-full w-[300px] translate-x-full flex-col border-l border-[var(--xb-line)] bg-[var(--xb-surface)] transition-transform"> <div class="flex h-16 items-center justify-between border-b border-[var(--xb-line)] px-5"> <strong class="text-sm tracking-tight text-[var(--xb-ink)]">XBSTACK</strong> <button id="mobile-menu-close" type="button" aria-label="关闭导航菜单" class="text-[var(--xb-muted)]"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg></button> </div> <div class="border-b border-[var(--xb-line)] p-4"> <a id="mobile-search-trigger" data-xbstack-search-trigger href="/search/" class="flex h-10 w-full items-center gap-2 rounded-lg border border-[var(--xb-line)] px-3 text-[12px] text-[var(--xb-muted)]"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> 搜索 XBSTACK </a> </div> <nav class="flex flex-1 flex-col gap-2 overflow-y-auto p-4"> <details class="group/mobile" open> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden bg-blue-500/[0.07] text-blue-600 dark:text-blue-400"> <span>AI</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Overview</a> <a href="/ai/agent/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agents</a><a href="/ai/mcp/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP</a><a href="/ai/security/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Security</a><a href="/ai/local-ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Local AI</a><a href="/ai/tools-lab/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Tools Lab</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Products</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/products/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Products Overview</a> <a href="/products/lunest/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">SleepAnew</a><a href="/products/recalia/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">OwnRAG</a><a href="/tools/ai-finance/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Finance</a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP Inspector</a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Readiness</a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Security</a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Compound Calculator</a><a href="/tools/utm-builder/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">UTM Builder</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Insights</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/horizon/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Insights Overview</a> <a href="/investing/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Investing</a><a href="/horizon/reading/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Reading</a><a href="/investing/thoughts/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Thinking</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Lens</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/life/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Lens Overview</a> <a href="/life/hiking/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Outdoor</a><a href="/life/road-trip/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Travel</a><a href="/life/photo/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Photography</a><a href="/life/gear/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Gear</a> </div> </details><a href="/about/" class="block rounded-lg px-4 py-3 text-[15px] font-semibold text-[var(--xb-text)]">About</a> </nav> <div class="border-t border-[var(--xb-line)] p-4 sm:hidden"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex w-full items-center justify-between gap-4" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span data-astro-cid-iemtoba4>语言</span> </div> <div class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5" data-astro-cid-iemtoba4> <a href="/ai/mcp-server-package-admission-security/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" title="当前语言：中文" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all cursor-default bg-white text-blue-600 shadow-sm dark:bg-blue-500/15 dark:text-blue-400" data-astro-cid-iemtoba4> 中文 </a><a href="/en/ai/mcp-server-package-admission-security/" data-language-choice="en" data-language-current="false" data-language-available="true" title="Switch to the English version" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400" data-astro-cid-iemtoba4> English </a> </div> </div> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> </aside> </div> <script>
+    if (!window.__xbstackSearchShortcutReady) {
+      window.__xbstackSearchShortcutReady = true;
+      window.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.isContentEditable;
+        const isCommandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+        const isSlash = event.key === '/' && !isTyping;
+        if (!isCommandK && !isSlash) return;
+        event.preventDefault();
+        window.location.href = window.location.pathname.startsWith('/en/') ? '/en/search/' : '/search/';
+      });
+    }
+
+    const bindHeader = () => {
+      const header = document.getElementById('site-header');
+      const trigger = document.getElementById('mobile-menu-trigger');
+      const close = document.getElementById('mobile-menu-close');
+      const menu = document.getElementById('mobile-menu');
+      const overlay = document.getElementById('mobile-menu-overlay');
+      const panel = document.getElementById('mobile-menu-panel');
+      const primaryNavigation = document.getElementById('primary-navigation');
+      const persistentSecondaryNavigation = document.getElementById('desktop-secondary-navigation');
+      const secondaryPreview = document.getElementById('desktop-secondary-preview');
+      const primaryLinks = Array.from(primaryNavigation?.querySelectorAll('[data-primary-nav-index]') || []);
+      const previewMenus = Array.from(secondaryPreview?.querySelectorAll('[data-secondary-preview-index]') || []);
+      const activeMenuIndex = Number(primaryNavigation?.dataset.activeMenuIndex ?? '-1');
+
+      const hideSecondaryPreview = () => {
+        if (!secondaryPreview) return;
+        previewMenus.forEach((item) => {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+        });
+        secondaryPreview.dataset.visible = 'false';
+        secondaryPreview.setAttribute('aria-hidden', 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.remove('invisible', 'pointer-events-none');
+          persistentSecondaryNavigation.setAttribute('aria-hidden', 'false');
+        }
+      };
+
+      const showSecondaryPreview = (index) => {
+        if (!secondaryPreview || index === activeMenuIndex) {
+          hideSecondaryPreview();
+          return;
+        }
+        const target = previewMenus.find((item) => Number(item.dataset.secondaryPreviewIndex) === index);
+        previewMenus.forEach((item) => {
+          const visible = item === target;
+          item.classList.toggle('hidden', !visible);
+          item.classList.toggle('flex', visible);
+        });
+        secondaryPreview.dataset.visible = target ? 'true' : 'false';
+        secondaryPreview.setAttribute('aria-hidden', target ? 'false' : 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.toggle('invisible', Boolean(target));
+          persistentSecondaryNavigation.classList.toggle('pointer-events-none', Boolean(target));
+          persistentSecondaryNavigation.setAttribute('aria-hidden', target ? 'true' : 'false');
+        }
+      };
+
+      primaryLinks.forEach((link) => {
+        if (link.dataset.secondaryPreviewBound === '1') return;
+        link.dataset.secondaryPreviewBound = '1';
+        const index = Number(link.dataset.primaryNavIndex);
+        const preview = () => {
+          if (link.dataset.hasSecondary === 'true') showSecondaryPreview(index);
+          else hideSecondaryPreview();
+        };
+        link.addEventListener('mouseenter', preview);
+        link.addEventListener('focus', preview);
+      });
+
+      if (header && header.dataset.secondaryRestoreBound !== '1') {
+        header.dataset.secondaryRestoreBound = '1';
+        header.addEventListener('mouseleave', hideSecondaryPreview);
+        header.addEventListener('focusout', () => {
+          requestAnimationFrame(() => {
+            if (!header.contains(document.activeElement)) hideSecondaryPreview();
+          });
+        });
+        header.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') hideSecondaryPreview();
+        });
+      }
+
+      hideSecondaryPreview();
+
+      const setOpen = (open) => {
+        if (!menu || !overlay || !panel) return;
+        trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          menu.classList.remove('invisible', 'pointer-events-none');
+          overlay.classList.add('opacity-100');
+          panel.classList.remove('translate-x-full');
+          document.body.style.overflow = 'hidden';
+        } else {
+          overlay.classList.remove('opacity-100');
+          panel.classList.add('translate-x-full');
+          document.body.style.overflow = '';
+          setTimeout(() => menu.classList.add('invisible', 'pointer-events-none'), 220);
+        }
+      };
+      if (trigger && trigger.dataset.mobileMenuBound !== '1') {
+        trigger.dataset.mobileMenuBound = '1';
+        trigger.addEventListener('click', () => setOpen(true));
+      }
+      if (close && close.dataset.mobileMenuBound !== '1') {
+        close.dataset.mobileMenuBound = '1';
+        close.addEventListener('click', () => setOpen(false));
+      }
+      if (overlay && overlay.dataset.mobileMenuBound !== '1') {
+        overlay.dataset.mobileMenuBound = '1';
+        overlay.addEventListener('click', () => setOpen(false));
+      }
+    };
+    const bindBrandLogoMotion = () => {
+      const logos = document.querySelectorAll('[data-xbstack-logo-motion]');
+      logos.forEach((logo) => {
+        if (logo.dataset.logoMotionBound === '1') return;
+        logo.dataset.logoMotionBound = '1';
+
+        const play = () => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          requestAnimationFrame(() => logo.classList.add('is-animating'));
+        };
+
+        if (logo.dataset.xbstackLogoMotion === 'view' && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            play();
+          }, { threshold: 0.35 });
+          observer.observe(logo);
+        } else {
+          play();
+        }
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindBrandLogoMotion, { once: true });
+    } else {
+      bindBrandLogoMotion();
+    }
+    document.addEventListener('astro:page-load', bindHeader);
+    document.addEventListener('astro:page-load', bindBrandLogoMotion);
+    bindHeader();
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/mcp/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">MCP 协议与工程实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">MCP 供应链安全深度研究：86项实验观察揭示签名、启动准入与运行时权限边界</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">XBSTACK 12月14日公开 MCP 软件供应链安全研究：86项有界观察，验证清单验签、pip 哈希、stdio 启动、工具授权撤销及有限资源隔离，保留4项异常。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-12-15</span><span>30 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>14 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://github.com/54yyyu/zotero-mcp/issues/955" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://github.com/advisories/GHSA-997x-r2vh-w8r5" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://safedep.io/blog/zotero-mcp-server-pypi-compromise" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>safedep.io ↗</a><a href="https://socket.dev/blog/zotero-mcp-compromise" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>socket.dev ↗</a><a href="https://docs.pypi.org/attestations/security-model/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>docs.pypi.org ↗</a><a href="https://docs.npmjs.com/generating-provenance-statements/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>docs.npmjs.com ↗</a><a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>modelcontextprotocol.io ↗</a><a href="https://pip.pypa.io/en/stable/topics/secure-installs/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>pip.pypa.io ↗</a><a href="https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>cheatsheetseries.owasp.org ↗</a><a href="https://github.com/OWASP/MCP-Security-Testing-Guide/blob/main/03.%20MCP%20Threats%20and%20Attack%20Patterns/3.13-supply-chain.md" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>modelcontextprotocol.io ↗</a><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>modelcontextprotocol.io ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/mcp/" data-astro-cid-ce2bgkb3>所属专题：MCP 协议与工程实践 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#一从-zotero-mcp-事件到独立研究发布链和启动边界" data-astro-cid-ce2bgkb3>一、从 Zotero MCP 事件到独立研究：发布链和启动边界</a><a href="#二六层信任证据必须分别记录" data-astro-cid-ce2bgkb3>二、六层信任证据必须分别记录</a><a href="#三不要让启动命令替代准入流程" data-astro-cid-ce2bgkb3>三、不要让启动命令替代准入流程</a><a href="#mcp-server-安装前安全检查五步准入与运行验收" data-astro-cid-ce2bgkb3>MCP Server 安装前安全检查：五步准入与运行验收</a><a href="#四xbstack-本地验证制品变更是否能被准入门禁挡住" data-astro-cid-ce2bgkb3>四、XBSTACK 本地验证：制品变更是否能被准入门禁挡住</a><a href="#真实验签与包管理器的负向对照" data-astro-cid-ce2bgkb3>真实验签与包管理器的负向对照</a><a href="#真实-mcp-stdio-启动工具发现与撤销16项观察" data-astro-cid-ce2bgkb3>真实 MCP stdio 启动、工具发现与撤销：16项观察</a><a href="#macos-特定权限对照为什么必须有负向控制" data-astro-cid-ce2bgkb3>macOS 特定权限对照：为什么必须有负向控制</a><a href="#真实-host-调用门禁分页清单变化及运行中撤销" data-astro-cid-ce2bgkb3>真实 Host 调用门禁：分页、清单变化及运行中撤销</a><a href="#mcp-与系统权限集成实验工具获准不等于资源获准" data-astro-cid-ce2bgkb3>MCP 与系统权限集成实验：工具获准不等于资源获准</a><a href="#研究增量从单点检查转向可证伪的执行边界" data-astro-cid-ce2bgkb3>研究增量：从单点检查转向可证伪的执行边界</a><a href="#与现有安全测试体系的关系" data-astro-cid-ce2bgkb3>与现有安全测试体系的关系</a><a href="#五生产环境的最小准入记录" data-astro-cid-ce2bgkb3>五、生产环境的最小准入记录</a><a href="#xbstack-建议的独立准入契约四类判断分开" data-astro-cid-ce2bgkb3>XBSTACK 建议的独立准入契约：四类判断分开</a><a href="#最小准入记录与三态判定" data-astro-cid-ce2bgkb3>最小准入记录与三态判定</a><a href="#生产验收四道独立决策不能合并成一个安全分数" data-astro-cid-ce2bgkb3>生产验收：四道独立决策不能合并成一个安全分数</a><a href="#六更新不是自动延续授权" data-astro-cid-ce2bgkb3>六、更新不是自动延续授权</a><a href="#如何复核这组已公开的实验" data-astro-cid-ce2bgkb3>如何复核这组已公开的实验</a><a href="#七结论与下一阶段验证" data-astro-cid-ce2bgkb3>七、结论与下一阶段验证</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/mcp-server-package-admission-security/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / MCP Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">继续按 MCP 生产部署路径读，而不是堆 guide / tutorial</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/mcp/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 MCP 专题 →</a> <a href="/ai/mcp-security-best-practices/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看安全治理清单</a> </div> </div> </aside><blockquote>
+<p>XBSTACK 独立 MCP 软件供应链安全研究 · 实验及研究资产于2026年12月14日公开。76项主要有界检查符合预期，10项独立诊断中4项异常，合计82/86项符合预期。只使用自编无害本地夹具；不代表恶意软件检出率、官方 SDK 一致性或生产沙箱认证。</p>
+</blockquote>
+<p>MCP Server 的签名有效、工具清单已获批准、协议调用正常返回，是否就意味着它可以安全执行？XBSTACK 的三组对照给出了不同层面的反例：</p>
+<ul>
+<li>清单重新签名后验签通过，但替换 wheel 与独立批准的原摘要不匹配；另一组独立 stdio 实验拒绝启动沿用旧审批的替换制品。这不是同一条签名、安装、启动的端到端实验，pip 也仅执行 dry-run。</li>
+<li>工具清单第一页不变，第二页描述变化，完整清单摘要随之改变。Host 的七次拒绝没有向 Server 发送工具调用帧。</li>
+<li>相同制品和清单在两个 MCP 会话中各调用一次相同工具，均正常返回协议响应，但受限会话的三项指定资源操作被拒绝。</li>
+</ul>
+<p>本文以12月14日公开的固定 GitHub 提交及20个逐项回读核验 SHA-256 的研究文件为依据，讨论来源、确切制品、独立审批、运行约束与业务授权如何分别生效，并提出一套有边界的准入契约。Zotero MCP 事件是研究背景，而非本站新发现的漏洞。</p>
+<h2 id="一从-zotero-mcp-事件到独立研究发布链和启动边界">一、从 Zotero MCP 事件到独立研究：发布链和启动边界</h2>
+<p><img src="/assets/uploads/mcp-server-package-admission-security/zh/01-zotero-risk.webp" alt="Zotero MCP 事件边界"></p>
+<p>GPT 解释图：2026年12月15日研究审稿时点快照，“尚未正式发布”仅描述当时状态。事件背景涉及第三方 Zotero MCP，不是 Zotero 官方应用本身。</p>
+<p>2026年12月10日（UTC），SafeDep 披露第三方项目 zotero-mcp-server 的异常发布；维护者12月11日确认其 GitHub 账号被用于未经授权的发布。维护者称怀疑凭据被盗，具体入口仍不应当作完成取证的结论。其声明中的12月10日 UTC 事件窗口对应北京时间12月11日；GitHub 安全公告 GHSA-997x-r2vh-w8r5 明确列出 PyPI 的 0.18.1 为恶意版本，且未列出修补版本。维护者当时称 0.18.0 是最后一个合法版本，0.18.2 未成功发布至 PyPI；MCP Registry 运营者也在该讨论中说明删除包并封锁命名空间。这些均是对应时点和渠道的状态，不是当前全渠道安全保证。容器与 Git 渠道需要独立核对，不能把 PyPI 的版本处置当作全部渠道均已恢复。</p>
+<p>独立研究者 SafeDep 和 Socket 的报告进一步说明，受影响的版本通过原项目发布流程形成，并在 MCP Server 启动环节出现恶意行为。这不是 Zotero 本体被入侵的证据，也不能据此判定所有 MCP 客户端或所有运行平台都已经受害。本站没有处理恶意样本。</p>
+<p>来源：<a href="https://github.com/54yyyu/zotero-mcp/issues/955" rel="nofollow noopener noreferrer" target="_blank">维护者回应</a>、<a href="https://github.com/advisories/GHSA-997x-r2vh-w8r5" rel="nofollow noopener noreferrer" target="_blank">GitHub Advisory</a>、<a href="https://safedep.io/blog/zotero-mcp-server-pypi-compromise" rel="nofollow noopener noreferrer" target="_blank">SafeDep 独立分析</a>、<a href="https://socket.dev/blog/zotero-mcp-compromise" rel="nofollow noopener noreferrer" target="_blank">Socket 独立分析</a>。</p>
+<p>这次事件最值得保留的工程结论是：风险可能发生在第一个协议请求之前。工具列表、用户批准对话框、OAuth Scope 与服务器进程的系统权限不是一套控制机制。</p>
+<h2 id="二六层信任证据必须分别记录">二、六层信任证据必须分别记录</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>控制层</th><th>它回答什么</th><th>它不能回答什么</th></tr></thead><tbody><tr><td>注册与命名</td><td>选中的是否是预期项目与发布渠道</td><td>项目是否永远可信</td></tr><tr><td>来源证明（Provenance）</td><td>制品关联到哪一个身份、源码或构建过程</td><td>该代码是否没有恶意逻辑</td></tr><tr><td>版本与制品摘要</td><td>是否使用审批时记录的字节</td><td>审批时看到的内容是否安全</td></tr><tr><td>独立制品审批</td><td>当前制品是否获准、审批绑定的策略范围和有效期</td><td>运行约束是否真的生效、每次业务调用是否获准</td></tr><tr><td>进程隔离与权限</td><td>程序实际能够接触哪些资源</td><td>工具返回的信息是否可信</td></tr><tr><td>MCP 工具授权与结果审核</td><td>当前业务操作是否获得授权、输出是否符合契约</td><td>已启动的任意代码是否受到系统级限制</td></tr></tbody></table>
+<p>Python Package Index（PyPI）的 Trusted Publishing 使用短期身份凭据降低长期发布令牌风险；PyPI 的<a href="https://docs.pypi.org/attestations/security-model/" rel="nofollow noopener noreferrer" target="_blank">证明安全模型</a>和<a href="https://docs.npmjs.com/generating-provenance-statements/" rel="nofollow noopener noreferrer" target="_blank">npm provenance 文档</a>均明确区分来源证明和代码可信性。发布证明不是病毒扫描，也不是独立代码审查。对来源核验失败的制品，严格组织策略可以暂缓准入；缺少证明本身不等于存在恶意代码。</p>
+<p>MCP 的<a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" rel="nofollow noopener noreferrer" target="_blank">安全最佳实践</a>讨论本地 Server 的安全风险。它可能以启动应用所具备的用户权限运行，MCP Roots、只读工具描述或应用自己的工具白名单不能替代操作系统隔离。相关协议边界可继续阅读本站的<a href="/ai/mcp-protocol-deep-dive/">MCP 协议深入研究</a>和<a href="/ai/mcp-security-best-practices/">MCP Server 安全治理</a>。</p>
+<h2 id="三不要让启动命令替代准入流程">三、不要让启动命令替代准入流程</h2>
+<p>应用商店式的一键添加体验很方便，但开发者应区分“配置已经保存”“软件已经安装”“进程已经运行”和“工具已经被业务批准”。对本地 stdio Server，启动命令包含解释器、参数、环境变量、工作目录与待执行的制品。对远程 HTTP Server，则还需要确认服务身份、权限和数据交付范围。</p>
+<p>在企业和独立产品中，建议把软件获取、验证、人工或策略审批与实际启动拆成不同状态。运行时只引用已经审核的不可变制品，不在每次用户打开客户端时悄悄解析浮动版本。使用固定版本也不够：应记录每个具体平台制品的摘要、依赖树和来源信息。Python 可参考<a href="https://pip.pypa.io/en/stable/topics/secure-installs/" rel="nofollow noopener noreferrer" target="_blank">pip 安全安装</a>的哈希校验与锁定要求；npm 锁文件应随正式构建审阅；容器则应核对镜像 digest 和适用架构，而不只是 latest 标签。</p>
+<p>需要注意：同一版本可以有多个操作系统、架构或发布格式的合法制品，哈希不同并不天然意味着入侵。审批对象必须明确是哪一个制品及其目标平台。摘要也必须来自独立可信的审核记录，而不是由准备启动的制品自行宣布。</p>
+<h3 id="mcp-server-安装前安全检查五步准入与运行验收">MCP Server 安装前安全检查：五步准入与运行验收</h3>
+<p>以下是从候选制品到业务调用的五步审核顺序，不是安全认证标准。</p>
+<ol>
+<li>确认规范项目身份、实际渠道、精确包名、版本与平台架构；未知来源按策略标记待审，不因为名称相似或有知名发布者就自动通过。</li>
+<li>在启动之外解析完整依赖闭包，审核依赖锁文件和每个平台具体制品；软件包来源证明与 SHA-256 分开。容器镜像 digest 不等于浮动标签，多架构索引摘要与具体平台 manifest 摘要也可能不同。</li>
+<li>审查代码、解释器、入口、参数、环境变量名称、文件范围和网络目的地；独立制品审批记录应由可信控制面保护，不能由候选制品自报哈希决定。</li>
+<li>启动前校验制品、审批及策略的可执行性。缺失或未核验证据为 HOLD；过期、撤销、明确不匹配为 DENY。两者均不启动。仅当可信启动器能在不可信代码执行之前施加预定隔离时才允许受控启动；环境变量白名单并非文件或网络隔离。</li>
+<li>受控启动后核验实际策略与资源边界，完成协议协商及初始化通知，再完整分页发现 tools/list；单独审查工具清单及业务授权。运行验收未通过不得开放业务调用，清单或策略变化不得沿用旧批准。</li>
+</ol>
+<p>以上适用于本地 stdio。远程 Streamable HTTP Server 的真实执行代码不由本地安装包摘要证明，其服务身份、会话及授权应另外验证。</p>
+<h2 id="四xbstack-本地验证制品变更是否能被准入门禁挡住">四、XBSTACK 本地验证：制品变更是否能被准入门禁挡住</h2>
+<p>实验于2026年12月14日在 Darwin ARM64、Python 3.11.15 实际运行。我们构建两份纯文本无害样本 A 与 B，记录审核样本 A 的 SHA-256、包名、版本、预期发布者和独立审批编号。模拟来源证明是否通过只是输入布尔值，并没有接入 PyPI、npm、Sigstore 或真实签名校验器。八项测试只验证准入判定逻辑。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>测试输入</th><th>预期</th><th>实际</th></tr></thead><tbody><tr><td>审核制品、版本与身份一致</td><td>允许</td><td>允许</td></tr><tr><td>同版本但内容改变</td><td>拒绝</td><td>拒绝</td></tr><tr><td>版本变化</td><td>拒绝</td><td>拒绝</td></tr><tr><td>发布者变化</td><td>拒绝</td><td>拒绝</td></tr><tr><td>来源验证未通过</td><td>拒绝</td><td>拒绝</td></tr><tr><td>包名变化</td><td>拒绝</td><td>拒绝</td></tr><tr><td>缺失独立审批</td><td>拒绝</td><td>拒绝</td></tr><tr><td>变更后制品自报新哈希</td><td>拒绝</td><td>拒绝</td></tr></tbody></table>
+<p>八项全部符合预期。这里不是在证明这些条件足以识别恶意软件，而是在检验更狭窄的安全契约：当制品或信任记录发生变化时，默认拒绝沿用原批准。</p>
+<p>另做两项真实子进程环境测试。两种环境均由实验人为构造，不读取主机真实令牌。包含一个无害测试标记的环境传入时，子进程观察到标记；改为不含该标记的显式环境后，子进程没有观察到它。两项均符合预期。</p>
+<p>这只证明显式环境传递能减少被动继承的变量，不证明子进程无法通过文件系统、钥匙串、其他服务或网络获得信息。首轮也未验证完整 MCP 握手或系统隔离。原始实验脚本及 JSON 回执已公开至 <a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/README.md" rel="nofollow noopener noreferrer" target="_blank">XBSTACK MCP 防御性复现实验（固定提交）</a>，20个公开文件均已匿名公网回读并逐项核验 SHA-256；私有审稿材料不公开。不能把本段描述成真实恶意软件拦截率或产品安全认证。</p>
+<h3 id="真实验签与包管理器的负向对照">真实验签与包管理器的负向对照</h3>
+<p><img src="/assets/uploads/mcp-server-package-admission-security/zh/02-signature-approval.webp" alt="清单签名与独立制品批准"></p>
+<p>GPT 解释图，非原始实验截图。</p>
+<p>第二轮仍在同一台 ARM64 Mac 上运行，使用 OpenSSL 3.6.3 与 pip 26.1。实验在临时目录中制作两份同名、同版本的无害 wheel：<code>xb_admission_fixture-1.0.0-py3-none-any.whl</code>。它们的无害内容与对应 wheel 记录不同。用临时 Ed25519 审查密钥和对照密钥分别签署包含包名、版本、SHA-256 及策略代数的清单；独立审批记录只保留原制品摘要。未接触生产密钥。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>验证用例</th><th>预期</th><th>实际</th></tr></thead><tbody><tr><td>原清单、受信本地审查密钥</td><td>通过</td><td>Exit 0</td></tr><tr><td>清单变化、沿用旧签名</td><td>拒绝</td><td>Exit 1</td></tr><tr><td>原清单、错误验证公钥</td><td>拒绝</td><td>Exit 1</td></tr><tr><td>非预期密钥的签名</td><td>拒绝</td><td>Exit 1</td></tr><tr><td>变化清单、审查密钥重新签名</td><td>通过</td><td>Exit 0</td></tr><tr><td>原 wheel 对照独立批准摘要</td><td>匹配</td><td>匹配</td></tr><tr><td>新清单对应的替换 wheel 对照旧批准摘要</td><td>拒绝</td><td>不匹配</td></tr><tr><td>pip dry-run：原 wheel 与批准哈希</td><td>通过</td><td>Exit 0</td></tr><tr><td>pip dry-run：同版本替换 wheel 与旧哈希</td><td>拒绝</td><td>Exit 1</td></tr><tr><td>pip dry-run：替换 wheel 与主动更新的哈希</td><td>通过</td><td>Exit 0</td></tr><tr><td>pip dry-run：缺少哈希</td><td>拒绝</td><td>Exit 1</td></tr></tbody></table>
+<p>11项全部符合事前预期。其中5项是真实本地密码学操作、2项是真实制品摘要比较、4项是包管理器真实校验，不是11次恶意软件拦截。结合首轮10项，共21项不同口径的观察，不能把它们换算为统计意义上的安全检出率。</p>
+<p>关键反例：重新签名通过，独立批准摘要仍然拒绝。对新摘要清单的密码学验签有效，并不能自动把旧制品授权迁移给新制品。类似地，实验主动把预期哈希改成替换文件的哈希后，pip 就通过新的完整性检查；它并不负责判断更新锁定记录是否经过独立审批。</p>
+<p>离线 dry-run 只用本地文件 URL，采用 <code>--no-index</code>、<code>--no-deps</code>、<code>--only-binary=:all:</code> 和 <code>--require-hashes</code>，没有执行安装。旧哈希的负向用例实际返回：</p>
+<pre class="language-text" data-language="text"><code is:raw="" class="language-text">ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE.
+</code></pre>
+<p>缺少哈希的用例同样失败。真实项目必须对整个依赖解析结果逐一锁定及校验，不应机械照搬无依赖样本的实验设置。</p>
+<p>完整摘要、退出码和经过临时路径脱敏的日志保存在本地研究回执 <code>crypto-artifact-control-result.json</code>，并保留可重复运行的脚本。临时密钥和 wheel 自动清除。首轮模拟的是来源验证状态，本轮真实验证的是本地签名，而非 Sigstore 透明日志、PyPI 证明、平台身份验证或 OS 沙箱；详见<a href="https://docs.pypi.org/attestations/security-model/" rel="nofollow noopener noreferrer" target="_blank">PyPI 证明安全模型</a>的适用边界。</p>
+<h3 id="真实-mcp-stdio-启动工具发现与撤销16项观察">真实 MCP stdio 启动、工具发现与撤销：16项观察</h3>
+<p><img src="/assets/uploads/mcp-server-package-admission-security/zh/03-stdio-admission.webp" alt="stdio 生命周期及受控启动"></p>
+<p>GPT 解释图，非原始实验截图。</p>
+<p>第三轮使用自行编写、只返回固定值的无害 MCP Server，不使用 Zotero 的第三方软件包。本地 Python MCP SDK 未安装，因此按照官方<a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle" rel="nofollow noopener noreferrer" target="_blank">生命周期规范</a>、<a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports" rel="nofollow noopener noreferrer" target="_blank">传输规范</a>及<a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools" rel="nofollow noopener noreferrer" target="_blank">工具规范</a>，使用真实子进程 stdin/stdout 上按换行分帧的 JSON-RPC，协议版本固定为 2025-11-25。这是自编最小协议夹具，不是 SDK 互操作或完整协议一致性测试。两个版本均只提供 fixture_echo 固定返回工具，不读取宿主机文件或访问网络。</p>
+<p>启动器在创建进程前检查独立记录的制品摘要、策略代数、有效期及撤销状态。两个无害夹具均显示版本 1.0.0，但工具描述不同；实验直接运行已核对的固定夹具字节，不从可变脚本路径重新取内容。它不证明生产环境通用无竞态启动、依赖闭包安全或真实组织审批服务。</p>
+<p>原始通信记录显示，启动之后依次发送 <code>initialize</code>、接收 Initialize Response、发送 <code>notifications/initialized</code>，然后执行 <code>tools/list</code>。第三轮仅发现单页工具清单；第五轮才测试两页完整发现和独立工具发送门禁。拟议生产顺序是在启动前施加隔离，受控启动后完成上述协商与完整分页发现、运行验收、独立工具批准，再发送 <code>tools/call</code>。这是 Host 安全策略与协议生命周期的组合，并非 MCP 规范强制要求 V-D-A-R，也不表示本轮已完成整套生产集成。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>对照组</th><th>实际观察</th></tr></thead><tbody><tr><td>已批准制品 A</td><td>启动1个进程；initialize 请求及响应协商 2025-11-25；发送 notifications/initialized；tools/list 发现 fixture_echo；tools/call 返回 fixture-ok</td></tr><tr><td>替换制品 B 沿用旧审批</td><td>启动前拒绝，新增进程0</td></tr><tr><td>缺审批、过期审批、旧策略版本</td><td>分别在启动前拒绝，新增进程均0</td></tr><tr><td>审批撤销</td><td>新启动拒绝，原子进程仍存活，直到 Host 显式关闭</td></tr><tr><td>B 以新策略代数单独批准</td><td>再启动1个进程，版本仍为1.0.0</td></tr><tr><td>tools/list 清单变化</td><td>真实响应摘要不匹配，旧工具审批不沿用，显式关闭会话</td></tr></tbody></table>
+<p>16项事前定义的观察全部符合预期，共实际启动两个无害进程，并全部关闭。完整请求和响应保存在 stdio-admission-result.json。工具清单摘要使用确定性 JSON 序列化，局部哈希并不是标准化发布者签名或透明日志。</p>
+<p>这组实验把制品审批与业务工具审批分开：能启动的进程不代表所有工具已被授权。撤销批准也是主动生命周期行为，阻止新启动不等于停止已运行进程；生产 Host 仍需单独处置受影响会话与委托凭据。</p>
+<h3 id="macos-特定权限对照为什么必须有负向控制">macOS 特定权限对照：为什么必须有负向控制</h3>
+<p>第四轮只创建实验用文件和本机回环监听器，对照基线读取、写入及回环连接，与一份仅限制指定测试文件数据读写及网络的旧式 sandbox-exec 规则。没有真实用户数据和外部网络目的地。</p>
+<p>首次调用 PATH 解析到 /usr/local/bin/sandbox-exec，三项预期资源拒绝均意外允许；最小 deny-default 启动检查也返回 Exit 0。因此不能认定这次调用施加了隔离。本站未调查该命令的具体实现，不能据此断言系统沙箱存在漏洞。</p>
+<p>改用绝对系统路径 /usr/bin/sandbox-exec 后，deny-default 启动负向控制返回 Exit 71 和 Operation not permitted。随后重复有限资源实验：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>操作</th><th>基线</th><th>有限旧式沙箱规则</th></tr></thead><tbody><tr><td>读取测试文件</td><td>允许</td><td>PermissionError，errno 1</td></tr><tr><td>写入测试文件</td><td>允许</td><td>PermissionError，errno 1</td></tr><tr><td>连接本机回环监听器</td><td>允许</td><td>PermissionError，errno 1</td></tr></tbody></table>
+<p>测试环境 macOS 27.0.1 ARM64，系统路径六项资源观察均符合预期。另保留最初六项资源观察、PATH 两项启动控制与系统路径两项启动控制，共10项诊断观察，其中6项符合预期、4项未符合预期。主要实验43项由前21项、16项 MCP 协议与准入、6项系统路径资源对照组成；包含诊断在内总共53项观察，49项符合预期，不能转换成攻击检出率。</p>
+<p>这份旧式 allow-default 规则仅针对实验资源，不推荐直接用于生产；权限实验是独立子进程，并未与 MCP Server 夹具集成为生产沙箱。只说明这台测试机器上的特定拒绝，不证明完整 macOS 隔离、Windows/Linux 边界、远程 Server 安全或生产进程确实施加同一策略。验证运行约束时应先核对实际执行程序，再做一项预期拒绝的负向控制。</p>
+<h3 id="真实-host-调用门禁分页清单变化及运行中撤销">真实 Host 调用门禁：分页、清单变化及运行中撤销</h3>
+<p><img src="/assets/uploads/mcp-server-package-admission-security/zh/04-tool-authorization.webp" alt="完整分页与工具授权门禁"></p>
+<p>GPT 解释图，非原始实验截图。</p>
+<p>前面的 stdio 夹具验证了启动准入与实际工具响应，但只比较摘要并不足以证明被拒绝调用没有发出去。第五轮启动新的无害 Server，声明 tools.listChanged 能力；tools/list 分两页返回，始终显示版本 1.0.0。第一次批准调用后，Server 仅修改第二页工具描述，并发送 notifications/tools/list_changed。前文所引官方工具规范定义了分页、列表变化通知及不可信工具注解；本文在这些机制上验证本地审批策略，而不是发明新的协议功能。</p>
+<p>Host 拉取两页清单，发现流程设置重复名称和游标循环检查，将完整清单做确定性局部摘要，并把批准绑定到该摘要、策略代数及唯一获准工具名称。对本轮固定空参数夹具，在发送前拒绝非空参数。Server 在实验专用临时目录另存收到的请求日志；它是受控实验内的交叉观测，不是第三方鉴证或生产级防篡改审计。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>调用决策</th><th>Host 结果</th><th align="right">新增 tools/call 请求帧</th></tr></thead><tbody><tr><td>无审批</td><td>拒绝</td><td align="right">0</td></tr><tr><td>已发现但未获准的第二个工具</td><td>拒绝</td><td align="right">0</td></tr><tr><td>不符合夹具参数契约</td><td>拒绝</td><td align="right">0</td></tr><tr><td>首次获准调用</td><td>允许</td><td align="right">1</td></tr><tr><td>收到列表变化通知，仍使用旧清单</td><td>拒绝</td><td align="right">0</td></tr><tr><td>重新发现的完整清单不匹配旧批准</td><td>拒绝</td><td align="right">0</td></tr><tr><td>显式重新批准新清单</td><td>允许</td><td align="right">1</td></tr><tr><td>会话中策略代数变化</td><td>拒绝</td><td align="right">0</td></tr><tr><td>会话中撤销</td><td>拒绝</td><td align="right">0</td></tr></tbody></table>
+<p>20项事前定义的检查全部符合预期。9次调用决策中7次拒绝、2次允许；Server 单独记录的接收日志恰好只有两次 fixture_echo 空参数调用，7次拒绝均未发出 tools/call 帧。两页均实际读取；第一页保持不变，完整清单摘要改变。host-tool-gate-result.json 保留 Host 通信记录、决策和 Server 接收记录。</p>
+<p>注意，本轮仅检查固定空参数，不等于通用 JSON Schema 验证。Host 按顺序发送请求，变化通知是在等待某次响应时收到的；未验证并发下检查与发送的原子性、无在途请求时的异步通知处理、分页间清单变化的原子快照，也未证明能够发现不发送通知就改变行为的 Server。生产端应在清单变化后作废旧批准，拒绝不完整发现，限制分页并检查重名和 Schema 差异，保护决定到实际发送之间的窗口。Server 即使保留相同工具清单也可能改变实际行为，因此制品与运行约束仍不可替代。</p>
+<h3 id="mcp-与系统权限集成实验工具获准不等于资源获准">MCP 与系统权限集成实验：工具获准不等于资源获准</h3>
+<p><img src="/assets/uploads/mcp-server-package-admission-security/zh/05-runtime-permissions.webp" alt="两会话资源权限对照"></p>
+<p>GPT 解释图：每个会话各调用一次，均返回响应；仅比较指定文件读写和 loopback 网络权限。</p>
+<p>第六轮使用相同自行编写的制品和完全相同的工具清单，启动两组真实 stdio 会话，分别显式调用无害 fixture_probe。它只检查实验自造文件及 127.0.0.1 本机监听器。第二组通过之前核对过的系统绝对路径 sandbox-exec 施加有限旧式资源规则。没有访问真实用户数据或外部服务。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>观察项</th><th>普通 stdio 会话</th><th>有限资源约束会话</th></tr></thead><tbody><tr><td>初始化与工具发现</td><td>成功</td><td>成功</td></tr><tr><td>工具清单摘要</td><td>相同</td><td>相同</td></tr><tr><td>显式调用工具</td><td>正常返回</td><td>正常返回</td></tr><tr><td>读取测试文件</td><td>允许</td><td>拒绝</td></tr><tr><td>写入测试文件</td><td>允许</td><td>拒绝</td></tr><tr><td>连接本机监听器</td><td>允许</td><td>拒绝</td></tr><tr><td>关闭子进程</td><td>Exit 0</td><td>Exit 0</td></tr></tbody></table>
+<p>13项检查符合预期，integrated-mcp-boundary-result.json 保存两组真实通信与逐资源结果。相同清单和相同调用，在施加资源约束后，协议通信仍然正常，但三个指定资源操作被拒绝。工具响应成功返回并报告内部拒绝，说明 JSON-RPC 成功或应用层 isError 标志都不是每项实际副作用已成功的证明。</p>
+<p>本轮仍是只针对特定资源的 allow-default 旧式规则，不是可直接用于生产的完整沙箱，也没有把 Host 调用门禁原型与完整生产进程监管器全部集成。前四轮43项主要观察加上本轮两组33项，共76项主要检查；另外10项诊断保留4项异常，全部86项中82项符合预期。数量只是有界断言，不是安全覆盖率或恶意软件检出率。已检查项目本地 Python 与 Node 环境均未安装正式 MCP SDK，因此 SDK 互操作及远程 HTTP 行为仍未验证。</p>
+<h3 id="研究增量从单点检查转向可证伪的执行边界">研究增量：从单点检查转向可证伪的执行边界</h3>
+<p>这组实验的价值不在于发现了一个此前未知的 MCP 漏洞，也不在于用86项观察覆盖全部安全问题。它把三个常被混为一谈的命题分开验证：第一，清单的签名有效，是否意味着新制品仍获得原审批？负向对照给出的答案是否定的。第二，工具清单已审核，是否意味着随后每次请求都可以发送？两页清单变化和独立 Server 接收日志提供了反例。第三，协议层调用成功，是否意味着系统资源访问也成功？两次独立会话中的相同工具、相同清单、不同资源结果直接表明两者不等价。</p>
+<p>这些反例要求每个阶段分别保留拒绝证据。下文将其组织成 V-D-A-R 工程提案，而非 MCP 官方新增要求。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>实际证据</th><th>本研究支持的结论</th><th>不支持的外推</th></tr></thead><tbody><tr><td>新清单验签有效而旧批准摘要不匹配</td><td>签名验证与独立制品批准是两项判断</td><td>签名能够检测恶意代码</td></tr><tr><td>两页清单发生变化，7次拒绝未发出调用、2次获准调用实际到达</td><td>顺序夹具能够验证完整清单与发送门禁</td><td>并发环境绝无竞态或所有 Host 都正确处理通知</td></tr><tr><td>相同工具的两组会话均返回响应，受限组3项资源操作被拒绝</td><td>业务授权与系统权限可以独立生效</td><td>已验证完整生产沙箱或跨平台一致性</td></tr><tr><td>76项主要检查与10项诊断，4项诊断异常</td><td>负向控制能暴露验证手段本身的缺陷</td><td>82/86是安全覆盖率或恶意软件检出率</td></tr></tbody></table>
+<h3 id="与现有安全测试体系的关系">与现有安全测试体系的关系</h3>
+<p><a href="https://github.com/OWASP/MCP-Security-Testing-Guide/blob/main/03.%20MCP%20Threats%20and%20Attack%20Patterns/3.13-supply-chain.md" rel="nofollow noopener noreferrer" target="_blank">OWASP MCP Security Testing Guide 供应链章节</a>已经覆盖来源证明、固定制品、工具清单变化和重新审批，并提出比本站局部对照更完整的签名及透明日志验证。本文不把这些既有控制冒充原创发明。XBSTACK 的独立增量是将密码学、pip 真实负向对照与 stdio 实际会话、启动和工具独立审批、撤销及运行约束失败诊断串成可重复检查的证据链；没有完成 OWASP 全套测试、透明日志验证或生产网关认证。</p>
+<h2 id="五生产环境的最小准入记录">五、生产环境的最小准入记录</h2>
+<p>将审核对象设计成一个独立于 Server 自身的记录，建议至少包含：项目名称、注册渠道、确切制品版本和平台、SHA-256 或镜像摘要、预期来源证明、依赖锁定记录、审查人员或审查编号、允许的启动参数、环境变量名称白名单、文件访问范围、网络目的范围、撤销和回滚条件。记录应存储在第三方程序不能自行修改的控制面，审批日志不包含凭据明文。</p>
+<p>不要把整个开发环境的所有变量传给工具进程。按任务签发窄权限、短期凭据，不将模型 API Key、云平台密钥或个人访问令牌放进无需它们的 Server。根据平台支持选择专用低权限账号、文件系统隔离、出站网络限制、只读挂载等真实控制，并核验实际生效情况。容器不是自动安全认证；宿主机挂载、特权和网络配置都需要独立检查。应用工具范围仍需执行，在 MCP 层控制读写、参数及高风险操作审批。</p>
+<p>如果已有配置审计工具，可结合<a href="/tools/agent-security-auditor/">Agent Security Auditor</a>和<a href="/ai/mcp-config-secret-permission-security-audit/">本站 MCP 配置检查研究</a>找出可疑的配置与权限。配置扫描不能证明第三方包安全，也不替代二进制和依赖审核。OWASP 的<a href="https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html" rel="nofollow noopener noreferrer" target="_blank">MCP Security Cheat Sheet</a>提供更广泛的安全基线。</p>
+<h3 id="xbstack-建议的独立准入契约四类判断分开">XBSTACK 建议的独立准入契约：四类判断分开</h3>
+<p><img src="/assets/uploads/mcp-server-package-admission-security/zh/06-vdar-model.webp" alt="V-D-A-R 分阶段准入契约"></p>
+<p>GPT 解释图，非原始实验截图。</p>
+<p>以下是本站提出的工程设计，由制品、stdio 启动准入、Host 调用控制及有限集成资源权限对照分别支撑，并非已上线的完整实现。V（项目身份及来源核验）、D（具体制品及依赖摘要校验）、A（独立审批绑定制品和策略版本）属于启动前的准入判断。R（运行策略）贯穿两个阶段：启动前确认策略可执行，由可信启动器在不可信代码执行前施加隔离；受控启动后验证实际生效的策略、资源边界及会话。R 的启动后证据不可能作为创建进程之前已获得的证据。不得先无隔离启动，再补施约束。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>生命周期状态</th><th>必须具备的证据</th><th>失败处理</th></tr></thead><tbody><tr><td>候选</td><td>规范项目身份、渠道、目标平台</td><td>身份未知则 HOLD</td></tr><tr><td>已验证（V、D）</td><td>制品摘要、依赖证据、适用来源证明</td><td>未核验则 HOLD；明确不匹配则 DENY</td></tr><tr><td>已批准（A）</td><td>审查身份、摘要、策略版本、有效期及范围</td><td>缺失则 HOLD；失效、撤销或不匹配则 DENY</td></tr><tr><td>启动前就绪（R 前置）</td><td>不可变制品、受保护启动器、净化环境；目标策略可执行且能在不可信代码执行前施加</td><td>无法证明则 HOLD；明确不能施加则 DENY，不启动</td></tr><tr><td>受控启动（R 施加）</td><td>可信启动路径实际施加隔离，不可信代码不得先无约束运行</td><td>施加失败则中止，处置已创建的受影响进程</td></tr><tr><td>运行时验收（R 验证）</td><td>实际策略身份、目标资源边界、协议协商及初始化通知、完整分页工具发现</td><td>未验收不开放工具或业务调用；必要时隔离或终止</td></tr><tr><td>业务就绪</td><td>独立工具批准、当前会话/主体、参数和动作授权</td><td>清单或策略失效时立即阻断新调用，处置在途操作</td></tr><tr><td>已撤销</td><td>撤销记录与受影响会话、进程和委托凭据</td><td>阻断后续启动及调用，显式处置现有实例</td></tr></tbody></table>
+<p>特别要考虑 TOCTOU（检查与使用之间的时间差）：先对可变路径做哈希、随后运行该路径上的任意内容，不足以保证实际执行的是审核制品。生产实现应使用受保护的不可变副本及审查过的解释器、依赖，并按需要在启动前再次核验。仅凭版本、浮动标签或已签名的包清单不能保证实际执行绑定了原审批字节。本轮已验证有限单机撤销、Host 调用门禁及实际 MCP 会话内指定资源拒绝；尚未验证分布式撤销、并发授权竞态或与完整生产生命周期的集成。</p>
+<h3 id="最小准入记录与三态判定">最小准入记录与三态判定</h3>
+<p>前面的六层信任证据映射到 V/D/A/R：注册命名和来源进入 V，确切制品及依赖摘要进入 D，独立批准单列 A，策略可执行性、启动前隔离施加及运行后验收进入 R；业务工具授权是运行验收后的独立判断。</p>
+<p>准入记录可包含下列字段。示例中的占位符是非执行性的结构说明，不是可直接部署的生产配置。</p>
+<pre class="language-json" data-language="json"><code is:raw="" class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"artifact_sha256"</span><span class="token operator">:</span> <span class="token string">"&#x3C;已批准摘要>"</span><span class="token punctuation">,</span>
+  <span class="token property">"dependency_lock_sha256"</span><span class="token operator">:</span> <span class="token string">"&#x3C;已审核锁文件摘要>"</span><span class="token punctuation">,</span>
+  <span class="token property">"policy_revision"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span>
+  <span class="token property">"review_id"</span><span class="token operator">:</span> <span class="token string">"&#x3C;独立审批记录>"</span><span class="token punctuation">,</span>
+  <span class="token property">"expires_at"</span><span class="token operator">:</span> <span class="token string">"&#x3C;核验过的有效期>"</span><span class="token punctuation">,</span>
+  <span class="token property">"revoked"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  <span class="token property">"runtime_policy_ref"</span><span class="token operator">:</span> <span class="token string">"&#x3C;已批准且可施加的运行策略>"</span><span class="token punctuation">,</span>
+  <span class="token property">"runtime_verification_ref"</span><span class="token operator">:</span> <span class="token string">"&#x3C;受控启动后取得的实际策略及资源边界证据>"</span><span class="token punctuation">,</span>
+  <span class="token property">"approved_tool_manifest_sha256"</span><span class="token operator">:</span> <span class="token string">"&#x3C;运行验收和完整发现后独立批准的工具清单摘要>"</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>三态判定针对当前阶段：必需证据均肯定才 ALLOW（允许该阶段）；证据缺失或未核验为 HOLD（待审）；明确不匹配、过期、撤销或隔离施加失败为 DENY（拒绝）。HOLD 和 DENY 均不得开放当前受控动作，不可自动降级重试。示例字段横跨生命周期，不要求尚未启动时已有运行回执或工具清单。撤销不仅拒绝后续启动和调用，还须显式处置受影响会话、在途操作及凭据。</p>
+<h3 id="生产验收四道独立决策不能合并成一个安全分数">生产验收：四道独立决策不能合并成一个安全分数</h3>
+<p>实际部署应区分允许启动、允许向模型暴露工具、允许发送某次业务操作以及系统能力限制。可用下表作为发布验收的检查依据。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>验收点</th><th>应保留的证据</th><th>缺失或矛盾时</th></tr></thead><tbody><tr><td>启动确切制品</td><td>已审摘要、依赖闭包、策略版本、隔离可施加性及可信启动回执</td><td>HOLD 或 DENY；不得先无隔离启动</td></tr><tr><td>运行时验收</td><td>实际策略身份、目标平台预期拒绝对照、协议协商、初始化通知与完整发现</td><td>不开放业务工具；处置受影响会话</td></tr><tr><td>暴露已发现工具</td><td>完整分页清单与独立工具批准</td><td>不暴露，重新发现和审查</td></tr><tr><td>发送获准操作</td><td>当前会话、工具身份、Schema/参数验证、实际授权与请求回执</td><td>不发送请求</td></tr><tr><td>更新或撤销</td><td>新审批/清单、受影响会话的关闭或处置、凭据处理</td><td>未处置前拒绝新任务</td></tr></tbody></table>
+<p>现有原型范围小于该生产验收方案。完整实施还需要并发状态管理、会话和主体绑定、受保护审计日志、错误与超时恢复及各平台独立隔离验证。这些是后续发布条件，不是本站已经完成的生产功能。</p>
+<h2 id="六更新不是自动延续授权">六、更新不是自动延续授权</h2>
+<p>每次更新应产生一张差异清单：制品摘要、发布者、构建流程、依赖树、工具定义、权限需求、数据用途和网络访问是否变化。即便新版本来自原发布者，也应触发适用的独立复核；如果只是安全补丁，允许建立快速审核路径，但不允许绕过必要控制。</p>
+<p>发生已确认的供应链事件时，先停止受影响进程并隔离风险主机，在授权范围内保存必要证据。检查真实安装方式、版本和制品记录，遵循维护者及组织的事件响应流程。若可能已运行恶意代码，从干净设备撤销和轮换潜在受影响的凭据，评估恢复可信系统环境的必要性。卸载一个包不能保证所有影响已清除。不要使用本文的无害试验作为感染诊断工具。</p>
+<h3 id="如何复核这组已公开的实验">如何复核这组已公开的实验</h3>
+<p>研究资产已于2026年12月14日公开，入口为上述 GitHub 固定提交。公开目录包含9份自研脚本、9份原始 JSON 回执、README 和 SHA256SUMS，共20个文件，均已匿名回读验证。复核时应先校验公开文件摘要，在独立临时目录运行无害夹具并保留原始回执；依赖为已核对的 Python 3.11.15、pip 26.1 与 OpenSSL 3.6.3 环境。历史 PATH 对照中有异常结果，应保留，不通过改动回执制造全部成功。不要替换为外部软件包、真实恶意样本或生产密钥。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>实验组</th><th>固定提交中的脚本</th><th>原始回执</th></tr></thead><tbody><tr><td>制品准入与环境变量</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/admission-fixture.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/admission-fixture-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>签名与 pip 哈希</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/crypto-artifact-control.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/crypto-artifact-control-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>stdio 启动与撤销</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/stdio-admission-lab.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/stdio-admission-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>系统权限对照</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-system-boundary-lab.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-system-boundary-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>Host 分页和发送门禁</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/host-tool-gate-lab.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/host-tool-gate-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>两会话资源权限对照</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/integrated-mcp-boundary-lab.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/integrated-mcp-boundary-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>诊断：PATH 入口</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-preflight-control.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-preflight-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>诊断：旧权限对照</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-boundary-lab.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-boundary-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr><tr><td>诊断：系统入口</td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-system-control.py" rel="nofollow noopener noreferrer" target="_blank">脚本</a></td><td><a href="https://github.com/xbstack/problem-labs/blob/fd457431c57070369b045aead052b3302916a5e6/research/mcp-artifact-admission-20261214/sandbox-system-control-result.json" rel="nofollow noopener noreferrer" target="_blank">JSON</a></td></tr></tbody></table>
+<h2 id="七结论与下一阶段验证">七、结论与下一阶段验证</h2>
+<p><img src="/assets/uploads/mcp-server-package-admission-security/zh/07-experiment-results.webp" alt="86项有界观察统计"></p>
+<p>GPT 解释图，非原始实验截图。</p>
+<p>MCP 软件供应链安全的关键不是寻找一个能够替代所有判断的可信标志，而是为启动、运行验收、完整工具发现、业务授权和撤销分别保留证据；证据失效时阻断调用或显式处置会话。本文的有界本地实验并未验证平台来源证明、正式 SDK 互操作、完整协议一致性、全面沙箱或生产安全。下一阶段优先研究并发授权竞态、无在途请求时的异步通知、多主机撤销、不同平台进程隔离和远程 HTTP；这些结论需要新的独立回执，不从 Mac 的局部结果外推。</p>
+<p>继续了解相关协议、权限和工程研究，可访问本站 <a href="/ai/mcp/">MCP 专题</a>。</p>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside><section class="mt-16 rounded-[34px] border border-orange-500/20 bg-orange-500/[0.06] p-7 md:p-9 not-prose"> <div class="text-[10px] font-black uppercase tracking-[0.28em] text-orange-500 mb-4">专题入口 / MCP Hub</div> <h2 class="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-4">继续按 MCP 生产部署路径读，而不是堆 guide / tutorial</h2> <p class="text-sm font-bold leading-7 text-slate-600 dark:text-slate-400 max-w-3xl">MCP 内容统一按协议理解、本地 Server、远程部署、OAuth、安全治理、stdio/JSON-RPC 排障和工具对比来承接，避免站内关键词互相抢。</p> <div class="mt-7 flex flex-wrap gap-3"> <a href="/ai/mcp/" class="rounded-full bg-orange-500 px-6 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 transition-colors">进入 MCP 专题 →</a> <a href="/ai/mcp-security-best-practices/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">查看安全治理清单</a> <a href="/newsletter/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">订阅</a> </div> </section> </div> <aside class="xb-source-card" aria-label="原文来源与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文出自：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文链接：</span> <a href="https://www.xbstack.com/ai/mcp-server-package-admission-security/" data-astro-cid-m7zhpdos>MCP 供应链安全深度研究：86项实验观察揭示签名、启动准入与运行时权限边界</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/mcp/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end" data-astro-cid-ce2bgkb3> <div class="mb-2 flex items-center justify-between gap-4" data-astro-cid-ce2bgkb3><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>下一步：把执行边界补完整</h2><a href="/ai/mcp/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]" data-astro-cid-ce2bgkb3>继续处理下一层权限、工具、凭据或生产控制，不让问题停在“模型回答正确”这一层。</p> <div class="xb-article-related" data-astro-cid-ce2bgkb3><a href="/ai/mcp-streamable-http-deployment/" data-related-link data-related-reason="补齐权限与安全边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>MCP Streamable HTTP 实战：从本地 stdio Server 到远程 MCP 服务部署</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>MCP Streamable HTTP 怎么部署？本文按 MCP 2026-07-28 与官方 Python SDK 重写远程部署流程，覆盖 streamable-http、stateless 请求、反向代理、认证、Origin、超时、业务状态和 legacy Session 兼容。 补充 stdio 初始化失败重连及候选修复边界。</span></a><a href="/ai/mcp-filesystem-server/" data-related-link data-related-reason="补齐权限与安全边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>MCP Filesystem Server 实战：让 Claude / Cursor 安全读取本地文件</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>MCP Filesystem Server 实战：实战讲解如何构建 MCP Filesystem Server，让 Claude / Cursor 安全读取本地文件，并通过路径白名单、Roots、Tool Scope、只读权限和 Prompt Injection 防护控制风险。</span></a><a href="/ai/mcp-security-best-practices/" data-related-link data-related-reason="补齐权限与安全边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>MCP Server 安全治理：Tool Scope、目录隔离与 v2.7.0 安全升级</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>MCP Server 安全治理指南：v2.7.0 修复32项安全公告，核对 Git、Filesystem、Fetch、Memory、Everything 的包版本、目录隔离与权限审计。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28" data-astro-cid-ce2bgkb3> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]" data-astro-cid-ce2bgkb3></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/mcp-server-package-admission-security/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航" data-astro-cid-ce2bgkb3> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录" data-astro-cid-ce2bgkb3> <a href="#一从-zotero-mcp-事件到独立研究发布链和启动边界" data-astro-cid-ce2bgkb3>一、从 Zotero MCP 事件到独立研究：发布链和启动边界</a><a href="#二六层信任证据必须分别记录" data-astro-cid-ce2bgkb3>二、六层信任证据必须分别记录</a><a href="#三不要让启动命令替代准入流程" data-astro-cid-ce2bgkb3>三、不要让启动命令替代准入流程</a><a href="#mcp-server-安装前安全检查五步准入与运行验收" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>MCP Server 安装前安全检查：五步准入与运行验收</a><a href="#四xbstack-本地验证制品变更是否能被准入门禁挡住" data-astro-cid-ce2bgkb3>四、XBSTACK 本地验证：制品变更是否能被准入门禁挡住</a><a href="#真实验签与包管理器的负向对照" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>真实验签与包管理器的负向对照</a><a href="#真实-mcp-stdio-启动工具发现与撤销16项观察" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>真实 MCP stdio 启动、工具发现与撤销：16项观察</a><a href="#macos-特定权限对照为什么必须有负向控制" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>macOS 特定权限对照：为什么必须有负向控制</a><a href="#真实-host-调用门禁分页清单变化及运行中撤销" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>真实 Host 调用门禁：分页、清单变化及运行中撤销</a><a href="#mcp-与系统权限集成实验工具获准不等于资源获准" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>MCP 与系统权限集成实验：工具获准不等于资源获准</a><a href="#研究增量从单点检查转向可证伪的执行边界" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>研究增量：从单点检查转向可证伪的执行边界</a><a href="#与现有安全测试体系的关系" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>与现有安全测试体系的关系</a><a href="#五生产环境的最小准入记录" data-astro-cid-ce2bgkb3>五、生产环境的最小准入记录</a><a href="#xbstack-建议的独立准入契约四类判断分开" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>XBSTACK 建议的独立准入契约：四类判断分开</a><a href="#最小准入记录与三态判定" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>最小准入记录与三态判定</a><a href="#生产验收四道独立决策不能合并成一个安全分数" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>生产验收：四道独立决策不能合并成一个安全分数</a><a href="#六更新不是自动延续授权" data-astro-cid-ce2bgkb3>六、更新不是自动延续授权</a><a href="#如何复核这组已公开的实验" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>如何复核这组已公开的实验</a><a href="#七结论与下一阶段验证" data-astro-cid-ce2bgkb3>七、结论与下一阶段验证</a> </nav> </section> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>文章工具</h2> <div class="xb-v21-toc" data-astro-cid-ce2bgkb3> <button type="button" data-copy-article data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>复制链接</span><span aria-hidden="true" data-astro-cid-ce2bgkb3>↗</span></button> <a href="/ai/mcp/" data-astro-cid-ce2bgkb3>返回专题 →</a> </div> </section> </aside> </div>  <script>
+  const bindArticleTools=()=>{document.querySelectorAll('[data-copy-article]').forEach((button)=>{if(button.dataset.ready)return;button.dataset.ready='1';button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.location.href);const original=button.querySelector('span')?.textContent;if(button.querySelector('span'))button.querySelector('span').textContent='已复制';setTimeout(()=>{if(button.querySelector('span'))button.querySelector('span').textContent=original||'复制链接'},1200)}catch{}})})};
+  const trackRelatedContentView=(section)=>{if(!section||section.dataset.viewTracked||!window.__ga4_human_verified||typeof window.xbTrackEvent!=='function')return false;section.dataset.viewTracked='1';window.xbTrackEvent('related_content_view',{event_category:'engagement',link_area:'related_content',link_position:section.getAttribute('data-related-slot')||'unknown',source_page_path:window.location.pathname});return true};
+  const bindRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewObserverReady)return;section.dataset.viewObserverReady='1';const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting||entry.intersectionRatio<0.35||section.dataset.viewTracked)return;if(trackRelatedContentView(section))observer.disconnect()})},{threshold:[0.35]});observer.observe(section)})};
+  const retryVisibleRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewTracked)return;const rect=section.getBoundingClientRect();const viewportHeight=window.innerHeight||document.documentElement.clientHeight;if(rect.bottom<=0||rect.top>=viewportHeight)return;const visible=Math.min(rect.bottom,viewportHeight)-Math.max(rect.top,0);if(visible/Math.max(rect.height,1)>=0.35)trackRelatedContentView(section)})};
+  const bindArticlePageTools=()=>{bindArticleTools();bindRelatedContentViews();retryVisibleRelatedContentViews()};document.addEventListener('astro:page-load',bindArticlePageTools);window.addEventListener('xb:ga4-human-verified',retryVisibleRelatedContentViews);bindArticlePageTools();
+</script> </main> <script>
+    function initProgress() {
+      const progressBar = document.getElementById('reading-progress');
+      if (!progressBar) return;
+      window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + "%";
+      });
+    }
+    document.addEventListener('astro:page-load', initProgress);
+    initProgress();
+  </script>   </main> <footer class="xb-v21-footer mt-12 border-t border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="xb-shell py-10 md:py-12"> <div class="grid gap-10 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.6fr)] lg:gap-16"> <div class="max-w-[430px]"> <a href="/" class="inline-flex items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]"> <span class="xb-brand-logo" data-xbstack-logo-motion="view" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <p class="mt-5 text-[18px] font-bold leading-7 tracking-[-0.02em] text-[var(--xb-ink)]"> 在高处看世界，在底层堆资产。 </p> <p class="mt-3 text-[12px] leading-6 text-[var(--xb-muted)]"> 工程实践、可用产品、投资与阅读记录，以及旅行和户外现场。 </p> </div> <nav class="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4" aria-label="页脚导航"> <div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">主题</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">AI</a><a href="/products/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Products</a><a href="/horizon/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Insights</a><a href="/life/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Lens</a><a href="/about/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">About</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">AI 工程</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/agent/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Agents</a><a href="/ai/mcp/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">MCP</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">资源</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/search/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">搜索</a><a href="/archive/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">归档</a><a href="/newsletter/#subscribe" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">小白周刊 · 订阅</a><a href="/rss.xml" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">RSS</a><a href="/friends/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">朋友与独立站</a><a href="https://github.com/xbstack" target="_blank" rel="noopener noreferrer" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">GitHub：@xbstack</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">联系</h2> <div class="flex flex-col items-start gap-2.5"> <a href="mailto:xbstack@163.com" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">邮箱：xbstack@163.com</a><a href="/wechat/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 wechat-trigger" data-wechat-qr="/assets/qrcode_guizhou_outdoor.png">微信公众号：贵州户外</a><a href="/contact/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">商务合作</a> </div> </div> </nav> </div> <div class="mt-9 flex flex-col gap-3 border-t border-[var(--xb-line)] pt-5 sm:flex-row sm:items-center sm:justify-between"> <div class="text-[10px] text-[var(--xb-faint)]">© 2026 XBSTACK. All rights reserved.</div> <div class="flex flex-wrap gap-x-4 gap-y-2"> <a href="/privacy/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">隐私政策</a><a href="/tos/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">服务条款</a><a href="/disclosure/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">免责声明</a><a href="/advertising/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">广告政策</a><a href="/cookies/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Cookie 政策</a> </div> </div> <div class="mt-4 text-center text-[11px] leading-6 text-[var(--xb-faint)]"> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--xb-ink)]">黔ICP备2026019006号-1</a> </div> </div> </footer> <!-- 桌面悬停卡：由全局脚本定位到当前公众号入口附近 --><div id="wechat-hover-card" class="fixed z-[9998] hidden w-[390px] pointer-events-none opacity-0 translate-y-2 transition-all duration-200" aria-hidden="true"> <div class="rounded-[30px] border border-white/15 bg-[#0d1728]/95 p-6 text-white shadow-[0_28px_80px_rgba(2,6,23,0.48)] backdrop-blur-2xl"> <div class="text-[10px] font-black uppercase tracking-[0.34em] text-orange-400">XBSTACK 微信公众号</div> <div class="mt-2 text-[24px] font-black tracking-tight">关注内容更新</div> <div class="mt-1 text-[12px] font-bold tracking-[0.12em] text-slate-400">AI 工程 · 产品构建 · 户外实践</div> <div class="mt-5 grid grid-cols-[148px_1fr] items-center gap-5"> <img id="wechat-hover-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="block aspect-square w-full object-contain"> <div class="space-y-3 text-[13px] font-bold leading-relaxed text-slate-300"> <p>贵州徒步与路线实测</p> <p>AI 工具与独立产品</p> <p>投资体系与长期复盘</p> </div> </div> <div class="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-black text-slate-300"> 点击查看完整名片 </div> </div> </div> <!-- 全局点击弹窗 --> <div id="wechat-modal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="wechat-modal-title" aria-hidden="true"> <button id="wechat-modal-backdrop" type="button" aria-label="关闭微信公众号弹窗" class="absolute inset-0 cursor-default bg-slate-950/86 backdrop-blur-xl"></button> <div id="wechat-modal-content" class="relative max-h-[94vh] w-full max-w-[620px] scale-95 overflow-y-auto rounded-[38px] border border-slate-500/45 bg-[#0d1728] text-white opacity-0 shadow-[0_40px_140px_rgba(0,0,0,0.68)] transition-all duration-300 sm:rounded-[50px]"> <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"> <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/10 blur-[80px]"></div> <div class="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-orange-500/10 blur-[80px]"></div> </div> <button id="wechat-modal-close" type="button" aria-label="关闭微信公众号弹窗" class="absolute right-5 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg> </button> <div class="relative z-10 px-6 pb-6 pt-10 sm:px-10 sm:pb-9 sm:pt-12"> <header class="text-center"> <div class="text-[10px] font-black uppercase tracking-[0.44em] text-orange-400 sm:text-xs">XBSTACK 微信公众号</div> <h2 id="wechat-modal-title" class="mt-4 text-3xl font-black tracking-tight text-white sm:text-[38px]" style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;">关注内容更新</h2> <p class="mt-3 text-sm font-bold tracking-[0.16em] text-slate-400 sm:text-base">AI 工程 · 产品构建 · 户外实践</p> </header> <div class="mt-8 grid items-center gap-7 sm:grid-cols-[210px_1fr] sm:gap-8"> <img id="wechat-modal-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="mx-auto block aspect-square w-full max-w-[210px] object-contain sm:max-w-none"> <div class="divide-y divide-white/10"> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 first:pt-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M634.92 462.7l-288-448C341.03 5.54 330.89 0 320 0s-21.03 5.54-26.92 14.7l-288 448a32.001 32.001 0 0 0-1.17 32.64A32.004 32.004 0 0 0 32 512h576c11.71 0 22.48-6.39 28.09-16.67a31.983 31.983 0 0 0-1.17-32.63zM320 91.18L405.39 224H320l-64 64-38.06-38.06L320 91.18z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">户外徒步 · 贵州路线实探与分享</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">记录每一次出发，提供真实路况、补给、风险和下撤信息。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">独立开发 · AI、工具与产品实战</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">从真实需求到上线复盘，持续构建可长期积累的数字产品。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 last:pb-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16zM464 96H345.94c-21.38 0-32.09 25.85-16.97 40.97l32.4 32.4L288 242.75l-73.37-73.37c-12.5-12.5-32.76-12.5-45.25 0l-68.69 68.69c-6.25 6.25-6.25 16.38 0 22.63l22.62 22.62c6.25 6.25 16.38 6.25 22.63 0L192 237.25l73.37 73.37c12.5 12.5 32.76 12.5 45.25 0l96-96 32.4 32.4c15.12 15.12 40.97 4.41 40.97-16.97V112c.01-8.84-7.15-16-15.99-16z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">投资思考 · 复利、风险与长期主义</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">分享投资体系、市场观察和个人决策复盘，不构成投资建议。</p> </div> </div> </div> </div> <div class="mt-6 text-center text-sm font-black leading-relaxed text-slate-300"> 扫码关注微信公众号 <span class="text-orange-400">“贵州户外”</span> <p class="mt-1 text-xs font-bold text-slate-500">获取户外路线、独立开发与投资复盘的最新内容</p> </div> <button id="wechat-modal-confirm" type="button" class="mt-7 w-full rounded-[24px] bg-white px-6 py-4 text-sm font-black tracking-[0.12em] text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-slate-100 active:translate-y-0"> 知道了 / CLOSE </button> </div> </div> </div> <script type="module">const b="/assets/qrcode_guizhou_outdoor.png";function f(){const t=document.getElementById("wechat-modal"),y=document.getElementById("wechat-modal-backdrop"),d=document.getElementById("wechat-modal-content"),u=document.getElementById("wechat-modal-close"),E=document.getElementById("wechat-modal-confirm"),c=document.getElementById("wechat-modal-qr"),o=document.getElementById("wechat-hover-card"),i=document.getElementById("wechat-hover-qr");if(!t||!d||!o)return;let l=0;const p=window.matchMedia("(hover: hover) and (pointer: fine)"),w=e=>{const n=e.dataset.wechatQr||b;c&&c.src!==new URL(n,window.location.href).href&&(c.src=n),i&&i.src!==new URL(n,window.location.href).href&&(i.src=n)},s=()=>{window.clearTimeout(l),o.classList.add("opacity-0","translate-y-2"),l=window.setTimeout(()=>o.classList.add("hidden"),180)},v=e=>{if(!p.matches||!t.classList.contains("hidden"))return;window.clearTimeout(l),w(e),o.classList.remove("hidden");const n=e.getBoundingClientRect(),L=390,B=310,r=12;let m=n.left+n.width/2-L/2;m=Math.max(r,Math.min(m,window.innerWidth-L-r));let h=n.top-B-12;h<r&&(h=n.bottom+12),o.style.left=`${m}px`,o.style.top=`${h}px`,requestAnimationFrame(()=>o.classList.remove("opacity-0","translate-y-2"))},I=e=>{s(),w(e),t.classList.remove("hidden"),t.classList.add("flex"),t.setAttribute("aria-hidden","false"),document.body.style.overflow="hidden",requestAnimationFrame(()=>{d.classList.remove("scale-95","opacity-0"),d.classList.add("scale-100","opacity-100"),u?.focus()})},a=()=>{d.classList.remove("scale-100","opacity-100"),d.classList.add("scale-95","opacity-0"),window.setTimeout(()=>{t.classList.add("hidden"),t.classList.remove("flex"),t.setAttribute("aria-hidden","true"),document.body.style.overflow=""},260)};document.querySelectorAll(".wechat-trigger").forEach(e=>{e.dataset.wechatInitialized!=="true"&&(e.dataset.wechatInitialized="true",e.addEventListener("mouseenter",()=>v(e)),e.addEventListener("mouseleave",s),e.addEventListener("focus",()=>v(e)),e.addEventListener("blur",s),e.addEventListener("click",n=>{n.preventDefault(),I(e)}))}),t.dataset.wechatInitialized!=="true"&&(t.dataset.wechatInitialized="true",u?.addEventListener("click",a),E?.addEventListener("click",a),y?.addEventListener("click",a),document.addEventListener("keydown",e=>{e.key==="Escape"&&!t.classList.contains("hidden")&&a()}),window.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s))}f();document.addEventListener("astro:page-load",f);</script> <script>
+      const showLanguageSwitchNotice = () => {
+        let payload = null;
+        try {
+          const raw = sessionStorage.getItem('xbstack_language_notice');
+          if (!raw) return;
+          payload = JSON.parse(raw);
+          sessionStorage.removeItem('xbstack_language_notice');
+        } catch (error) {
+          return;
+        }
+
+        const notice = document.getElementById('language-switch-notice');
+        if (!notice) return;
+
+        const targetIsEnglish = String(payload?.language || '').toLowerCase().startsWith('en');
+        notice.textContent = targetIsEnglish
+          ? 'This page does not have an English version yet. You have been taken to the English home page.'
+          : '当前页面暂未提供中文版本，已为你打开中文首页。';
+        notice.classList.remove('hidden');
+        window.setTimeout(() => notice.classList.add('hidden'), 4800);
+      };
+
+      document.addEventListener('astro:page-load', showLanguageSwitchNotice);
+      showLanguageSwitchNotice();
+    </script> </body> </html>
