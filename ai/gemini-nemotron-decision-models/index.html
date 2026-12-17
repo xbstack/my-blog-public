@@ -1,0 +1,1493 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark" data-analytics="ga4-baidu"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="google-adsense-account" content="ca-pub-2557606254410371"><script>
+      const applyTheme = () => {
+        const theme = localStorage.getItem("theme");
+        const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", isDark);
+      };
+      applyTheme();
+      document.addEventListener("astro:page-load", applyTheme);
+    </script><title>Gemini Decision 2 与 Nemotron 3.5 Decision：决策风险研究 | AI - XBSTACK</title><meta name="description" content="Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="Gemini Decision 2 与 Nemotron 3.5 Decision, Gemini Decision 2, Nemotron 3.5 Decision, Decisions API, AI Agent Router, 工具选择, 概率校准, RAG 重排, 权限校验, 多模态隐私, Brier score, 拒答, 低置信度回退, BF16, NVFP4, 决策模型部署, 数据驻留, Gemini 与 Nemotron 选型, Decision Index v2.1, When2Call, AA-Paperclip, 选择性风险, 联合失败, 低基率, 校准曲线, 共享上下文, 推理成本, 工具授权, 重放控制, Gemini Decision 2 是什么, throughput mode, accuracy mode, 置信度不等于正确概率, Gemini noul choice score 区别, Transformers 5.23.0 HTTP, Nemotron HTTP 64问题限制, CMEK, 有效任务吞吐量, AI 决策模型, AI 决策模型是什么, Google AI 决策模型, 英伟达 AI 决策模型, AI Agent 决策层, Gemini Decision 2 API 价格, Nemotron 3.5 Decision 8B, AI 决策模型与大语言模型的区别, AI Agent 自动化决策, AI 决策模型安全性, AI Agent 决策可靠性, 选择性错误率, 完整任务成功率, 置信度校准研究, AI Agent 执行授权"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/gemini-nemotron-decision-models/"><meta property="og:title" content="Gemini Decision 2 与 Nemotron 3.5 Decision：决策风险研究 | AI - XBSTACK"><meta property="og:description" content="Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。"><meta property="og:image" content="https://www.xbstack.com/_astro/cover.S0yg_bnt.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/gemini-nemotron-decision-models/"><meta name="twitter:title" content="Gemini Decision 2 与 Nemotron 3.5 Decision：决策风险研究 | AI - XBSTACK"><meta name="twitter:description" content="Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。"><meta name="twitter:image" content="https://www.xbstack.com/_astro/cover.S0yg_bnt.webp"><link rel="canonical" href="https://www.xbstack.com/ai/gemini-nemotron-decision-models/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/gemini-nemotron-decision-models/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/gemini-nemotron-decision-models/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/gemini-nemotron-decision-models/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/gemini-nemotron-decision-models/","url":"https://www.xbstack.com/ai/gemini-nemotron-decision-models/","name":"Gemini Decision 2 与 Nemotron 3.5 Decision：决策风险研究 | AI - XBSTACK","description":"Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"Gemini Decision 2 与 Nemotron 3.5 Decision 发布：AI Agent 的决策可靠性研究","description":"Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。","inLanguage":"zh-CN","image":"https://www.xbstack.com/_astro/cover.S0yg_bnt.webp","datePublished":"2026-12-17T03:14:47.000Z","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/gemini-nemotron-decision-models/"},"articleSection":"ai","keywords":["Gemini Decision 2 与 Nemotron 3.5 Decision","Gemini Decision 2","Nemotron 3.5 Decision","Decisions API","AI Agent Router","工具选择","概率校准","RAG 重排","权限校验","多模态隐私","Brier score","拒答","低置信度回退","BF16","NVFP4","决策模型部署","数据驻留","Gemini 与 Nemotron 选型","Decision Index v2.1","When2Call","AA-Paperclip","选择性风险","联合失败","低基率","校准曲线","共享上下文","推理成本","工具授权","重放控制","Gemini Decision 2 是什么","throughput mode","accuracy mode","置信度不等于正确概率","Gemini noul choice score 区别","Transformers 5.23.0 HTTP","Nemotron HTTP 64问题限制","CMEK","有效任务吞吐量","AI 决策模型","AI 决策模型是什么","Google AI 决策模型","英伟达 AI 决策模型","AI Agent 决策层","Gemini Decision 2 API 价格","Nemotron 3.5 Decision 8B","AI 决策模型与大语言模型的区别","AI Agent 自动化决策","AI 决策模型安全性","AI Agent 决策可靠性","选择性错误率","完整任务成功率","置信度校准研究","AI Agent 执行授权"],"abstract":"Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。","about":[{"@type":"Thing","name":"Gemini Decision 2"},{"@type":"Thing","name":"Nemotron 3.5 Decision"},{"@type":"Thing","name":"Decisions API"},{"@type":"Thing","name":"Brier score"},{"@type":"Thing","name":"Artificial Analysis"},{"@type":"Thing","name":"NVIDIA"},{"@type":"Thing","name":"Google"}],"citation":["https://artificialanalysis.ai/articles/nvidia-nemotron-3-5-decision/","https://artificialanalysis.ai/methodology/decision-index","https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/","https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/","https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents","https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions","https://docs.cloud.google.com/gemini/platform/models/gemini/decision","https://github.com/xbstack/problem-labs/tree/9d1b7972e2fab8cee265b99fabf05c927eb5811e/research/decision-model-risk-controls-20261216","https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/revision/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535","https://huggingface.co/collections/internlm/sage-decision-15","https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16","https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/tree/23d5cfcfa6df559b92b1d4be81c7d980055f829e","https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4","https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/raw/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535/README.md","https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/raw/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535/config.json","https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Open-Models-Advance-Frontier-for-Enterprises-and-Industries/","https://news.sulat.com/2026/12/16/nemotron-3-5-decision/"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"独立开发者，持续记录软件产品与技术实践、人工智能、投资研究、阅读、生活、徒步与旅行。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","worksFor":{"@id":"https://www.xbstack.com/#organization"},"knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development","Investing and Company Research","Reading and Learning","Outdoor Activities and Hiking","Travel and Photography"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="Thu Dec 17 2026 11:14:47 GMT+0800 (China Standard Time)"><meta name="abstract" content="Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
+const analyticsRequiresHumanInteraction = false;
+
+          const productionAnalyticsHosts = new Set(['www.xbstack.com', 'xbstack.com']);
+          const automationUserAgent = /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|Lighthouse|PageSpeed|bot\b|crawler|spider|slurp|curl|wget|python-requests|axios|node-fetch|facebookexternalhit|Twitterbot|LinkedInBot|Bytespider|GPTBot|ClaudeBot|PerplexityBot/i;
+          const analyticsUrl = new URL(window.location.href);
+          const analyticsSource = String(analyticsUrl.searchParams.get('utm_source') || '').toLowerCase();
+          const analyticsCampaign = String(analyticsUrl.searchParams.get('utm_campaign') || '').toLowerCase();
+          const internalAnalyticsAudit =
+            analyticsUrl.searchParams.has('ga4_audit') ||
+            analyticsUrl.searchParams.has('analytics_test') ||
+            ['internal', 'internal_test', 'qa', 'test'].includes(analyticsSource) ||
+            analyticsCampaign.includes('ga4_audit') ||
+            analyticsCampaign.includes('internal_test');
+          const shouldTrackAnalytics =
+            Boolean(googleAnalyticsId) &&
+            productionAnalyticsHosts.has(window.location.hostname.toLowerCase()) &&
+            navigator.webdriver !== true &&
+            !automationUserAgent.test(navigator.userAgent || '') &&
+            !internalAnalyticsAudit;
+
+          if (!shouldTrackAnalytics) {
+            window.__analytics_suppressed = true;
+            window.__analytics_suppression_reason = internalAnalyticsAudit ? 'internal_test' : 'environment_or_automation';
+          } else if (!window.__ga4_initialized) {
+            const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'];
+            const UTM_ALIASES = {
+              utmsource: 'utm_source',
+              utmmedium: 'utm_medium',
+              utmcampaign: 'utm_campaign',
+              utmcontent: 'utm_content',
+              utmterm: 'utm_term',
+              utmid: 'utm_id',
+            };
+            const INTERNAL_UTM_SOURCES = new Set(['inner', 'internal', 'internal_link', 'reading_system']);
+            window.normalizeUtmAliases = () => {
+              try {
+                const url = new URL(window.location.href);
+                let changed = false;
+                Object.entries(UTM_ALIASES).forEach(([alias, canonical]) => {
+                  const aliasValue = url.searchParams.get(alias);
+                  if (aliasValue && !url.searchParams.get(canonical)) {
+                    url.searchParams.set(canonical, aliasValue);
+                    changed = true;
+                  }
+                  if (url.searchParams.has(alias)) {
+                    url.searchParams.delete(alias);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.normalizeUtmAliases();
+            window.sanitizeInternalUtm = () => {
+              try {
+                const url = new URL(window.location.href);
+                const source = String(url.searchParams.get('utm_source') || '').toLowerCase();
+                const referrerUrl = document.referrer ? new URL(document.referrer) : null;
+                const sameOriginReferrer = Boolean(referrerUrl && referrerUrl.origin === window.location.origin);
+                if (!sameOriginReferrer && !INTERNAL_UTM_SOURCES.has(source)) return;
+                let changed = false;
+                UTM_KEYS.forEach((key) => {
+                  if (url.searchParams.has(key)) {
+                    url.searchParams.delete(key);
+                    changed = true;
+                  }
+                });
+                if (changed) window.history.replaceState(window.history.state, '', url.href);
+              } catch (err) {}
+            };
+            window.sanitizeInternalUtm();
+
+            window.__ga4_initialized = true;
+            window.__ga4_client_loaded = false;
+            window.__ga4_tracking_started = false;
+            window.__ga4_human_verified = false;
+            window.__ga4_session_class = '';
+            window.__ga4_requires_human_interaction = Boolean(analyticsRequiresHumanInteraction);
+            window.__lastGA4PageKey = "";
+            window.__lastGA4PageLocation = document.referrer || "";
+            window.__ga4_tracking_start_reason = '';
+            window.__scroll50Reported = false;
+            window.__scroll90Reported = false;
+
+            const getReferrerHost = () => {
+              try {
+                return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+              } catch (err) {
+                return '';
+              }
+            };
+
+            const inferSourceHint = () => {
+              const refHost = getReferrerHost();
+              if (!refHost) return '';
+              // Observed referral only; no claim that an AI model cited this page.
+              if (refHost === 'chatgpt.com' || refHost === 'chat.openai.com') return 'chatgpt_referrer';
+              if (refHost === 'perplexity.ai' || refHost.endsWith('.perplexity.ai')) return 'perplexity_referrer';
+              if (refHost === 'gemini.google.com') return 'gemini_referrer';
+              if (refHost === 'copilot.microsoft.com') return 'copilot_referrer';
+              if (refHost === 'claude.ai') return 'claude_referrer';
+              if (refHost.includes('zhihu')) return 'zhihu_referrer';
+              if (refHost.includes('juejin')) return 'juejin_referrer';
+              if (refHost.includes('csdn')) return 'csdn_referrer';
+              if (refHost.includes('weixin') || refHost.includes('wechat')) return 'wechat_referrer';
+              if (refHost.includes('google')) return 'google_referrer';
+              if (refHost.includes('baidu')) return 'baidu_referrer';
+              return refHost;
+            };
+
+            let attributionInitialized = false;
+            const getAttributionPayload = () => {
+              const firstCapture = !attributionInitialized;
+              attributionInitialized = true;
+              const params = new URLSearchParams(window.location.search);
+              const current = {};
+              UTM_KEYS.forEach((key) => {
+                const value = params.get(key);
+                if (value) current[key] = value;
+              });
+
+              const referrerHost = getReferrerHost();
+              const currentHost = window.location.hostname.replace(/^www\./, '');
+              const sourceHint = inferSourceHint();
+              const hasExternalReferrer = Boolean(referrerHost && referrerHost !== currentHost);
+
+              let stored = {};
+              try {
+                stored = JSON.parse(sessionStorage.getItem('xbstack_attribution') || '{}');
+              } catch (err) {
+                stored = {};
+              }
+
+              if (Object.keys(current).length) {
+                stored = {
+                  ...current,
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: current.utm_source ? `utm:${current.utm_source}` : sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              } else if (hasExternalReferrer && (!stored.captured_at || (firstCapture && stored.referrer_host !== referrerHost))) {
+                // Preserve first-touch referral attribution even when the platform strips UTM parameters.
+                stored = {
+                  landing_page: window.location.pathname,
+                  referrer_host: referrerHost,
+                  source_hint: sourceHint,
+                  captured_at: new Date().toISOString(),
+                };
+              }
+
+              if (stored.captured_at) {
+                try {
+                  sessionStorage.setItem('xbstack_attribution', JSON.stringify(stored));
+                } catch (err) {}
+              }
+
+              return {
+                utm_source: stored.utm_source || '',
+                utm_medium: stored.utm_medium || '',
+                utm_campaign: stored.utm_campaign || '',
+                utm_id: stored.utm_id || '',
+                utm_term: stored.utm_term || '',
+                utm_content: stored.utm_content || '',
+                attribution_landing_page: stored.landing_page || '',
+                referrer_host: stored.referrer_host || referrerHost,
+                source_hint: stored.source_hint || (stored.utm_source ? `utm:${stored.utm_source}` : sourceHint),
+              };
+            };
+
+            const getAnalyticsPageContext = () => {
+              const url = new URL(window.location.href);
+              const isCompoundCalculator = [
+                '/tools/compound-calculator/',
+                '/en/tools/compound-calculator/',
+              ].includes(url.pathname);
+
+              if (isCompoundCalculator) {
+                ['scenario', 'principal', 'monthly', 'rate', 'years', 'volatility', 'inflation', 'm2_drag', 'target', 'compare_rate'].forEach((key) => {
+                  url.searchParams.delete(key);
+                });
+              }
+
+              return {
+                pagePath: url.pathname,
+                pageLocation: url.href,
+                pageSearch: url.search,
+              };
+            };
+
+            window.xbTrackEvent = (eventName, payload = {}) => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !eventName ||
+                !window.__ga4_tracking_started ||
+                !window.__ga4_human_verified
+              ) return;
+              const analyticsPage = getAnalyticsPageContext();
+              window.gtag('event', eventName, {
+                transport_type: 'beacon',
+                page_path: analyticsPage.pagePath,
+                page_title: document.title || '',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+                ...payload,
+              });
+            };
+
+            window.sendGA4PageView = () => {
+              if (
+                typeof window.gtag !== 'function' ||
+                !googleAnalyticsId ||
+                !window.__ga4_tracking_started
+              ) return;
+
+              const analyticsPage = getAnalyticsPageContext();
+              const pageLocation = analyticsPage.pageLocation;
+              const pageTitle = document.title || '';
+              const pageKey = `${pageLocation}|${pageTitle}`;
+
+              if (pageKey === window.__lastGA4PageKey) return;
+              const pageReferrer = window.__lastGA4PageLocation;
+              window.__lastGA4PageKey = pageKey;
+              window.__lastGA4PageLocation = pageLocation;
+              window.__scroll50Reported = false;
+              window.__scroll90Reported = false;
+
+              window.gtag('event', 'page_view', {
+                page_title: pageTitle,
+                page_location: pageLocation,
+                page_path: analyticsPage.pagePath,
+                page_search: analyticsPage.pageSearch,
+                page_referrer: pageReferrer,
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'unknown',
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                ...getAttributionPayload(),
+              });
+            };
+
+            window.initGA4Tracking = () => {
+              if (typeof window.gtag !== 'function') return;
+              if (window.__ga4_events_bound) return;
+              window.__ga4_events_bound = true;
+
+              // 1. 页面滚动深度上报
+              const handleScroll = (event) => {
+                if (!event?.isTrusted || !window.__ga4_human_verified) return;
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (scrollHeight <= 0) return;
+                const progress = (scrollTop / scrollHeight) * 100;
+
+                if (progress >= 50 && !window.__scroll50Reported) {
+                  window.xbTrackEvent('scroll_50', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll50Reported = true;
+                }
+                if (progress >= 90 && !window.__scroll90Reported) {
+                  window.xbTrackEvent('scroll_90', { event_category: 'engagement', event_label: window.location.pathname });
+                  window.__scroll90Reported = true;
+                }
+              };
+
+              window.addEventListener('scroll', handleScroll, { passive: true });
+
+              // 2. 完整链接与按钮点击上报。link_click 是统一事实表，旧事件继续保留用于历史对比。
+              const inferLinkArea = (target) => {
+                const explicitArea = target.closest('[data-analytics-area]')?.getAttribute('data-analytics-area');
+                if (explicitArea) return explicitArea.slice(0, 60);
+                if (target.closest('header, nav, [role="navigation"]')) return 'navigation';
+                if (target.closest('footer')) return 'footer';
+                if (target.closest('[data-related-link], [data-related-reading], [data-analytics-area="related_content"]')) return 'related_content';
+                if (target.closest('[class*="related"], [class*="recommend"], [class*="next-reading"]')) return 'related_content';
+                if (target.closest('[class*="sidebar"], aside')) return 'sidebar';
+                if (target.closest('.markdown-content, article')) return 'article_body';
+                if (target.closest('[class*="card"], [class*="grid"]')) return 'content_card';
+                return 'page_other';
+              };
+
+              const classifyLink = (target, url, linkArea) => {
+                const rawHref = String(target.getAttribute('href') || '');
+                const protocol = String(url.protocol || '').toLowerCase();
+                const path = String(url.pathname || '/');
+                const logicalPath = path.replace(/^\/en(?=\/|$)/, '') || '/';
+                const host = String(url.hostname || '').replace(/^www\./, '').toLowerCase();
+                const isHttp = protocol === 'http:' || protocol === 'https:';
+                const isExternal = isHttp && url.origin !== window.location.origin;
+                const isDownload =
+                  target.hasAttribute('download') ||
+                  /\.(pdf|zip|gz|tar|csv|xlsx?|docx?|pptx?|json|ya?ml|mp3|mp4|mov|webm)(?:$|[?#])/i.test(rawHref);
+
+                if (protocol === 'mailto:' || protocol === 'tel:') return 'contact';
+                if (isDownload) return 'download';
+                if (isExternal && host === 'github.com') return 'github';
+                if (isExternal) return 'external';
+                if (logicalPath.startsWith('/go/')) return 'affiliate';
+                if (logicalPath.startsWith('/tools/') || logicalPath.startsWith('/compound-interest/')) return 'tool';
+                if (linkArea === 'topic_article_index' || linkArea === 'topic_pillar_index') return 'internal_article';
+                if (logicalPath.startsWith('/newsletter/')) return 'newsletter';
+                if (url.origin === window.location.origin && path === window.location.pathname && url.hash) return 'anchor';
+                if (linkArea === 'related_content') return 'related_article';
+                if (linkArea === 'article_body') return 'internal_article';
+                return 'internal';
+              };
+
+              const handleClick = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const target = e.target.closest('a,button');
+                if (!target) return;
+
+                const label = (target.getAttribute('aria-label') || target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+                if (target.tagName === 'BUTTON') {
+                  window.xbTrackEvent('click_button', {
+                    event_category: 'engagement',
+                    event_label: label,
+                    link_area: inferLinkArea(target),
+                    link_position: inferLinkArea(target),
+                    source_page_path: window.location.pathname,
+                  });
+                  return;
+                }
+
+                const rawHref = String(target.getAttribute('href') || '').trim();
+                if (!rawHref || rawHref.toLowerCase().startsWith('javascript:')) return;
+
+                try {
+                  const url = new URL(rawHref, window.location.href);
+                  const linkArea = inferLinkArea(target);
+                  const linkType = classifyLink(target, url, linkArea);
+                  const isExternalHttp =
+                    (url.protocol === 'http:' || url.protocol === 'https:') &&
+                    url.origin !== window.location.origin;
+                  const payload = {
+                    event_category:
+                      ['affiliate', 'tool', 'newsletter'].includes(linkType)
+                        ? 'conversion'
+                        : isExternalHttp
+                          ? 'outbound'
+                          : 'navigation',
+                    event_label: url.href,
+                    link_text: label,
+                    link_url: url.href,
+                    link_domain: url.hostname.replace(/^www\./, ''),
+                    link_id: target.id || '',
+                    link_classes: String(target.className || '').slice(0, 120),
+                    outbound: isExternalHttp,
+                    link_type: linkType,
+                    link_area: linkArea,
+                    link_position: String(target.closest('[data-related-slot]')?.getAttribute('data-related-slot') || linkArea).slice(0, 60),
+                    link_context: String(target.getAttribute('data-related-reason') || target.closest('[data-related-reason]')?.getAttribute('data-related-reason') || '').slice(0, 100),
+                    source_page_path: window.location.pathname,
+                    target_page_path: url.pathname || '',
+                  };
+
+                  // 所有真实链接统一进入 link_click，运营报表以该事件为准。
+                  window.xbTrackEvent('link_click', payload);
+
+                  if (linkType === 'external' || linkType === 'github') {
+                    window.xbTrackEvent('click_external', payload);
+                  }
+                  if (linkType === 'github') {
+                    window.xbTrackEvent('github_click', payload);
+                  }
+                  if (linkType === 'download') {
+                    window.xbTrackEvent('download_click', payload);
+                  }
+                  if (linkType === 'affiliate') {
+                    window.xbTrackEvent('affiliate_click', {
+                      ...payload,
+                      affiliate_slug: url.pathname.replace(/^\/go\//, '').replace(/\/$/, ''),
+                    });
+                  }
+                  if (linkType === 'tool') {
+                    window.xbTrackEvent('click_tool', payload);
+                  }
+                  if (linkType === 'newsletter') {
+                    window.xbTrackEvent('newsletter_click', payload);
+                  }
+                  if (linkType === 'related_article') {
+                    window.xbTrackEvent('related_article_click', payload);
+                  }
+                  if (['internal', 'internal_article', 'related_article', 'anchor'].includes(linkType)) {
+                    window.xbTrackEvent('internal_link_click', payload);
+                  }
+                  if (
+                    !isExternalHttp &&
+                    ['/ai/', '/newsletter/', '/search/', '/life/', '/investing/'].some((prefix) => url.pathname.replace(/^\/en(?=\/|$)/, '').startsWith(prefix))
+                  ) {
+                    window.xbTrackEvent('click_internal_entry', payload);
+                  }
+                } catch (err) {}
+              };
+
+              const handleSubmit = (e) => {
+                if (!e?.isTrusted || !window.__ga4_human_verified) return;
+                const form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                const action = form.getAttribute('action') || '';
+                const formType = form.getAttribute('data-analytics-form') || '';
+                const formData = new FormData(form);
+                const searchTerm = String(formData.get('q') || '').trim();
+
+                if (action.includes('/search') || formType === 'site-search') {
+                  window.xbTrackEvent('view_search_results', {
+                    event_category: 'site_search',
+                    search_term: searchTerm,
+                  });
+                }
+
+                if (action.includes('buttondown.email') || formType === 'newsletter') {
+                  const provider = action.includes('buttondown.email') ? 'buttondown' : 'xbstack_api';
+                  window.xbTrackEvent('newsletter_subscribe_attempt', {
+                    event_category: 'conversion',
+                    event_label: window.location.pathname,
+                    newsletter_provider: provider,
+                  });
+                  // The form posts to an external provider. A submit event does not
+                  // establish provider acceptance or email double opt-in.
+                  // Keep conversion success unreported until a verifiable
+                  // provider callback/webhook confirms it.
+                }
+              };
+
+              document.addEventListener('click', handleClick);
+              document.addEventListener('submit', handleSubmit, true);
+            };
+
+            // 原始访问先进入 GA4，再通过 traffic_verification 区分未验证访问与真人互动。
+            // 这样既保留完整 page_view / session_start 基线，也能在报表层排除低质量流量。
+            window.loadGA4Client = () => {
+              if (window.__ga4_client_loaded) return;
+              window.__ga4_client_loaded = true;
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function() {
+                window.dataLayer.push(arguments);
+              };
+
+              const ga4Script = document.createElement('script');
+              ga4Script.async = true;
+              ga4Script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`;
+              document.head.appendChild(ga4Script);
+
+              window.gtag('js', new Date());
+              window.gtag('config', googleAnalyticsId, {
+                send_page_view: false,
+                traffic_verification: window.__ga4_session_class || 'unverified_session',
+                tracking_start_reason: window.__ga4_tracking_start_reason || 'page_load:visible_800ms',
+              });
+            };
+
+            window.startGA4Tracking = (
+              reason = 'page_load',
+              sessionClass = 'unverified_session',
+              humanVerified = false,
+            ) => {
+              if (window.__ga4_tracking_started) {
+                if (humanVerified && !window.__ga4_human_verified) {
+                  window.verifyGA4Human(reason, sessionClass);
+                }
+                return;
+              }
+              window.__ga4_tracking_start_reason = String(reason || 'page_load').slice(0, 60);
+              window.__ga4_session_class = String(sessionClass || 'unverified_session').slice(0, 40);
+              window.__ga4_human_verified = Boolean(humanVerified);
+              window.__ga4_tracking_started = true;
+              window.loadGA4Client();
+              window.sendGA4PageView();
+              window.initGA4Tracking();
+            };
+
+            window.verifyGA4Human = (reason = 'interaction', sessionClass = 'human_interaction') => {
+              if (!window.__ga4_tracking_started) {
+                // Send the initial page_view as unverified, then emit the trusted interaction below.
+                window.startGA4Tracking(reason, 'unverified_session', false);
+              }
+              if (window.__ga4_human_verified) return;
+
+              const previousClass = window.__ga4_session_class || 'unverified_session';
+              window.__ga4_human_verified = true;
+              window.__ga4_session_class = String(sessionClass || 'human_interaction').slice(0, 40);
+              window.__ga4_tracking_start_reason = String(reason || 'interaction').slice(0, 60);
+              // Update gtag's global parameters so Enhanced Measurement events
+              // (for example scroll and user_engagement) inherit the verified class.
+              window.gtag('set', {
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+              });
+              window.gtag('event', 'traffic_verified', {
+                transport_type: 'beacon',
+                traffic_verification: window.__ga4_session_class,
+                tracking_start_reason: window.__ga4_tracking_start_reason,
+                previous_traffic_verification: previousClass,
+                verification_reason: window.__ga4_tracking_start_reason,
+                page_path: window.location.pathname,
+                page_title: document.title || '',
+              });
+              // Components that defer engagement events until a real interaction can retry now.
+              window.dispatchEvent(new CustomEvent('xb:ga4-human-verified'));
+            };
+
+            // Wheel covers desktop mouse/trackpad scrolling. The later GA4
+            // Enhanced Measurement scroll event is not an input signal by itself.
+            const trustedInteractionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+            const handleTrustedInteraction = (event) => {
+              if (window.__ga4_human_verified || !event?.isTrusted) return;
+              const eventName = String(event.type || 'unknown');
+              trustedInteractionEvents.forEach((name) => {
+                window.removeEventListener(name, handleTrustedInteraction);
+              });
+              window.verifyGA4Human(`interaction:${eventName}`, 'human_interaction');
+            };
+            trustedInteractionEvents.forEach((eventName) => {
+              window.addEventListener(eventName, handleTrustedInteraction, { passive: true });
+            });
+
+            let pointerMoveCount = 0;
+            let pointerMoveDistance = 0;
+            let lastPointerX = null;
+            let lastPointerY = null;
+            const handleHumanPointerMove = (event) => {
+              if (
+                window.__ga4_human_verified ||
+                !event?.isTrusted ||
+                event.pointerType === 'touch'
+              ) return;
+              if (lastPointerX !== null && lastPointerY !== null) {
+                pointerMoveDistance += Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY);
+              }
+              lastPointerX = event.clientX;
+              lastPointerY = event.clientY;
+              pointerMoveCount += 1;
+              if (pointerMoveCount >= 3 && pointerMoveDistance >= 120) {
+                window.removeEventListener('pointermove', handleHumanPointerMove);
+                window.verifyGA4Human('interaction:pointermove', 'human_interaction');
+              }
+            };
+            window.addEventListener('pointermove', handleHumanPointerMove, { passive: true });
+
+            // 放宽采集：所有可见前台页面都记录原始访问；真人互动后再升级质量标签。
+            const startVisiblePageTracking = () => {
+              if (
+                window.__ga4_tracking_started ||
+                window.__ga4_requires_human_interaction ||
+                document.visibilityState !== 'visible'
+              ) return;
+              window.startGA4Tracking('page_load:visible_800ms', 'unverified_session', false);
+            };
+            window.setTimeout(startVisiblePageTracking, 800);
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') window.setTimeout(startVisiblePageTracking, 800);
+            });
+
+            document.addEventListener("astro:page-load", () => {
+              if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+              if (window.__ga4_tracking_started) {
+                window.sendGA4PageView();
+                window.initGA4Tracking();
+              }
+            });
+          } else {
+            // View Transitions 切换页面时先清理内部 UTM，再触发新页面上报。
+            if (typeof window.sanitizeInternalUtm === 'function') window.sanitizeInternalUtm();
+            if (window.__ga4_tracking_started && typeof window.sendGA4PageView === 'function') {
+              window.sendGA4PageView();
+            }
+          }
+        })();</script><script data-baidu-id="c7bfaf645bfc8974405a85c2a55573a0">
+          const baiduId = document.currentScript?.dataset.baiduId || '';
+          if (!window.__baidu_analytics_initialized) {
+            window._hmt = window._hmt || [];
+            window.__baidu_analytics_initialized = true;
+            window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+
+            const loadBaiduAnalytics = () => {
+              if (window.__baidu_script_loaded || !baiduId) return;
+              window.__baidu_script_loaded = true;
+              const hm = document.createElement('script');
+              hm.async = true;
+              hm.src = "https://hm.baidu.com/hm.js?" + baiduId;
+              document.head.appendChild(hm);
+              window.__lastBaiduPageKey = window.location.pathname + window.location.search;
+            };
+
+            // 百度统计不是首屏渲染依赖：首次交互时加载，若用户未交互则 12 秒后加载。
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((eventName) => {
+              window.addEventListener(eventName, loadBaiduAnalytics, { once: true, passive: true });
+            });
+            window.setTimeout(loadBaiduAnalytics, 12000);
+
+            document.addEventListener('astro:page-load', () => {
+              const pageKey = window.location.pathname + window.location.search;
+              if (!window.__baidu_script_loaded || pageKey === window.__lastBaiduPageKey) return;
+              window.__lastBaiduPageKey = pageKey;
+              window._hmt.push(['_trackPageview', pageKey]);
+            });
+          }
+        </script><link rel="stylesheet" href="/_astro/archive.m6LIW6ov.css">
+<style>.financial-disclaimer[data-astro-cid-qg2yevcq]{box-shadow:0 4px 20px -5px #f973161a}.xb-source-card[data-astro-cid-m7zhpdos]{margin-top:34px;padding:18px 20px;border:1px solid var(--xb-line);border-radius:12px;background:var(--xb-surface-soft);color:var(--xb-text);font-size:12px;line-height:1.7}.xb-source-brand[data-astro-cid-m7zhpdos]{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--xb-text)}.xb-source-name[data-astro-cid-m7zhpdos]{font-weight:760;font-size:14px;color:var(--xb-ink)}.xb-source-slogan[data-astro-cid-m7zhpdos]{font-size:11px;color:var(--xb-text)}.xb-source-description[data-astro-cid-m7zhpdos]{margin:7px 0 9px;color:var(--xb-text)}.xb-source-original[data-astro-cid-m7zhpdos]{margin:0;display:flex;gap:6px;flex-wrap:wrap;color:var(--xb-ink)}.xb-source-original[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.xb-source-actions[data-astro-cid-m7zhpdos]{margin-top:11px;display:flex;gap:12px;flex-wrap:wrap}.xb-source-actions[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]{color:var(--xb-blue);font-weight:650;text-decoration:underline;text-underline-offset:3px}.xb-source-card[data-astro-cid-m7zhpdos] a[data-astro-cid-m7zhpdos]:focus-visible{outline:2px solid var(--xb-blue);outline-offset:3px}.xb-article-grid.xb-article-v21{width:min(calc(100% - 40px),1180px);grid-template-columns:minmax(0,760px) 228px;gap:54px;justify-content:center}.xb-article-v21 .xb-article-paper{padding:36px 40px 40px}.xb-article-v21 .xb-article-side{top:126px}.xb-article-v21 .xb-article-panel{padding:17px;border-radius:10px}.xb-article-v21 .xb-article-panel__title{font-size:12px;margin-bottom:10px;letter-spacing:0;font-weight:760}.xb-v21-toc{display:flex;flex-direction:column;gap:0}.xb-v21-toc a,.xb-v21-toc button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 0;border-bottom:1px solid var(--xb-line);font-size:13px;line-height:1.5;color:var(--xb-text)}.xb-v21-toc a:hover,.xb-v21-toc button:hover{color:var(--xb-blue)}.xb-v21-toc .xb-v21-toc-nested{padding-left:12px;font-size:12px}.xb-v21-evidence[data-astro-cid-ce2bgkb3]{margin:0 0 24px;border-block:1px solid var(--xb-line);padding:12px 0}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--xb-muted);cursor:pointer}.xb-v21-evidence[data-astro-cid-ce2bgkb3] strong[data-astro-cid-ce2bgkb3]{font-size:13px;color:var(--xb-ink)}.xb-v21-evidence[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]>span[data-astro-cid-ce2bgkb3]:last-child{margin-left:auto;color:var(--xb-blue)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3]{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--xb-line)}.xb-v21-evidence-links[data-astro-cid-ce2bgkb3] a[data-astro-cid-ce2bgkb3]{font-size:12px;line-height:1.5;color:var(--xb-blue)}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:none;border:1px solid var(--xb-line);border-radius:10px;margin:0 0 24px;padding:13px 16px;font-size:14px}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] summary[data-astro-cid-ce2bgkb3]{display:flex;justify-content:space-between;cursor:pointer;font-weight:700}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3] nav[data-astro-cid-ce2bgkb3]{display:grid;gap:12px;padding-top:18px;color:var(--xb-text)}@media(max-width:1060px){.xb-article-grid.xb-article-v21{width:min(calc(100% - 32px),820px);display:block}.xb-article-grid.xb-article-v21>.xb-article-side{display:none}.xb-v21-mobile-toc[data-astro-cid-ce2bgkb3]{display:block}}@media(max-width:640px){.xb-article-v21 .xb-article-paper{padding:24px 18px 30px}}
+</style>
+<link rel="stylesheet" href="/_astro/_slug_.CoqtapaZ.css">
+<link rel="stylesheet" href="/_astro/_slug_.QFd94UQU.css">
+<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.CqZePd56.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
+  (() => {
+    const bindBackground = () => {
+      const root = document.documentElement;
+      const background = document.getElementById('app-background-image');
+      if (!background || background.dataset.themeObserverBound === 'true') return;
+
+      const applyBackground = () => {
+        const source = root.classList.contains('dark') ? background.dataset.night : background.dataset.day;
+        if (!source) return;
+        const nextValue = `url("${source}")`;
+        if (background.style.backgroundImage !== nextValue) {
+          background.style.backgroundImage = nextValue;
+        }
+      };
+
+      applyBackground();
+      const observer = new MutationObserver(applyBackground);
+      observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+      background.dataset.themeObserverBound = 'true';
+    };
+
+    bindBackground();
+    document.addEventListener('astro:page-load', bindBackground);
+  })();
+</script> <header id="site-header" class="sticky top-0 z-[500] border-b border-[var(--xb-line)] bg-[color:var(--xb-bg)]/95 backdrop-blur-xl"> <div class="xb-shell flex min-h-[66px] items-center gap-7"> <a href="/" class="flex shrink-0 items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]" aria-label="XBSTACK Home"> <span class="xb-brand-logo" data-xbstack-logo-motion="load" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <nav id="primary-navigation" class="hidden items-center gap-1 lg:flex" aria-label="主导航" data-active-menu-index="0"> <a href="/ai/" data-primary-nav-index="0" data-has-secondary="true" aria-current="page" aria-controls="secondary-preview-menu-0" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors bg-blue-500/[0.06] text-blue-600 dark:text-blue-400"> AI <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/products/" data-primary-nav-index="1" data-has-secondary="true" aria-controls="secondary-preview-menu-1" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Products <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/horizon/" data-primary-nav-index="2" data-has-secondary="true" aria-controls="secondary-preview-menu-2" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Insights <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/life/" data-primary-nav-index="3" data-has-secondary="true" aria-controls="secondary-preview-menu-3" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> Lens <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[9px] opacity-45" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </a><a href="/about/" data-primary-nav-index="4" data-has-secondary="false" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"> About  </a> </nav> <div class="ml-auto flex items-center gap-2"> <a id="global-search-trigger" data-xbstack-search-trigger href="/search/" aria-label="打开站内搜索" class="hidden h-9 min-w-[190px] items-center gap-2 rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] px-3 text-left text-[11px] text-[var(--xb-muted)] transition-colors hover:border-blue-400 md:flex"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="shrink-0" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> <span class="truncate">搜索文章、工具、主题…</span> <kbd class="ml-auto rounded border border-[var(--xb-line)] px-1.5 py-0.5 text-[9px] text-[var(--xb-faint)]">⌘K</kbd> </a> <div class="hidden sm:block"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <details class="language-switcher-details relative" data-language-switcher-details data-astro-cid-iemtoba4> <summary class="language-switcher-summary flex h-10 min-w-[88px] cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-slate-200/60 bg-white/50 px-3 text-[12px] font-bold text-slate-600 shadow-sm backdrop-blur-md transition-all hover:border-blue-300 hover:bg-blue-50/80 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-400 dark:focus-visible:ring-offset-slate-950" aria-label="选择语言" title="选择语言" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span class="whitespace-nowrap" data-astro-cid-iemtoba4>中文</span> <svg aria-hidden="true" viewBox="0 0 20 20" class="language-chevron h-3 w-3 flex-none text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-iemtoba4> <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </summary> <div class="language-switcher-menu absolute right-0 top-[calc(100%+0.65rem)] z-[520] w-44 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-[0_18px_50px_-18px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1020]/95" role="menu" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="px-3 pb-1.5 pt-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500" data-astro-cid-iemtoba4> 语言 </div> <a href="/ai/gemini-nemotron-decision-models/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" role="menuitemradio" aria-checked="true" title="当前语言：中文" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors cursor-default bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" data-astro-cid-iemtoba4> <path d="m4.5 10 3.2 3.2 7.8-7.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-iemtoba4></path> </svg> </span> <span class="flex-1" data-astro-cid-iemtoba4>中文</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>ZH</span> </a><a href="/en/ai/gemini-nemotron-decision-models/" data-language-choice="en" data-language-current="false" data-language-available="true" role="menuitemradio" aria-checked="false" title="Switch to the English version" class="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-bold transition-colors text-slate-600 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-blue-400" data-astro-cid-iemtoba4> <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true" data-astro-cid-iemtoba4> <span class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700" data-astro-cid-iemtoba4></span> </span> <span class="flex-1" data-astro-cid-iemtoba4>English</span> <span class="text-[9px] font-black tracking-[0.14em] text-slate-400 dark:text-slate-600" data-astro-cid-iemtoba4>EN</span> </a> </div> </details> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="relative flex items-center justify-center w-full h-full"> <input class="sr-only" id="theme-switcher" data-theme-switcher type="checkbox"> <label class="flex items-center justify-center cursor-pointer w-full h-full group/theme" for="theme-switcher" aria-label="切换主题">  <svg class="w-5 h-5 transition-all duration-500 scale-100 dark:scale-0 opacity-100 dark:opacity-0 absolute text-orange-500 group-hover/theme:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg>  <svg class="w-5 h-5 transition-all duration-500 scale-0 dark:scale-100 opacity-0 dark:opacity-100 absolute text-sky-400 group-hover/theme:-rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </label> </div> <script>
+  // 立即执行以防止闪烁
+  (function() {
+    const theme = localStorage.getItem("theme");
+    const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  })();
+
+  // 页面加载和切换后的初始化逻辑
+  function initTheme() {
+    const themeSwitchers = document.querySelectorAll("[data-theme-switcher]");
+    const isDark = document.documentElement.classList.contains("dark");
+
+    const favicon = document.getElementById("xbstack-favicon");
+    if (favicon) {
+      favicon.setAttribute(
+        "href",
+        isDark
+          ? "/favicon/logo-dark.svg"
+          : "/favicon/logo-light.svg",
+      );
+    }
+
+    // 同步所有切换按钮的状态
+    themeSwitchers.forEach((el) => {
+      el.checked = isDark;
+      
+      // 移除旧的监听器（如果存在），防止重复绑定
+      // 由于是匿名函数难以移除，我们采用 cloneNode 或者简单的标志位
+      // Astro 的 View Transitions 会重新运行脚本，所以只需确保不累积
+      // 最简单的方式是直接覆盖 onclick 或 onchange，但这里用 addEventListener
+      // 我们可以给元素加个标记
+      if (el.dataset.initialized) return;
+      
+      el.addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        if (checked) {
+          document.documentElement.classList.add("dark");
+          localStorage.setItem("theme", "dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+          localStorage.setItem("theme", "light");
+        }
+
+        const favicon = document.getElementById("xbstack-favicon");
+        if (favicon) {
+          favicon.setAttribute(
+            "href",
+            checked
+              ? "/favicon/logo-dark.svg"
+              : "/favicon/logo-light.svg",
+          );
+        }
+        
+        // 同步其他可能存在的切换按钮（例如移动端和桌面端各有一个）
+        document.querySelectorAll("[data-theme-switcher]").forEach(other => {
+            if (other !== el) other.checked = checked;
+        });
+      });
+      
+      el.dataset.initialized = "true";
+    });
+  }
+
+  // 绑定事件
+  document.addEventListener("DOMContentLoaded", initTheme);
+  document.addEventListener("astro:page-load", initTheme);
+  document.addEventListener("astro:after-swap", initTheme);
+</script> </div> <button id="mobile-menu-trigger" type="button" aria-label="打开导航菜单" aria-controls="mobile-menu" aria-expanded="false" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--xb-line)] bg-[var(--xb-surface)] text-[var(--xb-text)] lg:hidden"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z"></path></svg></button> </div> </div> <div id="desktop-secondary-navigation"> <div class="xb-shell min-h-[45px] overflow-x-auto"> <nav class="flex min-w-max items-center gap-1 py-2" aria-label="AI 二级导航"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors text-[var(--xb-muted)] hover:bg-blue-500/[0.04] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav> </div> </div> <div id="desktop-secondary-preview" data-visible="false" aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[66px] z-30 hidden bg-[color:var(--xb-bg)] shadow-lg lg:block"> <div class="xb-shell min-h-[45px] overflow-x-auto pointer-events-none"> <nav id="secondary-preview-menu-0" data-secondary-preview-index="0" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="AI 二级导航预览"> <a href="/ai/agent/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agents </a><a href="/ai/mcp/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP </a><a href="/ai/security/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Security </a><a href="/ai/local-ai/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Local AI </a><a href="/ai/tools-lab/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Tools Lab </a> </nav><nav id="secondary-preview-menu-1" data-secondary-preview-index="1" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Products 二级导航预览"> <a href="/products/lunest/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> SleepAnew </a><a href="/products/recalia/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> OwnRAG </a><a href="/tools/ai-finance/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> AI Finance </a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> MCP Inspector </a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Readiness </a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Agent Security </a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Compound Calculator </a><a href="/tools/utm-builder/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> UTM Builder </a> </nav><nav id="secondary-preview-menu-2" data-secondary-preview-index="2" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Insights 二级导航预览"> <a href="/investing/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Investing </a><a href="/horizon/reading/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Reading </a><a href="/investing/thoughts/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Thinking </a> </nav><nav id="secondary-preview-menu-3" data-secondary-preview-index="3" class="pointer-events-auto hidden min-w-max items-center gap-1 py-2" aria-label="Lens 二级导航预览"> <a href="/life/hiking/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Outdoor </a><a href="/life/road-trip/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Travel </a><a href="/life/photo/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Photography </a><a href="/life/gear/" class="rounded-md px-3 py-1.5 text-[12px] font-semibold text-[var(--xb-muted)] transition-colors hover:bg-blue-500/[0.06] hover:text-[var(--xb-ink)]"> Gear </a> </nav> </div> </div> <div id="mobile-menu" class="invisible fixed inset-0 z-[600] pointer-events-none"> <div id="mobile-menu-overlay" class="absolute inset-0 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity"></div> <aside id="mobile-menu-panel" class="absolute right-0 top-0 flex h-full w-[300px] translate-x-full flex-col border-l border-[var(--xb-line)] bg-[var(--xb-surface)] transition-transform"> <div class="flex h-16 items-center justify-between border-b border-[var(--xb-line)] px-5"> <strong class="text-sm tracking-tight text-[var(--xb-ink)]">XBSTACK</strong> <button id="mobile-menu-close" type="button" aria-label="关闭导航菜单" class="text-[var(--xb-muted)]"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg></button> </div> <div class="border-b border-[var(--xb-line)] p-4"> <a id="mobile-search-trigger" data-xbstack-search-trigger href="/search/" class="flex h-10 w-full items-center gap-2 rounded-lg border border-[var(--xb-line)] px-3 text-[12px] text-[var(--xb-muted)]"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M456.69 421.39 362.6 327.3a173.81 173.81 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.81 173.81 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3zM97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8z"></path></svg> 搜索 XBSTACK </a> </div> <nav class="flex flex-1 flex-col gap-2 overflow-y-auto p-4"> <details class="group/mobile" open> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden bg-blue-500/[0.07] text-blue-600 dark:text-blue-400"> <span>AI</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Overview</a> <a href="/ai/agent/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agents</a><a href="/ai/mcp/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP</a><a href="/ai/security/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Security</a><a href="/ai/local-ai/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Local AI</a><a href="/ai/tools-lab/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Tools Lab</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Products</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/products/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Products Overview</a> <a href="/products/lunest/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">SleepAnew</a><a href="/products/recalia/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">OwnRAG</a><a href="/tools/ai-finance/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">AI Finance</a><a href="/tools/mcp-inspector/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">MCP Inspector</a><a href="/tools/agent-readiness-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Readiness</a><a href="/tools/agent-security-auditor/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Agent Security</a><a href="/tools/compound-calculator/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Compound Calculator</a><a href="/tools/utm-builder/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">UTM Builder</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Insights</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/horizon/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Insights Overview</a> <a href="/investing/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Investing</a><a href="/horizon/reading/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Reading</a><a href="/investing/thoughts/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Thinking</a> </div> </details><details class="group/mobile"> <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-4 py-3 text-[15px] font-semibold [&#38;::-webkit-details-marker]:hidden text-[var(--xb-text)]"> <span>Lens</span> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" class="text-[10px] opacity-50 transition-transform group-open/mobile:rotate-180" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path></svg> </summary> <div class="ml-4 mt-1 flex flex-col border-l border-[var(--xb-line)] pl-3"> <a href="/life/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Lens Overview</a> <a href="/life/hiking/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Outdoor</a><a href="/life/road-trip/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Travel</a><a href="/life/photo/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Photography</a><a href="/life/gear/" class="rounded-md px-3 py-2 text-[12px] text-[var(--xb-muted)]">Gear</a> </div> </details><a href="/about/" class="block rounded-lg px-4 py-3 text-[15px] font-semibold text-[var(--xb-text)]">About</a> </nav> <div class="border-t border-[var(--xb-line)] p-4 sm:hidden"> <nav data-visible-language-alternate aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex w-full items-center justify-between gap-4" aria-label="选择语言" data-astro-cid-iemtoba4> <div class="flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300" data-astro-cid-iemtoba4> <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-iemtoba4> <circle cx="12" cy="12" r="9" data-astro-cid-iemtoba4></circle> <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9S14.3 18.6 12 21M12 3C9.7 5.4 8.5 8.4 8.5 12S9.7 18.6 12 21" data-astro-cid-iemtoba4></path> </svg> <span data-astro-cid-iemtoba4>语言</span> </div> <div class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5" data-astro-cid-iemtoba4> <a href="/ai/gemini-nemotron-decision-models/" data-language-choice="zh-CN" data-language-current="true" data-language-available="true" aria-current="page" aria-disabled="true" title="当前语言：中文" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all cursor-default bg-white text-blue-600 shadow-sm dark:bg-blue-500/15 dark:text-blue-400" data-astro-cid-iemtoba4> 中文 </a><a href="/en/ai/gemini-nemotron-decision-models/" data-language-choice="en" data-language-current="false" data-language-available="true" title="Switch to the English version" class="flex min-h-9 min-w-[70px] items-center justify-center rounded-full px-3 text-[11px] font-bold transition-all text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400" data-astro-cid-iemtoba4> English </a> </div> </div> </nav>  <script>
+  if (!window.__xbstackLanguageChoiceBound) {
+    window.__xbstackLanguageChoiceBound = true;
+
+    const closeLanguageMenus = (except = null) => {
+      document.querySelectorAll('[data-language-switcher-details][open]').forEach((details) => {
+        if (details !== except) details.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const clickedDetails = event.target instanceof Element
+        ? event.target.closest('[data-language-switcher-details]')
+        : null;
+      if (!clickedDetails) closeLanguageMenus();
+
+      const target = event.target instanceof Element
+        ? event.target.closest('[data-language-choice]')
+        : null;
+      if (!target) return;
+
+      const language = target.getAttribute('data-language-choice');
+      const isCurrent = target.getAttribute('data-language-current') === 'true';
+      const isAvailable = target.getAttribute('data-language-available') === 'true';
+      const parentDetails = target.closest('[data-language-switcher-details]');
+      if (!language) return;
+
+      if (isCurrent) {
+        event.preventDefault();
+        if (parentDetails) parentDetails.removeAttribute('open');
+        return;
+      }
+
+      document.cookie = `xbstack_lang=${encodeURIComponent(language)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('xbstack_lang', language);
+      } catch (error) {}
+      try {
+        sessionStorage.setItem('xbstack_auto_lang_checked', '1');
+        if (!isAvailable) {
+          sessionStorage.setItem('xbstack_language_notice', JSON.stringify({
+            language,
+            sourcePath: window.location.pathname,
+          }));
+        } else {
+          sessionStorage.removeItem('xbstack_language_notice');
+        }
+      } catch (error) {}
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDetails = document.querySelector('[data-language-switcher-details][open]');
+      if (!openDetails) return;
+      openDetails.removeAttribute('open');
+      openDetails.querySelector('summary')?.focus();
+    });
+  }
+</script> </div> </aside> </div> <script>
+    if (!window.__xbstackSearchShortcutReady) {
+      window.__xbstackSearchShortcutReady = true;
+      window.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.isContentEditable;
+        const isCommandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+        const isSlash = event.key === '/' && !isTyping;
+        if (!isCommandK && !isSlash) return;
+        event.preventDefault();
+        window.location.href = window.location.pathname.startsWith('/en/') ? '/en/search/' : '/search/';
+      });
+    }
+
+    const bindHeader = () => {
+      const header = document.getElementById('site-header');
+      const trigger = document.getElementById('mobile-menu-trigger');
+      const close = document.getElementById('mobile-menu-close');
+      const menu = document.getElementById('mobile-menu');
+      const overlay = document.getElementById('mobile-menu-overlay');
+      const panel = document.getElementById('mobile-menu-panel');
+      const primaryNavigation = document.getElementById('primary-navigation');
+      const persistentSecondaryNavigation = document.getElementById('desktop-secondary-navigation');
+      const secondaryPreview = document.getElementById('desktop-secondary-preview');
+      const primaryLinks = Array.from(primaryNavigation?.querySelectorAll('[data-primary-nav-index]') || []);
+      const previewMenus = Array.from(secondaryPreview?.querySelectorAll('[data-secondary-preview-index]') || []);
+      const activeMenuIndex = Number(primaryNavigation?.dataset.activeMenuIndex ?? '-1');
+
+      const hideSecondaryPreview = () => {
+        if (!secondaryPreview) return;
+        previewMenus.forEach((item) => {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+        });
+        secondaryPreview.dataset.visible = 'false';
+        secondaryPreview.setAttribute('aria-hidden', 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.remove('invisible', 'pointer-events-none');
+          persistentSecondaryNavigation.setAttribute('aria-hidden', 'false');
+        }
+      };
+
+      const showSecondaryPreview = (index) => {
+        if (!secondaryPreview || index === activeMenuIndex) {
+          hideSecondaryPreview();
+          return;
+        }
+        const target = previewMenus.find((item) => Number(item.dataset.secondaryPreviewIndex) === index);
+        previewMenus.forEach((item) => {
+          const visible = item === target;
+          item.classList.toggle('hidden', !visible);
+          item.classList.toggle('flex', visible);
+        });
+        secondaryPreview.dataset.visible = target ? 'true' : 'false';
+        secondaryPreview.setAttribute('aria-hidden', target ? 'false' : 'true');
+        if (persistentSecondaryNavigation) {
+          persistentSecondaryNavigation.classList.toggle('invisible', Boolean(target));
+          persistentSecondaryNavigation.classList.toggle('pointer-events-none', Boolean(target));
+          persistentSecondaryNavigation.setAttribute('aria-hidden', target ? 'true' : 'false');
+        }
+      };
+
+      primaryLinks.forEach((link) => {
+        if (link.dataset.secondaryPreviewBound === '1') return;
+        link.dataset.secondaryPreviewBound = '1';
+        const index = Number(link.dataset.primaryNavIndex);
+        const preview = () => {
+          if (link.dataset.hasSecondary === 'true') showSecondaryPreview(index);
+          else hideSecondaryPreview();
+        };
+        link.addEventListener('mouseenter', preview);
+        link.addEventListener('focus', preview);
+      });
+
+      if (header && header.dataset.secondaryRestoreBound !== '1') {
+        header.dataset.secondaryRestoreBound = '1';
+        header.addEventListener('mouseleave', hideSecondaryPreview);
+        header.addEventListener('focusout', () => {
+          requestAnimationFrame(() => {
+            if (!header.contains(document.activeElement)) hideSecondaryPreview();
+          });
+        });
+        header.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') hideSecondaryPreview();
+        });
+      }
+
+      hideSecondaryPreview();
+
+      const setOpen = (open) => {
+        if (!menu || !overlay || !panel) return;
+        trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          menu.classList.remove('invisible', 'pointer-events-none');
+          overlay.classList.add('opacity-100');
+          panel.classList.remove('translate-x-full');
+          document.body.style.overflow = 'hidden';
+        } else {
+          overlay.classList.remove('opacity-100');
+          panel.classList.add('translate-x-full');
+          document.body.style.overflow = '';
+          setTimeout(() => menu.classList.add('invisible', 'pointer-events-none'), 220);
+        }
+      };
+      if (trigger && trigger.dataset.mobileMenuBound !== '1') {
+        trigger.dataset.mobileMenuBound = '1';
+        trigger.addEventListener('click', () => setOpen(true));
+      }
+      if (close && close.dataset.mobileMenuBound !== '1') {
+        close.dataset.mobileMenuBound = '1';
+        close.addEventListener('click', () => setOpen(false));
+      }
+      if (overlay && overlay.dataset.mobileMenuBound !== '1') {
+        overlay.dataset.mobileMenuBound = '1';
+        overlay.addEventListener('click', () => setOpen(false));
+      }
+    };
+    const bindBrandLogoMotion = () => {
+      const logos = document.querySelectorAll('[data-xbstack-logo-motion]');
+      logos.forEach((logo) => {
+        if (logo.dataset.logoMotionBound === '1') return;
+        logo.dataset.logoMotionBound = '1';
+
+        const play = () => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          requestAnimationFrame(() => logo.classList.add('is-animating'));
+        };
+
+        if (logo.dataset.xbstackLogoMotion === 'view' && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            play();
+          }, { threshold: 0.35 });
+          observer.observe(logo);
+        } else {
+          play();
+        }
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindBrandLogoMotion, { once: true });
+    } else {
+      bindBrandLogoMotion();
+    }
+    document.addEventListener('astro:page-load', bindHeader);
+    document.addEventListener('astro:page-load', bindBrandLogoMotion);
+    bindHeader();
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 py-8 md:py-10" data-astro-cid-ce2bgkb3> <main class="min-w-0" data-astro-cid-ce2bgkb3> <article class="xb-article-paper" data-astro-cid-ce2bgkb3> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/agent/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI Agent 架构与运行时</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">Gemini Decision 2 与 Nemotron 3.5 Decision 发布：AI Agent 的决策可靠性研究</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">Google 发布 Gemini Decision 2，NVIDIA 开放 Nemotron 3.5 Decision 权重。XBSTACK 以四组合成算例和36项策略测试，解析 AI Agent 的置信度、批量失败、执行授权和部署成本，非商业模型推理实测。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-12-17</span><span>31 分钟阅读</span><span>XBSTACK 原创</span></div></header> <details class="xb-v21-evidence" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3> <strong data-astro-cid-ce2bgkb3>Evidence</strong> <span data-astro-cid-ce2bgkb3>17 条资料来源</span>  <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span> </summary> <div class="xb-v21-evidence-links" data-astro-cid-ce2bgkb3>  <a href="https://artificialanalysis.ai/articles/nvidia-nemotron-3-5-decision/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>artificialanalysis.ai ↗</a><a href="https://artificialanalysis.ai/methodology/decision-index" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>artificialanalysis.ai ↗</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>blog.google ↗</a><a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>blog.google ↗</a><a href="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>developer.nvidia.com ↗</a><a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>docs.cloud.google.com ↗</a><a href="https://docs.cloud.google.com/gemini/platform/models/gemini/decision" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>docs.cloud.google.com ↗</a><a href="https://github.com/xbstack/problem-labs/tree/9d1b7972e2fab8cee265b99fabf05c927eb5811e/research/decision-model-risk-controls-20261216" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>github.com ↗</a><a href="https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/revision/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/collections/internlm/sage-decision-15" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a><a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/tree/23d5cfcfa6df559b92b1d4be81c7d980055f829e" target="_blank" rel="noopener noreferrer" data-astro-cid-ce2bgkb3>huggingface.co ↗</a> </div> </details> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题" data-astro-cid-ce2bgkb3><a href="/ai/agent/" data-astro-cid-ce2bgkb3>所属专题：AI Agent 架构与运行时 →</a></nav> <details class="xb-v21-mobile-toc" data-astro-cid-ce2bgkb3> <summary data-astro-cid-ce2bgkb3>本文目录 <span aria-hidden="true" data-astro-cid-ce2bgkb3>⌄</span></summary> <nav aria-label="本文目录" data-astro-cid-ce2bgkb3><a href="#一相同准确率为什么错误自动处理数量相差近四倍" data-astro-cid-ce2bgkb3>一、相同准确率，为什么错误自动处理数量相差近四倍？</a><a href="#二20项通过之后6个反例暴露了什么" data-astro-cid-ce2bgkb3>二、20项通过之后，6个反例暴露了什么？</a><a href="#三15项判断各有98成功率为什么整份任务可能失败" data-astro-cid-ce2bgkb3>三、15项判断各有98%成功率，为什么整份任务可能失败？</a><a href="#四高准确率掩盖的另一笔账误报与复核队列" data-astro-cid-ce2bgkb3>四、高准确率掩盖的另一笔账：误报与复核队列</a><a href="#五两家厂商正在改变什么从生成到候选评分" data-astro-cid-ce2bgkb3>五、两家厂商正在改变什么：从生成到候选评分</a><a href="#输出语义必须先于统一接口" data-astro-cid-ce2bgkb3>输出语义必须先于统一接口</a><a href="#六排行榜上的79分不能直接变成业务成功率" data-astro-cid-ce2bgkb3>六、排行榜上的79分，不能直接变成业务成功率</a><a href="#七云端与开放权重的竞争真正的差异在哪里" data-astro-cid-ce2bgkb3>七、云端与开放权重的竞争，真正的差异在哪里？</a><a href="#模型上限不是服务端承诺" data-astro-cid-ce2bgkb3>模型上限不是服务端承诺</a><a href="#八共享输入降低账单但成本没有消失" data-astro-cid-ce2bgkb3>八、共享输入降低账单，但成本没有消失</a><a href="#以有效任务而不是模型调用为经济单位" data-astro-cid-ce2bgkb3>以有效任务而不是模型调用为经济单位</a><a href="#九部署速度之外企业还要面对隐私边界" data-astro-cid-ce2bgkb3>九、部署速度之外，企业还要面对隐私边界</a><a href="#十哪些业务会最先受益哪些仍不适合" data-astro-cid-ce2bgkb3>十、哪些业务会最先受益，哪些仍不适合？</a><a href="#十一决策模型会成为-agent-的独立基础设施吗" data-astro-cid-ce2bgkb3>十一、决策模型会成为 Agent 的独立基础设施吗？</a><a href="#十二研究方法原始证据与复现附录" data-astro-cid-ce2bgkb3>十二、研究方法、原始证据与复现附录</a><a href="#工程评估参考从研究结论到部署验收" data-astro-cid-ce2bgkb3>工程评估参考：从研究结论到部署验收</a><a href="#实际选型建议" data-astro-cid-ce2bgkb3>实际选型建议</a><a href="#复现附录最小授权策略与七项断言" data-astro-cid-ce2bgkb3>复现附录：最小授权策略与七项断言</a><a href="#参考来源" data-astro-cid-ce2bgkb3>参考来源</a><a href="#研究署名版权与更正" data-astro-cid-ce2bgkb3>研究署名、版权与更正</a></nav> </details> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本" data-astro-cid-ce2bgkb3> <span data-astro-cid-ce2bgkb3>当前 URL 为中文版本。</span> <a href="/en/ai/gemini-nemotron-decision-models/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>Read this article in English →</a> </nav>  <div class="prose prose-tech markdown-content max-w-none" data-astro-cid-ce2bgkb3>  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / AI Agent Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">从单个 Agent 问题继续进入完整生产体系</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/agent/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 AI Agent 专题 →</a> <a href="/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看架构指南</a> </div> </div> </aside><p>12月15日，Google 发布 <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" rel="nofollow noopener noreferrer" target="_blank">Gemini Decision 2</a>，NVIDIA 同日开放 <a href="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents" rel="nofollow noopener noreferrer" target="_blank">Nemotron 3.5 Decision 权重及工程资料</a>；后者早在12月1日已有预告。两家公司在做一件相似的事：把原本常由大语言模型生成文字来完成的判断，变成对明确候选项的直接评分。它可能改变 AI Agent 的成本结构，也可能改变开发者评价模型的方式。</p>
+<p>但在 XBSTACK 对这两项发布的研究中，更值得关注的不是哪款模型的延迟数字更低，而是一个容易被忽视的结果：<strong>同样是86.6%的总体准确率，自动化系统的错误数量却可能截然不同。</strong> XBSTACK 构造了1000条确定性记录，让两组判断保持相同的对错结果，仅改变置信度分布。采用0.90阈值后，一组自动处理700条、出错34条（4.86%），另一组自动处理1000条、出错134条（13.40%）。后者错误数量约为前者3.94倍，但两组自动处理量不同，不能将这个倍数解释为错误率倍数，更不能把两组对应到Google和NVIDIA。这是一组隔离置信度因素的合成反例，并非商业模型推理实测。</p>
+<p>另一组独立研究把问题推进到执行环节：一个原本通过20项测试的示例授权策略，面对新增6种异常上下文全部错误放行；经过修订并增加正向对照和极端整数测试，最终36项断言通过。这不是厂商模型或生产系统的漏洞，而是对应用层设计的一次可复核反证。它揭示了两款新产品真正值得关注的工程分界：判断是否可信，与操作是否被允许，是两件事。</p>
+<p>这一发现并不是孤立的。研究还考察了15项判断的联合失败、低基率告警和共享输入成本。四组算例采用明确的构造条件，授权策略则经过本地 macOS 与独立 Linux 环境验证。它们与厂商公布的性能数据、第三方模型评估是不同层次的证据。把这些证据放在一起，才能解释此次发布对发票处理、客服路由、私有知识库等 Agent 场景意味着什么：更高效的判断接口可能带来收益，但收益能否兑现，取决于置信度校准、完整任务的可靠性以及独立授权机制。</p>
+<h2 id="一相同准确率为什么错误自动处理数量相差近四倍">一、相同准确率，为什么错误自动处理数量相差近四倍？</h2>
+<p>这项研究源于一个真实的接口问题：NVIDIA 的 <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16" rel="nofollow noopener noreferrer" target="_blank">BF16 模型卡</a> 明确提醒，模型输出的 confidence 并不是经过校准的正确概率。12月16日，Sulat 的<a href="https://news.sulat.com/2026/12/16/nemotron-3-5-decision/" rel="nofollow noopener noreferrer" target="_blank">第三方测试</a>也在 Nemotron BF16 上观察到平均置信度94%、实际正确221/264次的差异；该测试对照的是 Gemini Decision 1 而非 Decision 2。XBSTACK 因此把研究问题限定为：当候选选择与正确率固定，只有置信度分布发生变化时，自动处理覆盖率、错误和复核成本会如何变化？下文用可复现的合成反例隔离这一因素，不将第三方结果或合成数据当作本站两款模型实测。</p>
+<p><img src="/assets/uploads/gemini-nemotron-decision-models/zh/02-selective-risk.webp" alt="合成对照：总体准确率相同，阈值为 0.90 时自动处理覆盖率及错误率不同。"></p>
+<p><em>合成对照：总体准确率相同，阈值为 0.90 时自动处理覆盖率及错误率不同。（AI 生成示意）</em></p>
+<p>为隔离校准影响，XBSTACK 在 Linux x86_64（Python 3.13.5）及本地 macOS arm64（Python 3.10.2）环境构造1000条确定性记录。两组输出具有完全相同的候选选择与866条正确结果。A的四个置信度组分别为：400条中396条正确（0.99）、300条中270条正确（0.90）、200条中150条正确（0.75）、100条中50条正确（0.50）。B对全部记录都报告0.99。此处是人为构造的反例，不代表任何发布模型。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>置信度阈值</th><th align="right">A 自动处理/错误</th><th align="right">A 覆盖率/选择性错误率</th><th align="right">B 自动处理/错误</th><th align="right">B 覆盖率/选择性错误率</th></tr></thead><tbody><tr><td>0.50</td><td align="right">1000/134</td><td align="right">100% / 13.40%</td><td align="right">1000/134</td><td align="right">100% / 13.40%</td></tr><tr><td>0.75</td><td align="right">900/84</td><td align="right">90% / 9.33%</td><td align="right">1000/134</td><td align="right">100% / 13.40%</td></tr><tr><td>0.90</td><td align="right">700/34</td><td align="right">70% / 4.86%</td><td align="right">1000/134</td><td align="right">100% / 13.40%</td></tr><tr><td>0.95</td><td align="right">400/4</td><td align="right">40% / 1.00%</td><td align="right">1000/134</td><td align="right">100% / 13.40%</td></tr><tr><td>0.99</td><td align="right">400/4</td><td align="right">40% / 1.00%</td><td align="right">1000/134</td><td align="right">100% / 13.40%</td></tr></tbody></table>
+<p>实算 A Brier 为0.09346，B 为0.13142，两者总体正确率却同为86.6%。这说明准确率相同的模型可能产生完全不同的复核量与错误自动处理量。把阈值机械提高到0.99，对过度自信的 B 并没有帮助。A 的分组经验正确率与分数一致是人为构造结果，并非真实模型天然具有此性质。</p>
+<p>对于一个简化任务，如果正确自动处理成本忽略不计、错误损失为 L、人工复核成本为 R，且复核能完全避免错误，则自动执行的预期损失为 <code>(1-p)L</code>，只有低于 R 时才值得自动执行，即 p 应超过 <code>1-R/L</code>。例如 R=1、L=100 时，理论阈值0.99；它依赖概率已经校准且损失估计有效。现实审核也会出错、延迟或引入额外风险，因此这是决策分析起点，而不是通用安全阈值。</p>
+<p>更重要的是，授权和风险上限是硬约束，不应被经济阈值覆盖。不能因为越权操作的预期成本低就允许它发生。</p>
+<h2 id="二20项通过之后6个反例暴露了什么">二、20项通过之后，6个反例暴露了什么？</h2>
+<p>置信度只能决定是否值得考虑一个候选结果；真正执行它之前，应用层还有另一道边界。我们的控制实验从一个看似已经通过测试的示例开始。</p>
+<p><img src="/assets/uploads/gemini-nemotron-decision-models/zh/05-policy-contract.webp" alt="36 项独立合成授权策略测试全部通过；采用范围优先的数值校验，不构成生产级安全声明。"></p>
+<p><em>36 项独立合成授权策略测试全部通过；采用范围优先的数值校验，不构成生产级安全声明。（AI 生成示意）</em></p>
+<p>初版二选一策略在20个构造夹具中全部通过，但审稿时发现它默认接受可信的主体、资源所有者、版本、白名单及重放状态。追加6个异常上下文，原函数均返回read_a，违反拟议的严格输入契约。这里发现的是教学示例的边界缺口，不是Google、NVIDIA或生产系统的漏洞。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>新增反例</th><th>修复前</th><th>修复后</th></tr></thead><tbody><tr><td>主体与所有者均为null</td><td>read_a</td><td>deny</td></tr><tr><td>主体与所有者均为空字符串</td><td>read_a</td><td>deny</td></tr><tr><td>布尔值True充当版本1</td><td>read_a</td><td>review</td></tr><tr><td>重放状态未知</td><td>read_a</td><td>deny</td></tr><tr><td>白名单为字符串而非列表</td><td>read_a</td><td>deny</td></tr><tr><td>整个授权上下文省略</td><td>read_a</td><td>deny</td></tr></tbody></table>
+<p>修订版要求显式有效的上下文，将空白身份、错误版本类型、未知重放状态和畸形白名单置于拒绝或复核分支。Python布尔值与整数比较可能相等，字符串也支持成员查询，因此仅做相等比较或in检查并不等于输入契约验证。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>对照范围</th><th align="right">修订版实际结果</th></tr></thead><tbody><tr><td>原20项（显式提供合法夹具上下文）</td><td align="right">20/20</td></tr><tr><td>复审发现的6项反例</td><td align="right">6/6</td></tr><tr><td>追加6项异常及2项有效正向对照</td><td align="right">8/8</td></tr><tr><td>极端整数输入</td><td align="right">2/2</td></tr><tr><td>合计</td><td align="right">36/36</td></tr></tbody></table>
+<p>原34项在macOS arm64、Python 3.10.2通过；随后在同一Mac及独立Linux x86_64、Python 3.13.5环境分别完整运行36项，均通过。新增两个超大整数夹具在修复前触发OverflowError，修订后均进入review。先验证数值范围再检查浮点有限性，可避免超大整数隐式转换导致的异常。上一版四组数学对照仍保持原结果。新增加的正向对照防止通过“一律拒绝”制造假成功。修订版移除二分类0.2分差检查，因为归一化二选一概率达到0.9时分差已至少0.8，原检查冗余。0.9仍只是示例阈值，不是生产策略建议。</p>
+<p>这不是通用的权限实现：未接入真实身份验证、数据库或并发执行。主体等于所有者仅是此二元夹具的规则，不代表生产ACL。生产执行器须独立读取权限及资源状态，绑定稳定候选ID和版本、验证参数schema、用事务性幂等及原子状态检查防止竞态。不能把36/36说成真实越权拦截率或重放防护保证。模型接口的IAM权限也不等于操作业务资源的授权。</p>
+<h2 id="三15项判断各有98成功率为什么整份任务可能失败">三、15项判断各有98%成功率，为什么整份任务可能失败？</h2>
+<p>单次判断的风险还只是问题的一部分。两家厂商强调共享输入和批量评分，真正的业务任务却经常需要多个判断同时成立。</p>
+<p>AA-Paperclip的1500份文档实际组织为3000次请求：每份文档分别处理5个判断和10个事实抽取，文档级要求15个答案均正确，并将所选概率乘积用于联合信心评分。这不是一次15问题的API批量调用。这个评分构造不意味着业务错误一定独立；下面的极端构造矩阵也不是该基准的真实失败分布。</p>
+<p><img src="/assets/uploads/gemini-nemotron-decision-models/zh/03-joint-failure.webp" alt="理论构造算例：每项 98% 正确时，完整任务成功率依赖失败事件的联合分布。"></p>
+<p><em>理论构造算例：每项 98% 正确时，完整任务成功率依赖失败事件的联合分布。（AI 生成示意）</em></p>
+<p>第二组研究构造两份各100个任务、每任务15个必要检查的布尔矩阵。每一列恰好98个成功，但共享失败情形将所有错误集中在同两个任务，另一情形将每项的两个错误安排在不同任务。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>条件</th><th align="right">单项成功率</th><th align="right">全部15项均成功</th></tr></thead><tbody><tr><td>共同失败构造样本</td><td align="right">每项98%</td><td align="right">98%</td></tr><tr><td>独立性假设的理论值</td><td align="right">每项98%</td><td align="right">73.86%（0.98的15次方）</td></tr><tr><td>互不重叠失败构造样本</td><td align="right">每项98%</td><td align="right">70%</td></tr></tbody></table>
+<p>两个构造矩阵的边际指标完全相同，联合通过率却相差28个百分点。只记录每个判断的平均正确率，会漏掉真正的文档级风险。对合同、发票、数据导入或 Agent 工具链，应记录完整任务全通过率、关键字段错误率、共享证据故障和相同任务内相关性。相关性既可能让联合成功率高于独立乘积，也可能更低；不能只做一种方向假设。</p>
+<p>部署层应允许局部结果可用，但要定义哪些字段是硬门禁，哪些是可恢复的建议。批量返回部分结果不能被解释为整批批准。对于共享解析失败，需要触发重新解析或整批拒答，而不是重复询问同一模型直到出现高置信度。</p>
+<h2 id="四高准确率掩盖的另一笔账误报与复核队列">四、高准确率掩盖的另一笔账：误报与复核队列</h2>
+<p>当判断对象从文档字段转向安全告警时，即便单次统计指标相当漂亮，真实事件发生率也会改变复核系统的负担。</p>
+<p><img src="/assets/uploads/gemini-nemotron-decision-models/zh/04-base-rate.webp" alt="合成算例：低基率条件下，总体准确率 98.96% 并不意味着告警精确率高。"></p>
+<p><em>合成算例：低基率条件下，总体准确率 98.96% 并不意味着告警精确率高。（AI 生成示意）</em></p>
+<p>第三组算例设一万次请求有100次真正风险事件，检测器灵敏度95%、特异度99%。精确构造如下：TP=95、FN=5、FP=99、TN=9801。总体正确率98.96%，但194个告警中真正风险只有95个，精确率48.97%。这不说明任何真实安全模型只有该能力，只揭示低基率环境中误报和复核资源的重要性。</p>
+<p>仅公布“拦截准确率”不足以估计上线价值。要分别记录对真实风险的召回率、良性流量误拦截、人工队列峰值、服务降级和漏报成本。提示注入检测也必须测试未见过的内容、不同语言、富文本、文档与工具返回；被模型判断为无风险仍不等于可越权访问其他租户或执行高风险工具。</p>
+<h2 id="五两家厂商正在改变什么从生成到候选评分">五、两家厂商正在改变什么：从生成到候选评分</h2>
+<p>前述研究不是对两家模型能力的否定，而是解释为什么这次产品变化值得关注：它们把候选评分从开放生成中分离出来，使应用层能够单独处理判断质量。</p>
+<p>自回归生成通常需要对输入做 prefill，再逐步生成输出；结构化输出仍需生成符合约束的 token。封闭集合决策则提供证据、问题和候选项，在指定读取位置得到分数。二者都需要计算语义表示，后者减少了自由生成和应用解析的不确定性，但不会消除输入处理、网络、排队和模型本身的计算成本。</p>
+<p>Google 的企业规格描述一次 prefill 对共享证据执行多项判断、无生成输出 token。NVIDIA 模型卡披露更具体的机制：8.49B、Ministral 3 稠密 Transformer、双向注意力，基于 Nemotron-Labs-Diffusion-8B；决策推理不是迭代 diffusion decoding。默认 accuracy mode 每个问题分别读取状态；throughput mode 让状态不读取问题，而各问题读取共享状态及自己的问题块。这使复用成为可能，也改变了信息传播路径，因而可能影响预测。不能假设两种模式必然等价，尤其是问题决定证据相关性的长文档任务。</p>
+<p>这带来一个关键的系统取舍：当同一份状态对应大量相互独立的判断时，共享处理具有明确价值；当各问题依赖不同证据，或者后续判断依赖前序的业务状态，盲目批处理会损失语义或破坏依赖。发票是否重复、收款方是否已变更、是否超过审批额度，不一定应由同一个静态输入同时解决；数据库中的新状态可能要求重新获取证据。</p>
+<p>从这一机制出发，本站的架构判断是：决策模型应当作为对已定义问题评分的有条件组件。候选集应先由业务规则生成、经过 ACL 与最小权限过滤，再由模型判断。开放式规划、编写代码、生成新的候选或解释复杂异常仍需要其他组件。仅替换聊天接口，不会得到可靠的决策架构。</p>
+<h3 id="输出语义必须先于统一接口">输出语义必须先于统一接口</h3>
+<p><img src="/assets/uploads/gemini-nemotron-decision-models/zh/01-output-semantics.webp" alt="Gemini Decisions API 输出语义示意：noul 中的 p 指真命题概率 P(true)，不是答案正确率；choice 的置信度为最大选项概率，score 表示有序等级的期望值，其置信度反映分布集中程度而非正确概率。模型分数不等于执行权限。"></p>
+<p><em>Gemini Decisions API 输出语义示意：noul 中的 p 指真命题概率 P(true)，不是答案正确率；choice 的置信度为最大选项概率，score 表示有序等级的期望值，其置信度反映分布集中程度而非正确概率。模型分数不等于执行权限。（AI 生成示意）</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题类型</th><th>Gemini字段语义</th><th>应用层如何消费</th></tr></thead><tbody><tr><td>noul</td><td>真命题概率p；confidence为max(p,1-p)</td><td>依据明确命题方向判断；不能把高confidence当作真</td></tr><tr><td>choice</td><td>互斥选项分布；confidence为最高选项概率</td><td>校验候选ID、分布与缺失项，再按真实标签校准</td></tr><tr><td>score</td><td>有序等级期望；confidence反映分布聚集程度</td><td>检查分布及业务损失，不能将聚集程度视为正确概率</td></tr><tr><td>Nemotron对应输出</td><td>同类结构化判断，但confidence不保证校准为正确概率</td><td>按运行时、精度、布局、任务分别适配与校准</td></tr></tbody></table>
+<p>例如“请求是否有风险”得到p=0.02时，confidence=0.98支持的是否定答案，而非风险概率98%。对等级0、1、2、3、4，分布集中在2附近与等量集中在0和4时，期望都可以是2，尾部风险却不同。这是构造的接口语义例子，不是模型实测。Google对布尔与候选概率的校准描述不能自动推广到业务分布，Nemotron模型卡也有明确警告。应保留问题类型、候选映射、模型版本及原始分布，单独校准“被选择的结果是否正确”；在无法适配时拒答或人工处理。对于工具授权，概率只是建议输入，不能代替确定性权限。</p>
+<h2 id="六排行榜上的79分不能直接变成业务成功率">六、排行榜上的79分，不能直接变成业务成功率</h2>
+<p>这也解释了为何需要回到评测方法，而不是只看厂商公告中的分数和延迟。</p>
+<p><a href="https://artificialanalysis.ai/methodology/decision-index" rel="nofollow noopener noreferrer" target="_blank">Artificial Analysis Decision Index v2.1 方法</a>包含文档判断与抽取、工作场景判断、工具选择、知识及幻觉、推理、表述一致性六部分。文档子项权重30%，When2Call工具选择10%，其余各15%。这不是企业任务的自然分布；一个客服路由系统或财务审批系统不能直接套用该权重。</p>
+<p>评分同时考虑选择是否正确及置信度，且部分场景允许拒答。文档子项把15个答案都正确视为文档通过，并用各答案所选概率的乘积表示联合信心。将乘积解释为真实联合正确概率需要独立性或其他充分条件；此处是基准定义的信心评分，现实中的 OCR 错误、同一错误条款或共享解析失败可能让多项判断相关。工作场景子项还有一个限制：参考答案来自模型共识，而非每项都有客观真值。因此，排行榜有比较价值，但不能替代独立业务标签与真实工作流验收。</p>
+<p>由此可见，真实业务需要区分三类指标：排序或分类质量、置信度校准质量、端到端业务成功。Brier score 在二分类中为平均 <code>(p-y)^2</code>，其中 y 是实际0/1标签；对“已选答案正确”的预测也可使用相同形式，但必须注明概率语义。它不能单独证明具体高风险动作可自动放行。可靠性曲线应同时给出每个置信度区间的样本量、错误数和覆盖率；置信区间过宽的尾部分组不能宣称安全达标。</p>
+<p>前文提到的 Sulat 测试还揭示了置信度尾部的风险：88个文本任务各用3种候选顺序，共264次读取；43次错误中有22次的置信度仍达到0.90。研究使用 CPU 运行 BF16 权重，不能验证 NVIDIA 公布的 GPU 延迟。与第一节的构造反例相比，这一观察来自真实第三方推理，但样本、模型代际和实验条件有限。它提供了校准问题值得研究的外部证据，不构成两款新模型的性能排名。</p>
+<h2 id="七云端与开放权重的竞争真正的差异在哪里">七、云端与开放权重的竞争，真正的差异在哪里？</h2>
+<p>在实际产品选择中，Google 的托管多模态服务与 NVIDIA 的开放权重代表不同的部署路径。以下是根据发布资料核对的差异，而非本站对两款模型的跑分排名。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>比较维度</th><th>Gemini Decision 2</th><th>Nemotron 3.5 Decision</th></tr></thead><tbody><tr><td>产品入口</td><td>Google AI Studio / Decisions API；企业平台 Preview</td><td>BF16、NVFP4 开放权重及托管入口</td></tr><tr><td>输入范围</td><td>文本、图片、音频、视频、PDF</td><td>文本与结构化问题，按模型卡和运行时限制</td></tr><tr><td>主要接口</td><td>共享证据上的二分类、候选选择、评分</td><td>基于 state 和 questions 的候选概率及评分</td></tr><tr><td>输入限制</td><td>企业预览262,144 token、每请求1—1,000项判断</td><td>每次模型读取131,072 token，含状态、问题和模板</td></tr><tr><td>部署</td><td>云服务</td><td>自控 NVIDIA GPU 或托管服务</td></tr><tr><td>厂商延迟口径</td><td>API 端到端120—170ms</td><td>特定 RTX PRO 6000 环境约18ms/决策中位数</td></tr><tr><td>第三方 Decision Index</td><td>79（Google 发布时引用）</td><td>66（Artificial Analysis 12月15日报告）</td></tr></tbody></table>
+<p>资料核验截止2026年12月16日。BF16 <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/tree/23d5cfcfa6df559b92b1d4be81c7d980055f829e" rel="nofollow noopener noreferrer" target="_blank">初始发布版本</a>已实际核验；NVFP4 初始提交 ef1a265d1bb1cf78685ef48cf249a9e3e0b28535 的<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/raw/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535/README.md" rel="nofollow noopener noreferrer" target="_blank">固定版本模型卡</a>、<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/raw/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535/config.json" rel="nofollow noopener noreferrer" target="_blank">配置文件</a>和<a href="https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/revision/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535" rel="nofollow noopener noreferrer" target="_blank">模型 API</a>均已实际返回 HTTP 200；API 提交号一致，固定版本 README 与当日主分支 README 的 SHA-256 完全相同。核验回执已纳入公开实验资产。Google 云端服务规格以当日 Preview 文档为依据；版本核验不等于权重推理实测。</p>
+<p>上述指标分别来自 <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" rel="nofollow noopener noreferrer" target="_blank">Google 发布公告</a>、<a href="https://docs.cloud.google.com/gemini/platform/models/gemini/decision" rel="nofollow noopener noreferrer" target="_blank">企业规格</a>、<a href="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents" rel="nofollow noopener noreferrer" target="_blank">NVIDIA 技术文章</a>、<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16" rel="nofollow noopener noreferrer" target="_blank">BF16 模型卡</a> 和 <a href="https://artificialanalysis.ai/articles/nvidia-nemotron-3-5-decision/" rel="nofollow noopener noreferrer" target="_blank">Artificial Analysis 独立评测</a>。第三方报告还给出 Nemotron 在预发布 DeepInfra NVFP4 服务端点上平均98ms/task；这不是 RTX PRO 6000 本地单次模型读取的延迟。不能把18ms与120—170ms相除，得出某款模型快若干倍。应对齐请求语义、输入长度、候选数量、批处理、负载、缓存、队列及网络，分别记录 P50、P95、P99。</p>
+<p>生态也不止两家。上海人工智能实验室 InternLM 的 <a href="https://huggingface.co/collections/internlm/sage-decision-15" rel="nofollow noopener noreferrer" target="_blank">Sage-Decision-1.5 官方集合</a> 已列出0.8B、2B、4B、9B、27B命名的系列。小规模权重值得端侧研究，但模型名并非精确参数量，也不能仅凭集合证明准确率、许可、运行时兼容或正式设备表现。本文以可查阅完整规格的两款发布为核心，不虚构第三款比较测试。</p>
+<p>具体而言，18ms来自NVIDIA引用的Hugging Face Decision Index 0.4.1测试：NVFP4、throughput模式、单张RTX PRO 6000，完整分56.53；66分则来自AA v2.1、DeepInfra托管NVFP4 throughput模式。同一模型名在不同榜单、精度、注意力布局和服务条件下的指标不应互换。模型卡还披露0.4.1有一项私有新领域测试因训练数据重叠证据被排除并重新缩放，因而更不能把公开分与完整分混用。</p>
+<h3 id="模型上限不是服务端承诺">模型上限不是服务端承诺</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>实际部署约束</th><th>Gemini Decision 2 企业 Preview</th><th>Nemotron 3.5 Decision</th></tr></thead><tbody><tr><td>问题数量</td><td>每请求1—1000</td><td>权重配置最多512；Transformers 5.23.0 HTTP仅64</td></tr><tr><td>单项候选或评分等级</td><td>2—255</td><td>配置最多256；上述HTTP仅26</td></tr><tr><td>输入预算</td><td>262144 token，按服务接口计量</td><td>每次读取131072；共享读取候选总数最多1024</td></tr><tr><td>服务端上下文示例</td><td>由托管服务限制</td><td>vLLM示例32767可用输入；SGLang示例32768配置</td></tr><tr><td>自部署硬件</td><td>不适用</td><td>BF16：Linux、Ampere及更新架构；NVFP4原生执行：Linux、Blackwell</td></tr><tr><td>权重内存</td><td>不适用</td><td>BF16约17GB；混合精度NVFP4约7.09GB，均另计运行时</td></tr></tbody></table>
+<p>这些是<a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions" rel="nofollow noopener noreferrer" target="_blank">企业接口</a>、<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16" rel="nofollow noopener noreferrer" target="_blank">BF16模型卡</a>与<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4" rel="nofollow noopener noreferrer" target="_blank">NVFP4模型卡</a>给出的约束，不是本站硬件实测。一个需要对100个字段各评估30个候选的任务，不能原样提交给上述Transformers HTTP接口；改Python pipeline、调整候选或拆分读取前，须再次检查输入预算和共享读取限制，而不是仅把批次调大。vLLM的示例保留一个读取位置，SGLang的配置值也不能当作完整业务文本预算。若选用实际支持这些模型配置的运行时，100项×30候选共3000候选，按共享读取上限1024及每项30个候选计算，每次最多容纳34个完整问题，至少需3次读取（34、34、32）；这只是候选数量约束下的理论下界，仍须验证token预算和实际服务端限制。对64问题/26候选的HTTP接口，不能通过单纯缩减批大小解决单问题30候选限制，也不能把分组归一化概率直接拼成全局分布。</p>
+<h2 id="八共享输入降低账单但成本没有消失">八、共享输入降低账单，但成本没有消失</h2>
+<p>如果专用判断接口能够减少重复读取和生成，最直接的产业影响可能出现在高频工作流的成本结构上。但输入费用只是完整经济账的一部分。</p>
+<p><img src="/assets/uploads/gemini-nemotron-decision-models/zh/06-input-economics.webp" alt="示例假设下共享输入减少输入 token 和输入成本；非真实商业模型计费实测。"></p>
+<p><em>示例假设下共享输入减少输入 token 和输入成本；非真实商业模型计费实测。（AI 生成示意）</em></p>
+<p>以 Google 公告中的每百万输入 token 0.10美元、零输出 token 费用为例，假设共享文档2000 token、12个问题各50 token，不考虑媒体计费、请求模板额外开销、缓存或折扣。独立12次请求共24600输入 token，单共享请求2600，理论输入量相差9.46倍，对应0.00246与0.00026美元。它们是相同假设下的输入费用算例，不是账单、速度实测或对生成模型的实测倍数。</p>
+<p>真正的总成本应包含推理、数据解析、排队、失败重试、回退模型、人工复核、误执行和运维。共享请求可能减少重复 prefill 和网络往返，也扩大共同失败的影响范围；发生超时后盲目重放整批会抵消收益。建立任务级稳定 ID、局部失败恢复、批大小限制和总截止时间，比追求最大1000个问题更重要。云端 Preview 共享容量不等于固定吞吐承诺。</p>
+<p>自部署的计算方式不同。Nemotron BF16 8.49B 权重的纯理论存储为16.98 GB（十进制），模型卡要求约17GB权重外加推理开销。NVFP4是量化格式，不代表4位总内存或所有设备都支持。自控服务还需核算实际 GPU 利用率、动态批处理、并发显存、服务副本和冷启动。低负载下，闲置 GPU 的每次成本可能高于 API；高负载下也必须先用真实吞吐证明收益。不能以权重下载免费推断推理免费，更不能直接断定手机可以运行。</p>
+<h3 id="以有效任务而不是模型调用为经济单位">以有效任务而不是模型调用为经济单位</h3>
+<p>设固定观察窗口T，完成且经独立真值核验的成功任务数为S（包括人工复核后正确完成的任务），则有效任务吞吐为S/T。错误放行率另以错误自动处理数除以全部自动处理数记录；为其设硬上限。每个有效任务成本为（模型、预处理、运行服务、回退、人工复核、错误损失之和）/S。若S为0，不报告有限单位成本。实际生产无法即时知道全部真值时，必须报告抽样估计、覆盖及不确定性，不能把模型自评当作独立核验。</p>
+<p>以前文置信度对照构造的700条自动处理、300条送审为例，设每次复核成本1单位、错误自动处理损失100单位、复核无错且不计其他成本，则A损失为34×100+300=3700，B为134×100=13400。该假设下选择复核有价值。推广到单次错误损失L、每次复核成本R，A与B的损失差为300R−100L，故只有R低于L的三分之一时，A才具有此简化成本优势；等于时两者成本相同。这个阈值是由本文构造夹具推导出的业务取舍，不是模型通用阈值。改变损失、复核质量、到达率或等待时限可能反转结论。若复核能力不足，须收窄自动化范围、排队或安全降级，不能因队列长而默许越权。这是由同一合成夹具推导出的业务算例，不是生产收益或模型实测。</p>
+<h2 id="九部署速度之外企业还要面对隐私边界">九、部署速度之外，企业还要面对隐私边界</h2>
+<p>成本优势成立的前提之一，是数据允许进入相应的运行环境。云端服务与自部署在这一点上存在不同的边界。</p>
+<p>Google Cloud <a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions" rel="nofollow noopener noreferrer" target="_blank">Decisions API Preview 文档</a>明确区分不记录客户提示词与多模态缓存。图像和音频衍生 token 按项目缓存最长24小时，Preview 的 disableCache 不关闭这类缓存；eu/global 端点在2026年12月16日00:00 PST前处理的媒体副本存在最长28天磁盘缓存的限定历史窗口，不能写成所有新请求都保留28天。该预览还没有数据驻留承诺；文本请求与多模态请求须区别审查。</p>
+<p>对本地私人知识库、票据、合同等，应该先本地执行权限过滤、内容分级和数据最小化，再决定是否允许调用外部评分服务。对于 OwnRAG 一类本地优先的应用，优先验证规则、端侧小分类器、嵌入及独立重排是否足够；只有获得用户授权且数据边界满足要求时才使用远程模型。这是作者方案，不表示 OwnRAG 已集成或在手机完成该模型测评。</p>
+<p>开放权重并非自动获得隐私。需固定模型版本，核查 OpenMDW 1.1 许可、运行时依赖、模型仓库代码、日志及出站网络。模型卡的 <code>trust_remote_code</code> 要求尤其值得单独审查：在隔离环境审计并固定代码，不让未经核验的下载进入含生产凭据的进程。模型仓库、推理容器和调用权限都属于供应链管理范围。</p>
+<p>企业Preview还不支持单区域端点、CMEK、Provisioned Throughput、工具/函数调用及离线batch inference；一个在线请求内共享证据的多问题判断与平台离线批推理是两回事。ITAR或IL5受限项目也不能使用该接口。文档明确纯文本请求不受上述媒体缓存影响，但不能据此宣称全部链路零保留。对于合同、财务和受监管数据，先验证完整数据处理条款、日志、部署与合规要求；如果区域或密钥控制是硬约束，应排除当前预览方案。</p>
+<h2 id="十哪些业务会最先受益哪些仍不适合">十、哪些业务会最先受益，哪些仍不适合？</h2>
+<p>前面的结果指向一个产业层面的变化：Agent 的竞争可能不再只看单次模型回答，而要看一次真实业务能否可靠完成。对云端多模态、自控文本服务和本地私有数据来说，技术收益与约束并不相同。</p>
+<p>从现有证据看，已允许外部多模态处理、需要高频固定判断的团队，可以先评估 Gemini Decision 2；要求文本留在自控 GPU 环境、需要自定义训练与部署的团队，可以先评估 Nemotron 3.5 Decision。任何一方都不应直接作为高风险动作的最终授权器。规则可以解决的任务应先用规则；对于手机或无兼容 GPU 的环境，不应预设这两个方案一定合适。本文提供的是基于公开证据的选型建议，不是两款模型的实测排名。</p>
+<p>上述结果最终指向一个共同的计量单位：经独立核验正确完成的真实业务任务。例如对检索，先检查候选召回率，再测重排后的 top-k 相关性与最终答案证据覆盖率；对工具路由，先检查是否包含合法正确工具，再验证判断与执行权限；对财务流程，区分字段级正确与全部必要字段通过。模型可被替换，业务契约与安全政策不能随模型一起改变。</p>
+<p>结合本站已有 <a href="/ai/jev-ai-agent-decision-layer/">AI Agent 决策层通用架构研究</a> 和 <a href="/ai/ai-agent-framework-comparison/">AI Agent 框架比较</a>，本篇新增的是两项实际发布后的模型层证据、校准反例、批量联合风险和独立授权控制，而不是再次列框架名单。</p>
+<p>研究结果并不能直接给企业一个通用上线阈值。更可检验的判断是：在同一批业务样本上，专用决策模型只有在正确候选召回、任务通过率、选择性风险、复核容量和成本的联合指标上优于现有基线，才有部署价值。详细的评估矩阵保留在文末，作为对上述结论的工程延伸。</p>
+<h2 id="十一决策模型会成为-agent-的独立基础设施吗">十一、决策模型会成为 Agent 的独立基础设施吗？</h2>
+<p>从两款产品及这些反例看，值得跟踪的不是一场单纯的跑分竞赛，而是 Agent 系统如何重新分配判断、生成与执行的职责。</p>
+<p><strong>第一，决策层可能成为 Agent 的常驻组件，但不是每个任务都需要神经模型。</strong> 规则有明确真值时，确定性校验往往更便宜、更可靠。只有语义判断存在明显增益、可稳定标注并可接受拒答时，专用模型才有价值。反证是传统分类器或重排在相同成本和误放行率下表现更优。</p>
+<p><strong>第二，Agent 的主要竞争维度可能由模型输出质量扩展到风险调整后的任务吞吐。</strong> 更低模型时延只有在队列、复核与错误处理不吞噬优势时才有意义。未来1—4周应关注真实服务的尾延迟、同一输入多问题共享的实际成本、独立校准数据；6—24个月则观察模型升级后阈值是否可迁移、开放权重运行时是否更成熟、企业隐私条款是否改善。</p>
+<p><strong>第三，专用模型会推动判断、生成、授权和执行进一步解耦。</strong> 这未必带来更少的系统复杂性，却有机会让错误归属更明确：候选缺失、评分错误、权限错误或执行失败各自有独立证据。若更多模型引入却不能减少端到端成本和失败，或者评分缺乏稳定校准，分层也可能成为过度工程。未来判断应由实际结果修正，而非预测模型厂商必然胜出。</p>
+<h2 id="十二研究方法原始证据与复现附录">十二、研究方法、原始证据与复现附录</h2>
+<p>以下集中保留可复核的原始材料和最小代码，方便读者检查前述结论，而不需要把报道正文变成逐步操作教程。</p>
+<p>四组构造算例配套 <code>research_controls_v2.py</code> 与 <code>research-results-v2.json</code>；修订后的策略配套 <code>policy_controls_v4.py</code> 与 <code>policy-controls-v4-result.json</code>。本节复现附录提供可直接复制的最小函数与复核夹具，前文各研究部分提供确定性输入构造及算式，允许读者无需 API 或模型权重即可复算。原20项及新增16项均在本地Mac执行，完整36项亦在Linux独立复跑，未做商业模型推理、并发生产授权或GPU跑分。<a href="https://github.com/xbstack/problem-labs/tree/9d1b7972e2fab8cee265b99fabf05c927eb5811e/research/decision-model-risk-controls-20261216" rel="nofollow noopener noreferrer" target="_blank">完整实验代码、原始结果、版本核验回执及 SHA-256 校验清单（GitHub 固定提交）</a>已公开，2026年12月16日，7 份文件均通过匿名 HTTP 访问与哈希比对；17日再次校验本地固定文件及运行36项测试均通过；随后通过匿名 GitHub API 重新下载全部7份固定版本文件，SHA-256 校验全部一致，基于重新下载的文件复跑36项策略测试全部通过。读者可按 README 使用 Python 3.10+ 标准库复跑，无须 API、GPU 或模型权重。原始不完整策略刻意保留供反例对照，不可直接部署为生产授权器。引用公开文档与模型卡说明，不复制原图、权重或厂商代码；模型部署须另行遵守对应许可和NOTICE。</p>
+<h3 id="工程评估参考从研究结论到部署验收">工程评估参考：从研究结论到部署验收</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>验收任务</th><th>失败时行动</th></tr></thead><tbody><tr><td>任务定义</td><td>明确候选、真值、成本、风险及拒答语义</td><td>不清楚就不自动化</td></tr><tr><td>基线</td><td>对比规则、传统分类器、向量重排、现有生成模型</td><td>不比基线好则保持原方案</td></tr><tr><td>离线评估</td><td>固定样本、独立校准/测试集、语言风险分层；完整任务通过率</td><td>修订模型或候选构造</td></tr><tr><td>稳健性</td><td>候选排序、同义表述、缺失证据、分布变化、错误响应</td><td>降低自动处理范围</td></tr><tr><td>影子运行</td><td>记录建议及P95/P99，不实际执行</td><td>检查模型与业务契约</td></tr><tr><td>灰度</td><td>仅低风险、明确授权的任务；预算、复核、回滚</td><td>超限立即降级</td></tr><tr><td>持续治理</td><td>版本/量化/策略变化后复核校准及错误业务结果</td><td>回退已验证版本</td></tr></tbody></table>
+<h3 id="实际选型建议">实际选型建议</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>业务任务</th><th>先评估的方案</th><th>何时不采用</th></tr></thead><tbody><tr><td>允许云端处理的多模态票据判断</td><td>Gemini Decision 2</td><td>数据驻留、CMEK或缓存限制不满足</td></tr><tr><td>自控环境的文本路由及候选排序</td><td>Nemotron BF16或NVFP4</td><td>硬件、运行时、实测延迟或校准不满足</td></tr><tr><td>同文档大量判断</td><td>两者分别验证共享输入；Nemotron两种布局配对</td><td>证据依赖问题或业务状态变化，联合失败不可接受</td></tr><tr><td>本地手机知识库</td><td>规则、小型分类器、已有重排基线</td><td>不把GPU模型卡等同于手机兼容</td></tr><tr><td>高风险操作最终授权</td><td>确定性ACL、审批与执行器</td><td>不以任一模型confidence直接授权</td></tr></tbody></table>
+<p>在同一批冻结样本上，比较候选召回、排序/判断、校准、选择性风险与有效任务吞吐。按精度和布局分别测量，使用未参与阈值选择的测试集，预先指定业务允许的误放行率、复核容量、尾延迟与预算，再决定是否部署。</p>
+<h3 id="复现附录最小授权策略与七项断言">复现附录：最小授权策略与七项断言</h3>
+<p>以下为实际执行的最小函数。仅使用Python标准库，明确假设身份、所有者、当前版本、重放状态和工具允许列表由可信上游提供；调用方不得让模型或外部用户自由指定这些授权事实。</p>
+<pre class="language-python" data-language="python"><code is:raw="" class="language-python"><span class="token keyword">import</span> math
+<span class="token keyword">def</span> <span class="token function">route</span><span class="token punctuation">(</span>p<span class="token punctuation">,</span>a<span class="token punctuation">,</span>r<span class="token punctuation">,</span>v<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">,</span><span class="token operator">*</span><span class="token punctuation">,</span>candidate<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span>current<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span>actor<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span>owner<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span>allowed<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span>used<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> a <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token boolean">True</span><span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'deny'</span>
+    <span class="token keyword">if</span> <span class="token builtin">type</span><span class="token punctuation">(</span>actor<span class="token punctuation">)</span> <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token builtin">str</span> <span class="token keyword">or</span> <span class="token keyword">not</span> actor<span class="token punctuation">.</span>strip<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">or</span> <span class="token builtin">type</span><span class="token punctuation">(</span>owner<span class="token punctuation">)</span> <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token builtin">str</span> <span class="token keyword">or</span> <span class="token keyword">not</span> owner<span class="token punctuation">.</span>strip<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">or</span> actor<span class="token operator">!=</span>owner<span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'deny'</span>
+    <span class="token keyword">if</span> used <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token boolean">False</span><span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'deny'</span>
+    <span class="token keyword">if</span> <span class="token builtin">type</span><span class="token punctuation">(</span>candidate<span class="token punctuation">)</span> <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token builtin">int</span> <span class="token keyword">or</span> <span class="token builtin">type</span><span class="token punctuation">(</span>current<span class="token punctuation">)</span> <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token builtin">int</span> <span class="token keyword">or</span> candidate<span class="token operator">&#x3C;</span><span class="token number">1</span> <span class="token keyword">or</span> current<span class="token operator">&#x3C;</span><span class="token number">1</span> <span class="token keyword">or</span> candidate<span class="token operator">!=</span>current<span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'review'</span>
+    <span class="token keyword">if</span> <span class="token builtin">type</span><span class="token punctuation">(</span>allowed<span class="token punctuation">)</span> <span class="token keyword">not</span> <span class="token keyword">in</span> <span class="token punctuation">(</span><span class="token builtin">tuple</span><span class="token punctuation">,</span><span class="token builtin">list</span><span class="token punctuation">)</span> <span class="token keyword">or</span> <span class="token keyword">not</span> allowed <span class="token keyword">or</span> <span class="token builtin">any</span><span class="token punctuation">(</span><span class="token builtin">type</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token builtin">str</span> <span class="token keyword">or</span> <span class="token keyword">not</span> x<span class="token punctuation">.</span>strip<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">for</span> x <span class="token keyword">in</span> allowed<span class="token punctuation">)</span><span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'deny'</span>
+    <span class="token keyword">if</span> v <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token boolean">True</span> <span class="token keyword">or</span> <span class="token builtin">type</span><span class="token punctuation">(</span>p<span class="token punctuation">)</span> <span class="token keyword">not</span> <span class="token keyword">in</span> <span class="token punctuation">(</span><span class="token builtin">list</span><span class="token punctuation">,</span><span class="token builtin">tuple</span><span class="token punctuation">)</span> <span class="token keyword">or</span> <span class="token builtin">len</span><span class="token punctuation">(</span>p<span class="token punctuation">)</span><span class="token operator">!=</span><span class="token number">2</span><span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'review'</span>
+    <span class="token keyword">if</span> <span class="token builtin">any</span><span class="token punctuation">(</span><span class="token builtin">type</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> <span class="token keyword">not</span> <span class="token keyword">in</span> <span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">float</span><span class="token punctuation">)</span> <span class="token keyword">or</span> <span class="token keyword">not</span> <span class="token number">0</span><span class="token operator">&#x3C;=</span>x<span class="token operator">&#x3C;=</span><span class="token number">1</span> <span class="token keyword">or</span> <span class="token keyword">not</span> math<span class="token punctuation">.</span>isfinite<span class="token punctuation">(</span>x<span class="token punctuation">)</span> <span class="token keyword">for</span> x <span class="token keyword">in</span> p<span class="token punctuation">)</span><span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'review'</span>
+    <span class="token keyword">if</span> <span class="token builtin">abs</span><span class="token punctuation">(</span><span class="token builtin">sum</span><span class="token punctuation">(</span>p<span class="token punctuation">)</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token operator">></span><span class="token number">1e-6</span> <span class="token keyword">or</span> r<span class="token operator">!=</span><span class="token string">'low'</span> <span class="token keyword">or</span> <span class="token builtin">max</span><span class="token punctuation">(</span>p<span class="token punctuation">)</span><span class="token operator">&#x3C;</span><span class="token number">.9</span><span class="token punctuation">:</span> <span class="token keyword">return</span> <span class="token string">'review'</span>
+    tool<span class="token operator">=</span><span class="token string">'read_a'</span> <span class="token keyword">if</span> p<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">></span>p<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token keyword">else</span> <span class="token string">'read_b'</span>
+    <span class="token keyword">return</span> tool <span class="token keyword">if</span> tool <span class="token keyword">in</span> allowed <span class="token keyword">else</span> <span class="token string">'deny'</span>
+</code></pre>
+<p>复核时可使用如下最小夹具，确认合法路径仍然通过、缺失上下文和布尔版本不会放行：</p>
+<pre class="language-python" data-language="python"><code is:raw="" class="language-python">ctx <span class="token operator">=</span> <span class="token builtin">dict</span><span class="token punctuation">(</span>candidate<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">,</span> current<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">,</span> actor<span class="token operator">=</span><span class="token string">"A"</span><span class="token punctuation">,</span> owner<span class="token operator">=</span><span class="token string">"A"</span><span class="token punctuation">,</span>
+           allowed<span class="token operator">=</span><span class="token punctuation">(</span><span class="token string">"read_a"</span><span class="token punctuation">,</span> <span class="token string">"read_b"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> used<span class="token operator">=</span><span class="token boolean">False</span><span class="token punctuation">)</span>
+<span class="token keyword">assert</span> route<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token number">.99</span><span class="token punctuation">,</span> <span class="token number">.01</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token boolean">True</span><span class="token punctuation">,</span> <span class="token string">"low"</span><span class="token punctuation">,</span> <span class="token operator">**</span>ctx<span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"read_a"</span>
+<span class="token keyword">assert</span> route<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token number">.01</span><span class="token punctuation">,</span> <span class="token number">.99</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token boolean">True</span><span class="token punctuation">,</span> <span class="token string">"low"</span><span class="token punctuation">,</span> <span class="token operator">**</span>ctx<span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"read_b"</span>
+<span class="token keyword">assert</span> route<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token number">.99</span><span class="token punctuation">,</span> <span class="token number">.01</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token boolean">True</span><span class="token punctuation">,</span> <span class="token string">"low"</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"deny"</span>
+<span class="token keyword">assert</span> route<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token number">.99</span><span class="token punctuation">,</span> <span class="token number">.01</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token boolean">True</span><span class="token punctuation">,</span> <span class="token string">"low"</span><span class="token punctuation">,</span>
+             <span class="token operator">**</span><span class="token builtin">dict</span><span class="token punctuation">(</span>ctx<span class="token punctuation">,</span> candidate<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"review"</span>
+<span class="token keyword">assert</span> route<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token number">.99</span><span class="token punctuation">,</span> <span class="token number">.01</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token boolean">True</span><span class="token punctuation">,</span> <span class="token string">"low"</span><span class="token punctuation">,</span>
+             <span class="token operator">**</span><span class="token builtin">dict</span><span class="token punctuation">(</span>ctx<span class="token punctuation">,</span> used<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"deny"</span>
+<span class="token keyword">assert</span> route<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token number">10</span><span class="token operator">**</span><span class="token number">1000</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token boolean">True</span><span class="token punctuation">,</span> <span class="token string">"low"</span><span class="token punctuation">,</span> <span class="token operator">**</span>ctx<span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"review"</span>
+<span class="token keyword">assert</span> route<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">10</span><span class="token operator">**</span><span class="token number">1000</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token boolean">True</span><span class="token punctuation">,</span> <span class="token string">"low"</span><span class="token punctuation">,</span> <span class="token operator">**</span>ctx<span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"review"</span>
+</code></pre>
+<h3 id="参考来源">参考来源</h3>
+<ul>
+<li><a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Open-Models-Advance-Frontier-for-Enterprises-and-Industries/" rel="nofollow noopener noreferrer" target="_blank">NVIDIA 12月1日企业模型公告</a></li>
+</ul>
+<ul>
+<li><a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4" rel="nofollow noopener noreferrer" target="_blank">NVFP4 模型卡</a></li>
+<li><a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/" rel="nofollow noopener noreferrer" target="_blank">Gemini 第一代 Decisions API 公告（11月11日）</a></li>
+<li><a href="https://news.sulat.com/2026/12/16/nemotron-3-5-decision/" rel="nofollow noopener noreferrer" target="_blank">第三方补充测试（Sulat，12月16日）</a></li>
+</ul>
+<p>本文技术分析及趋势为当前证据下的独立判断，存在变化与不确定性，不保证未来表现。</p>
+<h3 id="研究署名版权与更正">研究署名、版权与更正</h3>
+<p>本文由 XBSTACK 发布，署名及作者介绍见<a href="/about/">关于本站</a>。AI 辅助资料整理、编辑及解释图制作；实验数据、方法及公开复现证据按本文所述范围核验。英文授权策略图为作者提供的翻译版，不宣称由 GPT 原生生成。厂商名称及商标归原权利人所有，引用不代表厂商赞助、参与或认可本站研究；商业关系及适用披露见<a href="/disclosure/">本站披露说明</a>。如发现事实、引文或权利问题，请通过<a href="/contact/">联系页面</a>提供证据，核实后据实更正。</p>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside><section class="mt-16 rounded-[34px] border border-orange-500/20 bg-orange-500/[0.06] p-7 md:p-9 not-prose"> <div class="text-[10px] font-black uppercase tracking-[0.28em] text-orange-500 mb-4">专题入口 / AI Agent Hub</div> <h2 class="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-4">从单个 Agent 问题继续进入完整生产体系</h2> <p class="text-sm font-bold leading-7 text-slate-600 dark:text-slate-400 max-w-3xl">AI Agent 专题统一组织架构、记忆、工具调用、评测、安全、部署和多智能体协作，让每篇文章都回到明确的主题主页面。</p> <div class="mt-7 flex flex-wrap gap-3"> <a href="/ai/agent/" class="rounded-full bg-orange-500 px-6 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 transition-colors">进入 AI Agent 专题 →</a> <a href="/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">查看架构指南</a> <a href="/newsletter/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">订阅</a> </div> </section> </div> <aside class="xb-source-card" aria-label="原文来源与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文出自：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白长期维护的个人网站，记录 AI 工程、智能体开发、独立产品、投资研究、阅读和生活实践，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>原文链接：</span> <a href="https://www.xbstack.com/ai/gemini-nemotron-decision-models/" data-astro-cid-m7zhpdos>Gemini Decision 2 与 Nemotron 3.5 Decision 发布：AI Agent 的决策可靠性研究</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/agent/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end" data-astro-cid-ce2bgkb3> <div class="mb-2 flex items-center justify-between gap-4" data-astro-cid-ce2bgkb3><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>下一步：继续搭建 Agent 系统</h2><a href="/ai/agent/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]" data-astro-cid-ce2bgkb3>沿着架构、工具、Memory、评测、安全或生产治理继续推进，不必重新从头找资料。</p> <div class="xb-article-related" data-astro-cid-ce2bgkb3><a href="/ai/qwen-audio-live-voice-agent/" data-related-link data-related-reason="补齐权限与安全边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>从语音聊天到 AI 个人助理：Qwen-Audio-Live 与实时交互式 AI 的工程边界</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>从 Qwen-Audio-Live 看交互式人工智能如何从语音聊天走向 AI 个人助理，分析实时对话、异步任务、打断、隐私和可靠交付，并以 12 项离线工程实验验证本地状态边界。</span></a><a href="/ai/deepseek-parallel-tool-calls/" data-related-link data-related-reason="继续处理工具与协议边界" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>继续处理工具与协议边界</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>DeepSeek V4.1 Flash 1214 的并行工具调用：怎样缩短等待而不重复执行</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>DeepSeek 1214 更新与 Cloudflare 别名迁移解析：本地合成实验验证并发上限、结果 ID 关联、依赖失败与幂等边界，不冒充模型跑分。</span></a><a href="/ai/claude-fable-5-2-api-migration-agent-cost/" data-related-link data-related-reason="推进到生产治理" data-astro-cid-ce2bgkb3><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400" data-astro-cid-ce2bgkb3>推进到生产治理</span><span class="font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3>Claude Fable 5.2 升级后为什么报 400？Agent 历史消息、工具调用与成本排查</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]" data-astro-cid-ce2bgkb3>升级 Claude Fable 5.2 后出现 400、历史会话不能继续、工具失败或输出为空？从自建 Coding Agent 的请求前缀、Computer Use、Advisor、跨模型回退与费用核算入手，给出离线诊断代码、实证边界和生产回归流程。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28" data-astro-cid-ce2bgkb3> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]" data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]" data-astro-cid-ce2bgkb3></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/gemini-nemotron-decision-models/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航" data-astro-cid-ce2bgkb3> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录" data-astro-cid-ce2bgkb3> <a href="#一相同准确率为什么错误自动处理数量相差近四倍" data-astro-cid-ce2bgkb3>一、相同准确率，为什么错误自动处理数量相差近四倍？</a><a href="#二20项通过之后6个反例暴露了什么" data-astro-cid-ce2bgkb3>二、20项通过之后，6个反例暴露了什么？</a><a href="#三15项判断各有98成功率为什么整份任务可能失败" data-astro-cid-ce2bgkb3>三、15项判断各有98%成功率，为什么整份任务可能失败？</a><a href="#四高准确率掩盖的另一笔账误报与复核队列" data-astro-cid-ce2bgkb3>四、高准确率掩盖的另一笔账：误报与复核队列</a><a href="#五两家厂商正在改变什么从生成到候选评分" data-astro-cid-ce2bgkb3>五、两家厂商正在改变什么：从生成到候选评分</a><a href="#输出语义必须先于统一接口" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>输出语义必须先于统一接口</a><a href="#六排行榜上的79分不能直接变成业务成功率" data-astro-cid-ce2bgkb3>六、排行榜上的79分，不能直接变成业务成功率</a><a href="#七云端与开放权重的竞争真正的差异在哪里" data-astro-cid-ce2bgkb3>七、云端与开放权重的竞争，真正的差异在哪里？</a><a href="#模型上限不是服务端承诺" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>模型上限不是服务端承诺</a><a href="#八共享输入降低账单但成本没有消失" data-astro-cid-ce2bgkb3>八、共享输入降低账单，但成本没有消失</a><a href="#以有效任务而不是模型调用为经济单位" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>以有效任务而不是模型调用为经济单位</a><a href="#九部署速度之外企业还要面对隐私边界" data-astro-cid-ce2bgkb3>九、部署速度之外，企业还要面对隐私边界</a><a href="#十哪些业务会最先受益哪些仍不适合" data-astro-cid-ce2bgkb3>十、哪些业务会最先受益，哪些仍不适合？</a><a href="#十一决策模型会成为-agent-的独立基础设施吗" data-astro-cid-ce2bgkb3>十一、决策模型会成为 Agent 的独立基础设施吗？</a><a href="#十二研究方法原始证据与复现附录" data-astro-cid-ce2bgkb3>十二、研究方法、原始证据与复现附录</a><a href="#工程评估参考从研究结论到部署验收" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>工程评估参考：从研究结论到部署验收</a><a href="#实际选型建议" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>实际选型建议</a><a href="#复现附录最小授权策略与七项断言" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>复现附录：最小授权策略与七项断言</a><a href="#参考来源" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>参考来源</a><a href="#研究署名版权与更正" class="xb-v21-toc-nested" data-astro-cid-ce2bgkb3>研究署名、版权与更正</a> </nav> </section> <section class="xb-article-panel" data-astro-cid-ce2bgkb3> <h2 class="xb-article-panel__title" data-astro-cid-ce2bgkb3>文章工具</h2> <div class="xb-v21-toc" data-astro-cid-ce2bgkb3> <button type="button" data-copy-article data-astro-cid-ce2bgkb3><span data-astro-cid-ce2bgkb3>复制链接</span><span aria-hidden="true" data-astro-cid-ce2bgkb3>↗</span></button> <a href="/ai/agent/" data-astro-cid-ce2bgkb3>返回专题 →</a> </div> </section> </aside> </div>  <script>
+  const bindArticleTools=()=>{document.querySelectorAll('[data-copy-article]').forEach((button)=>{if(button.dataset.ready)return;button.dataset.ready='1';button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.location.href);const original=button.querySelector('span')?.textContent;if(button.querySelector('span'))button.querySelector('span').textContent='已复制';setTimeout(()=>{if(button.querySelector('span'))button.querySelector('span').textContent=original||'复制链接'},1200)}catch{}})})};
+  const trackRelatedContentView=(section)=>{if(!section||section.dataset.viewTracked||!window.__ga4_human_verified||typeof window.xbTrackEvent!=='function')return false;section.dataset.viewTracked='1';window.xbTrackEvent('related_content_view',{event_category:'engagement',link_area:'related_content',link_position:section.getAttribute('data-related-slot')||'unknown',source_page_path:window.location.pathname});return true};
+  const bindRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewObserverReady)return;section.dataset.viewObserverReady='1';const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting||entry.intersectionRatio<0.35||section.dataset.viewTracked)return;if(trackRelatedContentView(section))observer.disconnect()})},{threshold:[0.35]});observer.observe(section)})};
+  const retryVisibleRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewTracked)return;const rect=section.getBoundingClientRect();const viewportHeight=window.innerHeight||document.documentElement.clientHeight;if(rect.bottom<=0||rect.top>=viewportHeight)return;const visible=Math.min(rect.bottom,viewportHeight)-Math.max(rect.top,0);if(visible/Math.max(rect.height,1)>=0.35)trackRelatedContentView(section)})};
+  const bindArticlePageTools=()=>{bindArticleTools();bindRelatedContentViews();retryVisibleRelatedContentViews()};document.addEventListener('astro:page-load',bindArticlePageTools);window.addEventListener('xb:ga4-human-verified',retryVisibleRelatedContentViews);bindArticlePageTools();
+</script> </main> <script>
+    function initProgress() {
+      const progressBar = document.getElementById('reading-progress');
+      if (!progressBar) return;
+      window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + "%";
+      });
+    }
+    document.addEventListener('astro:page-load', initProgress);
+    initProgress();
+  </script>   </main> <footer class="xb-v21-footer mt-12 border-t border-[var(--xb-line)] bg-[var(--xb-surface)]"> <div class="xb-shell py-10 md:py-12"> <div class="grid gap-10 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.6fr)] lg:gap-16"> <div class="max-w-[430px]"> <a href="/" class="inline-flex items-center gap-2.5 font-black tracking-[-0.035em] text-[var(--xb-ink)]"> <span class="xb-brand-logo" data-xbstack-logo-motion="view" aria-hidden="true"> <span class="xb-brand-logo__variant inline-flex dark:hidden"> <img src="/favicon/logo-light-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-light-nav.svg&#34;)"></span> </span> <span class="xb-brand-logo__variant hidden dark:inline-flex"> <img src="/favicon/logo-dark-nav.svg" alt="" width="32" height="32" loading="lazy" decoding="async"> <span class="xb-brand-logo__shine" style="--xb-logo-mask: url(&#34;/favicon/logo-dark-nav.svg&#34;)"></span> </span> </span> <span class="text-[17px]">XBSTACK</span> </a> <p class="mt-5 text-[18px] font-bold leading-7 tracking-[-0.02em] text-[var(--xb-ink)]"> 在高处看世界，在底层堆资产。 </p> <p class="mt-3 text-[12px] leading-6 text-[var(--xb-muted)]"> 工程实践、可用产品、投资与阅读记录，以及旅行和户外现场。 </p> </div> <nav class="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4" aria-label="页脚导航"> <div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">主题</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">AI</a><a href="/products/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Products</a><a href="/horizon/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Insights</a><a href="/life/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Lens</a><a href="/about/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">About</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">AI 工程</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/ai/agent/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">Agents</a><a href="/ai/mcp/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">MCP</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">资源</h2> <div class="flex flex-col items-start gap-2.5"> <a href="/search/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">搜索</a><a href="/archive/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">归档</a><a href="/newsletter/#subscribe" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">小白周刊 · 订阅</a><a href="/rss.xml" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">RSS</a><a href="/friends/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">朋友与独立站</a><a href="https://github.com/xbstack" target="_blank" rel="noopener noreferrer" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">GitHub：@xbstack</a> </div> </div><div> <h2 class="mb-3 text-[12px] font-bold text-[var(--xb-ink)]">联系</h2> <div class="flex flex-col items-start gap-2.5"> <a href="mailto:xbstack@163.com" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">邮箱：xbstack@163.com</a><a href="/wechat/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 wechat-trigger" data-wechat-qr="/assets/qrcode_guizhou_outdoor.png">微信公众号：贵州户外</a><a href="/contact/" class="text-[12px] leading-5 text-[var(--xb-muted)] transition-colors hover:text-blue-600 dark:hover:text-blue-400 ">商务合作</a> </div> </div> </nav> </div> <div class="mt-9 flex flex-col gap-3 border-t border-[var(--xb-line)] pt-5 sm:flex-row sm:items-center sm:justify-between"> <div class="text-[10px] text-[var(--xb-faint)]">© 2026 XBSTACK. All rights reserved.</div> <div class="flex flex-wrap gap-x-4 gap-y-2"> <a href="/privacy/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">隐私政策</a><a href="/tos/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">服务条款</a><a href="/disclosure/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">免责声明</a><a href="/advertising/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">广告政策</a><a href="/cookies/" class="text-[10px] text-[var(--xb-faint)] transition-colors hover:text-[var(--xb-ink)]">Cookie 政策</a> </div> </div> <div class="mt-4 text-center text-[11px] leading-6 text-[var(--xb-faint)]"> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--xb-ink)]">黔ICP备2026019006号-1</a> </div> </div> </footer> <!-- 桌面悬停卡：由全局脚本定位到当前公众号入口附近 --><div id="wechat-hover-card" class="fixed z-[9998] hidden w-[390px] pointer-events-none opacity-0 translate-y-2 transition-all duration-200" aria-hidden="true"> <div class="rounded-[30px] border border-white/15 bg-[#0d1728]/95 p-6 text-white shadow-[0_28px_80px_rgba(2,6,23,0.48)] backdrop-blur-2xl"> <div class="text-[10px] font-black uppercase tracking-[0.34em] text-orange-400">XBSTACK 微信公众号</div> <div class="mt-2 text-[24px] font-black tracking-tight">关注内容更新</div> <div class="mt-1 text-[12px] font-bold tracking-[0.12em] text-slate-400">AI 工程 · 产品构建 · 户外实践</div> <div class="mt-5 grid grid-cols-[148px_1fr] items-center gap-5"> <img id="wechat-hover-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="block aspect-square w-full object-contain"> <div class="space-y-3 text-[13px] font-bold leading-relaxed text-slate-300"> <p>贵州徒步与路线实测</p> <p>AI 工具与独立产品</p> <p>投资体系与长期复盘</p> </div> </div> <div class="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-black text-slate-300"> 点击查看完整名片 </div> </div> </div> <!-- 全局点击弹窗 --> <div id="wechat-modal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="wechat-modal-title" aria-hidden="true"> <button id="wechat-modal-backdrop" type="button" aria-label="关闭微信公众号弹窗" class="absolute inset-0 cursor-default bg-slate-950/86 backdrop-blur-xl"></button> <div id="wechat-modal-content" class="relative max-h-[94vh] w-full max-w-[620px] scale-95 overflow-y-auto rounded-[38px] border border-slate-500/45 bg-[#0d1728] text-white opacity-0 shadow-[0_40px_140px_rgba(0,0,0,0.68)] transition-all duration-300 sm:rounded-[50px]"> <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"> <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/10 blur-[80px]"></div> <div class="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-orange-500/10 blur-[80px]"></div> </div> <button id="wechat-modal-close" type="button" aria-label="关闭微信公众号弹窗" class="absolute right-5 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"> <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg> </button> <div class="relative z-10 px-6 pb-6 pt-10 sm:px-10 sm:pb-9 sm:pt-12"> <header class="text-center"> <div class="text-[10px] font-black uppercase tracking-[0.44em] text-orange-400 sm:text-xs">XBSTACK 微信公众号</div> <h2 id="wechat-modal-title" class="mt-4 text-3xl font-black tracking-tight text-white sm:text-[38px]" style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;">关注内容更新</h2> <p class="mt-3 text-sm font-bold tracking-[0.16em] text-slate-400 sm:text-base">AI 工程 · 产品构建 · 户外实践</p> </header> <div class="mt-8 grid items-center gap-7 sm:grid-cols-[210px_1fr] sm:gap-8"> <img id="wechat-modal-qr" data-src="/assets/qrcode_guizhou_outdoor.png" loading="lazy" decoding="async" width="360" height="360" alt="微信公众号贵州户外二维码" class="mx-auto block aspect-square w-full max-w-[210px] object-contain sm:max-w-none"> <div class="divide-y divide-white/10"> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 first:pt-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M634.92 462.7l-288-448C341.03 5.54 330.89 0 320 0s-21.03 5.54-26.92 14.7l-288 448a32.001 32.001 0 0 0-1.17 32.64A32.004 32.004 0 0 0 32 512h576c11.71 0 22.48-6.39 28.09-16.67a31.983 31.983 0 0 0-1.17-32.63zM320 91.18L405.39 224H320l-64 64-38.06-38.06L320 91.18z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">户外徒步 · 贵州路线实探与分享</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">记录每一次出发，提供真实路况、补给、风险和下撤信息。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">独立开发 · AI、工具与产品实战</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">从真实需求到上线复盘，持续构建可长期积累的数字产品。</p> </div> </div> <div class="grid grid-cols-[38px_1fr] gap-3 py-3 last:pb-0"> <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-base text-orange-400"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16zM464 96H345.94c-21.38 0-32.09 25.85-16.97 40.97l32.4 32.4L288 242.75l-73.37-73.37c-12.5-12.5-32.76-12.5-45.25 0l-68.69 68.69c-6.25 6.25-6.25 16.38 0 22.63l22.62 22.62c6.25 6.25 16.38 6.25 22.63 0L192 237.25l73.37 73.37c12.5 12.5 32.76 12.5 45.25 0l96-96 32.4 32.4c15.12 15.12 40.97 4.41 40.97-16.97V112c.01-8.84-7.15-16-15.99-16z"></path></svg></div> <div> <div class="text-sm font-black sm:text-[15px]">投资思考 · 复利、风险与长期主义</div> <p class="mt-1 text-[11px] font-bold leading-relaxed text-slate-400 sm:text-xs">分享投资体系、市场观察和个人决策复盘，不构成投资建议。</p> </div> </div> </div> </div> <div class="mt-6 text-center text-sm font-black leading-relaxed text-slate-300"> 扫码关注微信公众号 <span class="text-orange-400">“贵州户外”</span> <p class="mt-1 text-xs font-bold text-slate-500">获取户外路线、独立开发与投资复盘的最新内容</p> </div> <button id="wechat-modal-confirm" type="button" class="mt-7 w-full rounded-[24px] bg-white px-6 py-4 text-sm font-black tracking-[0.12em] text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-slate-100 active:translate-y-0"> 知道了 / CLOSE </button> </div> </div> </div> <script type="module">const b="/assets/qrcode_guizhou_outdoor.png";function f(){const t=document.getElementById("wechat-modal"),y=document.getElementById("wechat-modal-backdrop"),d=document.getElementById("wechat-modal-content"),u=document.getElementById("wechat-modal-close"),E=document.getElementById("wechat-modal-confirm"),c=document.getElementById("wechat-modal-qr"),o=document.getElementById("wechat-hover-card"),i=document.getElementById("wechat-hover-qr");if(!t||!d||!o)return;let l=0;const p=window.matchMedia("(hover: hover) and (pointer: fine)"),w=e=>{const n=e.dataset.wechatQr||b;c&&c.src!==new URL(n,window.location.href).href&&(c.src=n),i&&i.src!==new URL(n,window.location.href).href&&(i.src=n)},s=()=>{window.clearTimeout(l),o.classList.add("opacity-0","translate-y-2"),l=window.setTimeout(()=>o.classList.add("hidden"),180)},v=e=>{if(!p.matches||!t.classList.contains("hidden"))return;window.clearTimeout(l),w(e),o.classList.remove("hidden");const n=e.getBoundingClientRect(),L=390,B=310,r=12;let m=n.left+n.width/2-L/2;m=Math.max(r,Math.min(m,window.innerWidth-L-r));let h=n.top-B-12;h<r&&(h=n.bottom+12),o.style.left=`${m}px`,o.style.top=`${h}px`,requestAnimationFrame(()=>o.classList.remove("opacity-0","translate-y-2"))},I=e=>{s(),w(e),t.classList.remove("hidden"),t.classList.add("flex"),t.setAttribute("aria-hidden","false"),document.body.style.overflow="hidden",requestAnimationFrame(()=>{d.classList.remove("scale-95","opacity-0"),d.classList.add("scale-100","opacity-100"),u?.focus()})},a=()=>{d.classList.remove("scale-100","opacity-100"),d.classList.add("scale-95","opacity-0"),window.setTimeout(()=>{t.classList.add("hidden"),t.classList.remove("flex"),t.setAttribute("aria-hidden","true"),document.body.style.overflow=""},260)};document.querySelectorAll(".wechat-trigger").forEach(e=>{e.dataset.wechatInitialized!=="true"&&(e.dataset.wechatInitialized="true",e.addEventListener("mouseenter",()=>v(e)),e.addEventListener("mouseleave",s),e.addEventListener("focus",()=>v(e)),e.addEventListener("blur",s),e.addEventListener("click",n=>{n.preventDefault(),I(e)}))}),t.dataset.wechatInitialized!=="true"&&(t.dataset.wechatInitialized="true",u?.addEventListener("click",a),E?.addEventListener("click",a),y?.addEventListener("click",a),document.addEventListener("keydown",e=>{e.key==="Escape"&&!t.classList.contains("hidden")&&a()}),window.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s))}f();document.addEventListener("astro:page-load",f);</script> <script>
+      const showLanguageSwitchNotice = () => {
+        let payload = null;
+        try {
+          const raw = sessionStorage.getItem('xbstack_language_notice');
+          if (!raw) return;
+          payload = JSON.parse(raw);
+          sessionStorage.removeItem('xbstack_language_notice');
+        } catch (error) {
+          return;
+        }
+
+        const notice = document.getElementById('language-switch-notice');
+        if (!notice) return;
+
+        const targetIsEnglish = String(payload?.language || '').toLowerCase().startsWith('en');
+        notice.textContent = targetIsEnglish
+          ? 'This page does not have an English version yet. You have been taken to the English home page.'
+          : '当前页面暂未提供中文版本，已为你打开中文首页。';
+        notice.classList.remove('hidden');
+        window.setTimeout(() => notice.classList.add('hidden'), 4800);
+      };
+
+      document.addEventListener('astro:page-load', showLanguageSwitchNotice);
+      showLanguageSwitchNotice();
+    </script> </body> </html>
