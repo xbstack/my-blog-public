@@ -1,0 +1,1 @@
+function n(s,t){const a=new URLSearchParams(s.search),e=t.state?.__xbLocalToolInputs;if(e?.path===s.pathname&&Array.isArray(e.entries))for(const r of e.entries)Array.isArray(r)&&r.length===2&&typeof r[0]=="string"&&typeof r[1]=="string"&&!a.has(r[0])&&a.set(r[0],r[1]);return a}export{n as r};
