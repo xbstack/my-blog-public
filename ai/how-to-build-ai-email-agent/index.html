@@ -992,7 +992,7 @@ const analyticsRequiresHumanInteraction = false;
 <p>业务邮件可能形成对外承诺，法律效果取决于内容、授权及适用法律。它代表了你个人或你公司的信用与承诺。因此，工业级的邮件智能体，其设计逻辑的底层红线必须是「只辅助，不越权」。它可以读取、可以摘要、可以分类、可以提取待办事项、可以为你起草高水准的回复草稿，但最后那一颗代表物理发送的「Send」按钮，必须强制留给人类。</p>
 <h2 id="二-推荐架构从收件箱到草稿审批">二、 推荐架构：从收件箱到草稿审批</h2>
 <p>可信的邮件智能体必须构建包含邮件线程解析、身份上下文比对、优先级分类、草稿起草与安全审计的人在回路流水线。</p>
-<p>由于实际邮件发送不可可靠撤回，需要在发送前核对内容与授权，我将邮件智能体的流水线架构设计如下：</p>
+<p>邮件智能体应把读取、生成草稿和真正发信拆成三步。<a href="https://developers.google.com/workspace/gmail/api/guides/drafts" rel="nofollow noopener noreferrer" target="_blank">Gmail 草稿 API</a>将草稿创建与实际发送分离。若草稿修改后收件人、抄送或正文发生变化，旧审批不能自动覆盖新版本；发送前重新核对完整内容。</p>
 <pre class="language-text" data-language="text"><code is:raw="" class="language-text">收件箱 (IMAP IDLE / Gmail API)
   │
   ▼
