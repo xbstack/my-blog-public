@@ -988,7 +988,7 @@ const analyticsRequiresHumanInteraction = false;
 <li>安全合规专家：需要审计 AI 系统与企业内网环境的交互，制定智能体权限边界和审计合规规范的决策者。</li>
 <li>智能体应用开发者：正在开发基于 MCP 协议的各类连接器，希望编写出健壮、防注入、防穿透的生产级 Server 代码。</li>
 </ul>
-<p><strong>直接答案：MCP 2026-07-28 已经不能把安全模型建立在“连接握手后得到一个 Session，再在 Session 里记住权限”上。</strong> 核心协议是 stateless request/response；远程 Server 应在每个请求上重新验证身份、resource/audience、issuer 与 Tool 权限。高风险 Tool 还要叠加输入 Schema、HITL、幂等和审计，不能因为 OAuth 已通过就默认允许执行。</p>
+<p><strong>MCP 2026-07-28 已经不能把安全模型建立在“连接握手后得到一个 Session，再在 Session 里记住权限”上。</strong> 核心协议是 stateless request/response；远程 Server 应在每个请求上重新验证身份、resource/audience、issuer 与 Tool 权限。高风险 Tool 还要叠加输入 Schema、HITL、幂等和审计，不能因为 OAuth 已通过就默认允许执行。</p>
 <h2 id="2026-12-05mcp-reference-servers-v27032项安全公告与升级决策">2026-12-05｜MCP Reference Servers v2.7.0：32项安全公告与升级决策</h2>
 <p>截至12月9日，<a href="https://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0" rel="nofollow noopener noreferrer" target="_blank">官方 v2.7.0 发布说明</a>列出32项安全公告修复，其中严重5项、高危11项、中危9项、低危7项。下表按官方公告分组汇总，不是独立漏洞复现；各项适用的旧版本、前置条件及影响范围仍应逐条核对原公告。</p>
 
