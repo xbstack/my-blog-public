@@ -1040,8 +1040,7 @@ const analyticsRequiresHumanInteraction = false;
 <p>此前 OwnRAG 开发者反馈 iPhone 13 端侧语音基本准确、搜索可用，但响应偏慢。当时没有分段延迟日志；应先区分语音转文字、候选检索、证据拼接和模型生成的耗时，再比较付费推理能减少哪一段。若瓶颈是本地导入或检索，换云推理模型不会解决这一段。见<a href="/ai/free-local-ai-voice-agent-recalai-lunest/">免费本地 AI 方案与 iPhone 13 实际体验</a>。</p>
 <h2 id="11-月价格对照为什么不能用来给模型排位">11 月价格对照为什么不能用来给模型排位</h2>
 <p><img alt="Gemini 4 Hydrogen、Argon、Carbon 三款模型的候选用途与任务定位对照，不构成独立实测排名" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/02-figure.4UOs-kTm_1a6hn8.webp" ></p>
-<p><em>2026年11月历史图示；Argon 现按官方计划转向 Carbon，当前候选以12月24日更新为准。</em></p>
-<p><em>图示：选择应取决于具体任务、权限和验收条件，不应只按模型大小排序。</em></p>
+<p><em>2026年11月历史选型图：Argon 现转向 Carbon；当前候选以12月24日更新为准，非实测排名。</em></p>
 <p>11 月的 Hydrogen 不是固定只做低难度任务的模型。Google 当时的公告有可配置思考等级和不同基准结果；若工程步骤能自动验收，更值得比较的是一次小改动、运行测试、修复回归的总耗时。</p>
 <p>11 月 17 日核对的价格及 12 月 2 日的 Argon/Carbon 价格修订列于下表。保留的是当时的选择依据，而不是当前所有独立端点的目录。</p>
 
@@ -1077,7 +1076,6 @@ const analyticsRequiresHumanInteraction = false;
 <p>以上均为标准 API 公告价，不等于 IDE 订阅额度；输出价格<strong>包含 thinking tokens</strong>，实际还可能涉及缓存、工具调用、额外检索、服务层级和汇率/税费。Carbon 的一次任务如果消耗了更多思考与重试 Token，即使与 Argon 每个 Token 标价相同，总成本依然可能更高。<a href="https://ai.google.dev/gemini-api/docs/pricing" rel="nofollow noopener noreferrer" target="_blank">Google 官方定价</a></p>
 <p>Hydrogen 历史上有受配额限制的免费 API，Argon 和 Carbon 当时没有普通免费层。Google <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="nofollow noopener noreferrer" target="_blank">官方价格及免费层条款</a>提示免费层内容可能用于改进其产品。对 OwnRAG、SleepAnew，这意味着免费档只适合公开或合成测试材料，不该作为私人文档和录音的自动回退。</p>
 <p>模型升级前如果已经发出邮件、写入文件或启动发布，转交聊天记录并不能说明这些动作是否提交成功。后文的检查点表专门处理这类状态；价格表不能决定重试是否安全。</p>
-<p>没有副作用回执的任务，不在模型比较的成功样本中计为可重放。</p>
 <h2 id="引用音频和发布的验收分别在哪里">引用、音频和发布的验收分别在哪里</h2>
 <h3 id="场景一ownrag-的引用回跳首先是确定性正确性问题">场景一：OwnRAG 的引用回跳，首先是确定性正确性问题</h3>
 <p>在 OwnRAG 的个人知识库中，用户可能问“把所有提到某项数据保留规定的文件总结一下，并逐条注明出处”。任务的关键不在于回答写得多流畅，而是能否完整找到相关材料、正确区别同名文件、把每条结论锚定到真实片段，以及在文件被修改后保持引用回跳一致。</p>
@@ -1129,25 +1127,22 @@ const analyticsRequiresHumanInteraction = false;
 <p>可让 Helium 修正文段落、元数据或局部源码，Neon 复核跨语言与兼容性，只有在可重现跨层冲突仍未解决时才比较 Carbon。Astro check、双语审计、预发布门禁、canonical/JSON-LD、Git 差异及公网 HTTP 必须独立获取。尤其不能把源文件修改、构建通过、远端部署和收录四个事件合并成一个成功状态。</p>
 <p>设定有限重试预算：如果较快模型已通过全部门禁，不再为同一改动追加一次模型审查；若同一 Schema/正文矛盾重复出现，先保存差异与失败证据。只有确认失败原因属于推理难题，才进入更重模型评估，而不是把权限或部署故障当能力不足。</p>
 <p><img alt="OwnRAG 精确引用、SleepAnew 音频恢复及 XBSTACK 双语发布的三种工程职责对照" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/04-figure.DW-9j9kS_ZDxPaa.webp" ></p>
-<p><em>2026年11月历史图示；Argon 现按官方计划转向 Carbon，当前候选以12月24日更新为准。</em></p>
-<p><em>图示：本地确定性校验优先，三个案例均未完成 Gemini 4 三模型自动路由实测。</em></p>
+<p><em>历史工程案例图。三类任务分别按引用正确、播放恢复和发布验收衡量，不能共用单一成功率。</em></p>
 <h2 id="先判定任务是否允许上云再决定模型">先判定任务是否允许上云，再决定模型</h2>
 <p><img alt="Agent 多模型路由的五项约束：数据授权、任务分类、工具权限、验收标准、预算和重试" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/03-figure._bR4KNvG_Ti7PE.webp" ></p>
-<p><em>2026年11月历史图示；Argon 现按官方计划转向 Carbon，当前候选以12月24日更新为准。</em></p>
-<p><em>图示：涉及外部副作用的动作不应仅凭模型判断自动执行。</em></p>
+<p><em>历史路由图。授权、验收与预算属于业务约束，而不是换模型后自动得到的能力。</em></p>
 <p>在工程路由中，这些字段要随任务保存，否则事后无法解释为何换了模型：</p>
 <ol>
 <li><strong>数据边界</strong>：资料是否含私人录音、用户文件、密钥或尚未公开的代码；是否存在用户对云服务的明确授权。未通过时直接选择本地路径或拒绝云调用。</li>
 <li><strong>任务可验证性</strong>：能否用固定 Fixture、单元测试、引用规则或系统日志确定成功。高可验证任务不一定需要更大的推理模型。</li>
 <li><strong>副作用等级</strong>：是否只是阅读/草拟，还是可能修改数据库、支付、删除文件、发布文章。副作用高时即便使用更强模型也必须预检权限、人工确认和幂等保护。</li>
 <li><strong>时间与资源预算</strong>：本次任务是 UI 交互秒级响应，还是允许较长时间的架构审查；是否设定 Token、重试和总费用上限。</li>
-<li><strong>升级触发器</strong>：只在诊断出证据不足、跨域歧义或多次可复现失败时升级到更重推理，而不是默认“所有失败先换 Carbon”。</li>
+<li><strong>升级触发器</strong>：只有证据齐备、授权明确且可复现的推理错误，才升级至更重推理；缺少证据应返回检索或请用户补充，而不是默认“所有失败先换 Carbon”。</li>
 </ol>
 <p>候选策略是 deterministic/local → Helium 或 Hydrogen → Neon → Carbon → human review，但箭头不是所有任务必须经过的序列。调用前若缺授权直接停；若引用验收通过直接返回；若工具副作用不明先核实回执。仅剩可授权、可复现的推理失败才形成升级对照。</p>
 <h2 id="每百万-token-更便宜为什么不代表每个成功任务更便宜">“每百万 Token 更便宜”为什么不代表“每个成功任务更便宜”</h2>
 <p><img alt="AI Agent 成功任务成本的构成：输入、Thinking、输出、工具、重试、失败和人工复核" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/05-figure._SbJYYO0_Z10bjUA.webp" ></p>
-<p><em>2026年11月历史图示；Argon 现按官方计划转向 Carbon，当前候选以12月24日更新为准。</em></p>
-<p><em>图示：单次 Token 单价低，并不保证通过验收的任务总费用更低。</em></p>
+<p><em>历史成本构成图。计算时需计入失败与人工复核，图中不代表实际账单。</em></p>
 <p>假设一个单轮候选调用确实消耗 <strong>100,000 输入 Token、20,000 输出 Token</strong>，只按官方标准单价、不考虑缓存和额外工具，2026 年 11 月 17 日的<strong>演算例子</strong>如下：</p>
 
 
@@ -1183,11 +1178,10 @@ const analyticsRequiresHumanInteraction = false;
 <p>更适用于生产的指标是：</p>
 <p><strong>每个被验收的成功任务成本 = 所有执行、失败、重试、升级、验证与工具费用 ÷ 最终通过独立验收的任务数。</strong></p>
 <p>这一分母不能偷换成 API 返回 200 的次数。成功必须符合事先固定的验收标准。例如 30 个给定的文件引用任务，如果 25 个回答写得通顺，却只有 18 个引用正确，则合格的成功数应按照引用门禁计量，而不是把 25 当成功。数字 30/25/18 在这里仅为<strong>定义指标的假设示例</strong>，不是 XBSTACK 测试结果。</p>
-<p>比较单模型 Helium、Hydrogen、Neon、Carbon，以及按风险升级的路由政策，共五组。固定输入、工具权限、超时、人工审核和验收标准；记录失败组成本。若同样的 30 个任务，混合组和单模型组均有 18 个成功，成本才可以直接按总账比较；若通过数不同，必须回到上述分母。</p>
+<p>比较单模型 Helium、Hydrogen、Neon、Carbon，以及按风险升级的路由政策，共五组。固定输入、工具权限、超时、人工审核和验收标准；记录失败组成本。若同样的 30 个任务，混合组和单模型组均有 18 个成功，成本才可以直接按总账比较；若通过数不同，必须回到上述分母。若一次 Helium 完整执行花费0.30美元，一部分任务按比例 p 再完整交给 Carbon（0.80美元），平均标准 Token 支出为 0.30+0.80p。与直接调用 Carbon 相比，只有 p&#x3C;62.5% 才更省，前提是通过验收的任务数相同且不计其他费用。比如70%任务升级，平均已达0.86美元，还没有计入工具与人工。这个阈值是条件算术，不是已部署路由的实测结论。</p>
 <h2 id="跨模型接力真正危险的地方状态权限和重复副作用">跨模型接力真正危险的地方：状态、权限和重复副作用</h2>
 <p><img alt="跨模型工作流的检查点、幂等键、执行回执、用户确认与人工恢复规则" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/06-figure.DtF1sKMa_Z1Ypypj.webp" ></p>
-<p><em>2026年11月历史图示；Argon 现按官方计划转向 Carbon，当前候选以12月24日更新为准。</em></p>
-<p><em>图示：无法确认外部工具是否执行成功时，应停止自动重试，避免重复副作用。</em></p>
+<p><em>历史交接图。模型切换不得跳过检查点、执行回执和授权范围校验。</em></p>
 <p>假设发布命令超时，模型收到错误并不说明远端没生效。下一步先查任务 ID 与远端状态，若已提交就登记回执而不重试；若未提交、可确认幂等才允许重放。没有回执且状态不明时不要继续自动化。</p>
 <p>模型接力记录不应只是一段对话摘要，至少要有：</p>
 
@@ -1232,8 +1226,7 @@ const analyticsRequiresHumanInteraction = false;
 <p>OwnRAG 的本地用户数据尤其需要严格隔离：即使用户开启 BYOK，也不代表每次后续调用都可以无限制把整库资料传给云模型。SleepAnew 的睡眠原始音频与私有报告也不该仅因为开发者正在评测云端模型就成为训练/测试材料。建议使用合成、公开或经过授权脱敏的 Fixture；不要在计费实验里上传真实个人资料。</p>
 <h2 id="哪些证据才能支持跨模型路由更划算">哪些证据才能支持跨模型路由更划算</h2>
 <p><img alt="Gemini 4 多模型路由固定任务 A/B 测试设计，包括引用校验、音频恢复、发布质量与成本" loading="lazy" decoding="async" fetchpriority="auto" width="1600" height="900" src="/_astro/07-figure.CxJclLzw_Z1G8Ux7.webp" ></p>
-<p><em>2026年11月历史图示；Argon 现按官方计划转向 Carbon，当前候选以12月24日更新为准。</em></p>
-<p><em>图示：图示为可复核的实验设计，不提供尚不存在的完成率或成本结果。</em></p>
+<p><em>历史测试设计图；实际候选以12月24日更新为准。没有运行的对照不作为结论。</em></p>
 <p>Google 官方称其 Orchestrator 在某些软件工程基准中相较 Carbon 单独运行具有更低配额消耗和更快任务完成速度，这<strong>可以形成测试假设</strong>，但不能直接当成 SleepAnew、OwnRAG 或 XBSTACK 的本地收益。Antigravity 产品内的 Orchestrator 也不能自动等同于开发者在 Gemini API 上已经拥有可直接复制的路由服务。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/" rel="nofollow noopener noreferrer" target="_blank">Google 模型公告</a></p>
 <p>对本站，建议使用不泄露私有数据的三类固定任务作为评估基准：</p>
 <ul>
@@ -1243,7 +1236,7 @@ const analyticsRequiresHumanInteraction = false;
 </ul>
 <p>记录平均和尾部延迟、失败原因、重试、外部副作用、人工介入、输入/思考/输出 Token、实际账单与成功任务成本。厂商基准、现有代码证据、尚待运行的项目对照必须分别入账。现阶段尚无本组 Gemini 付费对照结果。</p>
 <h2 id="下一轮实验应该先固定哪条路由">下一轮实验应该先固定哪条路由</h2>
-<p>就此次 Helium 迁移，先用同一套 PDF 引用样本跑 Hydrogen 的原始配置和 Helium 的显式页面图像＋文字配置，不增加第二模型的总结步骤。若准确率退化，先区分解析差异与推理差异；若准确率不退化，再比较通过验收的任务成本。这个顺序比先做四模型自动接力更能定位问题。</p>
+<p>就 PDF 迁移，先固定 Helium，在相同文件与验收器中比较默认页面图像和显式页面图像＋文字两种输入，只改变 PDF 输入层；再让 Hydrogen 与 Helium 使用相同页面层、思考预算和输出预算，尽量隔离模型变化。分别记录引用精确匹配、不能回跳的锚点、遗漏证据及计费文字 Token。这两步不需要第二个模型再总结，也没有被写成已经完成的付费实测。</p>
 <p>对用户而言，读到的证据能否点回原文，才是此次换模型是否值得的第一道门槛。</p>
 <h3 id="这些工程案例对应哪两款产品">这些工程案例对应哪两款产品</h3>
 <p>原文核验时，OwnRAG 与 SleepAnew 均处于开发阶段，尚未在 App Store / Google Play 正式开放公开下载。你可以查看 OwnRAG 的<a href="/products/recalia/">站内产品页（目前以 OwnRAG 命名）</a>及 <a href="/products/lunest/">SleepAnew 产品说明</a>了解定位和开发状态。本文的云模型路由是研究方案，<strong>并非两个 App 已部署 Gemini 4 三模型自动路由的产品公告</strong>。</p>
