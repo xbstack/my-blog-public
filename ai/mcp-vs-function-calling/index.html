@@ -6,7 +6,7 @@
       };
       applyTheme();
       document.addEventListener("astro:page-load", applyTheme);
-    </script><title>MCP vs Function Calling：区别与选型 | AI - XBSTACK</title><meta name="description" content="MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="MCP vs Function Calling, mcp function calling difference, model context protocol, openai function calling, ai agent tool use, mcp vs tools, mcp vs api gateway, mcp, function-calling, ai-agent"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/mcp-vs-function-calling/"><meta property="og:title" content="MCP vs Function Calling：区别与选型 | AI - XBSTACK"><meta property="og:description" content="MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。"><meta property="og:image" content="https://www.xbstack.com/_astro/mcp-vs-function-calling.B00f4m-n.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/mcp-vs-function-calling/"><meta name="twitter:title" content="MCP vs Function Calling：区别与选型 | AI - XBSTACK"><meta name="twitter:description" content="MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。"><meta name="twitter:image" content="https://www.xbstack.com/_astro/mcp-vs-function-calling.B00f4m-n.webp"><link rel="canonical" href="https://www.xbstack.com/ai/mcp-vs-function-calling/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/mcp-vs-function-calling/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/mcp-vs-function-calling/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/mcp-vs-function-calling/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"founder":{"@id":"https://www.xbstack.com/about/#person"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/mcp-vs-function-calling/","url":"https://www.xbstack.com/ai/mcp-vs-function-calling/","name":"MCP vs Function Calling：区别与选型 | AI - XBSTACK","description":"MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"MCP 和 Function Calling 有什么区别？真实项目选型、API Gateway 与组合架构","description":"MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。","inLanguage":"zh-CN","image":"https://www.xbstack.com/_astro/mcp-vs-function-calling.B00f4m-n.webp","datePublished":"2026-05-24","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/mcp-vs-function-calling/"},"articleSection":"dev","keywords":["MCP vs Function Calling","mcp function calling difference","model context protocol","openai function calling","ai agent tool use","mcp vs tools","mcp vs api gateway","mcp","function-calling","ai-agent"],"abstract":"MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。","about":[{"@type":"Thing","name":"mcp"},{"@type":"Thing","name":"function-calling"},{"@type":"Thing","name":"ai-agent"},{"@type":"Thing","name":"orchestration"},{"@type":"Thing","name":"architecture"},{"@type":"Thing","name":"MCP vs Function Calling"},{"@type":"Thing","name":"openai function calling"}],"citation":["https://developers.openai.com/api/docs/guides/function-calling","https://developers.openai.com/api/docs/guides/tools","https://modelcontextprotocol.io/specification/2025-06-18/architecture","https://modelcontextprotocol.io/specification/2025-06-18/server/tools","https://modelcontextprotocol.io/specification/2025-06-18/server/resources","https://blog.modelcontextprotocol.io/posts/2026-07-28/"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"XBSTACK 创建者、独立开发者，以软件产品与 AI 工程为主线，投资研究、阅读、运动与旅行是个人长期兴趣。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="2026-05-24"><meta name="abstract" content="MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
+    </script><title>MCP vs Function Calling：复用成本与故障边界 | AI - XBSTACK</title><meta name="description" content="MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="MCP vs Function Calling, Google ADK, stale session, MCP 2026-07-28, API Gateway, integration cost, tool calling"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/mcp-vs-function-calling/"><meta property="og:title" content="MCP vs Function Calling：复用成本与故障边界 | AI - XBSTACK"><meta property="og:description" content="MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。"><meta property="og:image" content="https://www.xbstack.com/favicon/logo-light.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/mcp-vs-function-calling/"><meta name="twitter:title" content="MCP vs Function Calling：复用成本与故障边界 | AI - XBSTACK"><meta name="twitter:description" content="MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。"><meta name="twitter:image" content="https://www.xbstack.com/favicon/logo-light.svg"><link rel="canonical" href="https://www.xbstack.com/ai/mcp-vs-function-calling/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/mcp-vs-function-calling/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/mcp-vs-function-calling/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/mcp-vs-function-calling/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"founder":{"@id":"https://www.xbstack.com/about/#person"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/mcp-vs-function-calling/","url":"https://www.xbstack.com/ai/mcp-vs-function-calling/","name":"MCP vs Function Calling：复用成本与故障边界 | AI - XBSTACK","description":"MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"MCP 和 Function Calling 有什么区别？真实项目选型、API Gateway 与组合架构","description":"MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。","inLanguage":"zh-CN","image":"https://www.xbstack.com/favicon/logo-light.svg","datePublished":"2026-05-24","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/mcp-vs-function-calling/"},"articleSection":"dev","keywords":["MCP vs Function Calling","Google ADK","stale session","MCP 2026-07-28","API Gateway","integration cost","tool calling"],"abstract":"MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。","about":[{"@type":"Thing","name":"mcp"},{"@type":"Thing","name":"function-calling"},{"@type":"Thing","name":"ai-agent"},{"@type":"Thing","name":"orchestration"},{"@type":"Thing","name":"architecture"},{"@type":"Thing","name":"MCP vs Function Calling"},{"@type":"Thing","name":"openai function calling"}],"citation":["https://developers.openai.com/api/docs/guides/function-calling","https://modelcontextprotocol.io/specification/2026-07-28","https://github.com/google/adk-python/issues/7060","https://github.com/xbstack/google-adk-mcp-stale-session-scale-to-zero-repro","https://blog.modelcontextprotocol.io/posts/2026-07-28/"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"XBSTACK 创建者、独立开发者，以软件产品与 AI 工程为主线，投资研究、阅读、运动与旅行是个人长期兴趣。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="2026-05-24"><meta name="abstract" content="MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
 const analyticsRequiresHumanInteraction = false;
 
           const productionAnalyticsHosts = new Set(['www.xbstack.com', 'xbstack.com']);
@@ -615,11 +615,11 @@ const analyticsRequiresHumanInteraction = false;
               window._hmt.push(['_trackPageview', pageKey]);
             });
           }
-        </script><link rel="stylesheet" href="/_astro/archive.BTjNdAlO.css">
+        </script><link rel="stylesheet" href="/_astro/archive.DSem3pnK.css">
 <link rel="stylesheet" href="/_astro/_slug_.BRz1raMr.css">
 <link rel="stylesheet" href="/_astro/_slug_.CoqtapaZ.css">
 <link rel="stylesheet" href="/_astro/_slug_.QFd94UQU.css">
-<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.CqZePd56.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
+<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.Dcf5Q9Lt.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
   (() => {
     const bindBackground = () => {
       const root = document.documentElement;
@@ -981,35 +981,13 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1" data-v3-kind="article">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 xb-article-v35 py-8 md:py-10" data-article-layout="v35"> <main class="min-w-0"> <article class="xb-article-paper" data-v3-paper="standard"> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/mcp/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">MCP 协议与工程实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">MCP 和 Function Calling 有什么区别？真实项目选型、API Gateway 与组合架构</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">MCP vs Function Calling 怎么选？本文从调用链、工具发现、Resources、权限边界、部署成本和 API Gateway 分工出发，给出可直接用于真实项目的选型表与组合架构。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-05-24</span><a href="/about/" rel="author">XBSTACK · 小白</a><span>13 分钟阅读</span></div></header> <div class="v31-reader-tools" aria-label="阅读工具"> <div class="v31-reader-actions"> <details class="xb-v21-evidence"> <summary> <strong>资料来源</strong> <span>6 条资料</span>  <span aria-hidden="true">⌄</span> </summary> <div class="xb-v21-evidence-links">  <a href="https://developers.openai.com/api/docs/guides/function-calling" target="_blank" rel="noopener noreferrer">developers.openai.com ↗</a><a href="https://developers.openai.com/api/docs/guides/tools" target="_blank" rel="noopener noreferrer">developers.openai.com ↗</a><a href="https://modelcontextprotocol.io/specification/2025-06-18/architecture" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io ↗</a><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io ↗</a><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/resources" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io ↗</a><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener noreferrer">blog.modelcontextprotocol.io ↗</a> </div> </details> <details class="xb-v21-mobile-toc"> <summary>本文目录 <span aria-hidden="true">⌄</span></summary> <nav aria-label="本文目录"><a href="#先给结论两者不是替代关系而是不同层级">先给结论：两者不是替代关系，而是不同层级</a><a href="#30-秒选型">30 秒选型</a><a href="#一张表看懂-function-callingmcp-和-api-gateway">一张表看懂 Function Calling、MCP 和 API Gateway</a><a href="#选型规则先看复杂度不要先看概念热度">选型规则：先看复杂度，不要先看概念热度</a><a href="#优先-function-calling-的情况">优先 Function Calling 的情况</a><a href="#优先考虑-mcp-的情况">优先考虑 MCP 的情况</a><a href="#api-gateway-仍然不可少的情况">API Gateway 仍然不可少的情况</a><a href="#function-calling-的真实调用链">Function Calling 的真实调用链</a><a href="#mcp-的真实架构host-才是协调者">MCP 的真实架构：Host 才是协调者</a><a href="#mcp-tools可以发现和调用但不等于可以无条件执行">MCP Tools：可以发现和调用，但不等于可以无条件执行</a><a href="#mcp-resources是标准化上下文不是自动挂载整块硬盘">MCP Resources：是标准化上下文，不是自动挂载整块硬盘</a><a href="#旧版远程-mcp-的-session-生命周期问题2025-era-协议">旧版远程 MCP 的 Session 生命周期问题（2025-era 协议）</a><a href="#mcp-是否比-function-calling-更省-token">MCP 是否比 Function Calling 更省 Token</a><a href="#mcp-是否天然更安全">MCP 是否天然更安全</a><a href="#最稳的组合架构">最稳的组合架构</a><a href="#三个具体场景怎么选">三个具体场景怎么选</a><a href="#场景一app-内查询天气和订单">场景一：App 内查询天气和订单</a><a href="#场景二ide桌面助手和内部-agent-共用代码工具">场景二：IDE、桌面助手和内部 Agent 共用代码工具</a><a href="#场景三企业财报分析与内部数据">场景三：企业财报分析与内部数据</a><a href="#从-function-calling-迁移到-mcp-的顺序">从 Function Calling 迁移到 MCP 的顺序</a><a href="#常见错误">常见错误</a><a href="#错误一把-mcp-当作新的模型工具调用格式">错误一：把 MCP 当作新的模型工具调用格式</a><a href="#错误二把-mcp-server-当作安全沙箱">错误二：把 MCP Server 当作安全沙箱</a><a href="#错误三把所有-server-的工具全部交给模型">错误三：把所有 Server 的工具全部交给模型</a><a href="#错误四让-mcp-绕过现有后端鉴权">错误四：让 MCP 绕过现有后端鉴权</a><a href="#错误五把-resources-自动塞满上下文">错误五：把 Resources 自动塞满上下文</a><a href="#最终决策表">最终决策表</a><a href="#继续阅读">继续阅读</a></nav> </details> <button class="v35-mobile-copy" type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> </div> <div class="v31-reader-links"> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题"><a href="/ai/mcp/">所属专题：MCP 协议与工程实践 →</a></nav> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本"> <span>当前 URL 为中文版本。</span> <a href="/en/ai/mcp-vs-function-calling/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400">Read this article in English →</a> </nav> </div> </div>  <div class="prose prose-tech markdown-content max-w-none">  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / MCP Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">从 MCP 协议走向远程部署与安全治理</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/mcp/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 MCP 专题 →</a> <a href="/ai/mcp-security-best-practices/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看安全治理清单</a> </div> </div> </aside><h2 id="先给结论两者不是替代关系而是不同层级">先给结论：两者不是替代关系，而是不同层级</h2>
-<p><strong>MCP vs Function Calling 的核心 difference 是：Function Calling 解决“模型如何提出一次结构化工具调用”，MCP 解决“AI 应用如何用统一协议连接、发现和复用外部能力”。</strong></p>
-<h3 id="30-秒选型">30 秒选型</h3>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">只有一个应用 + 少量固定 API
-→ Function Calling
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1" data-v3-kind="article">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 xb-article-v35 py-8 md:py-10" data-article-layout="v35"> <main class="min-w-0"> <article class="xb-article-paper" data-v3-paper="standard"> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/mcp/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">MCP 协议与工程实践</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">MCP 和 Function Calling 有什么区别？真实项目选型、API Gateway 与组合架构</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">MCP 和 Function Calling 的维护关系成本对照、Google ADK 三版本旧会话故障记录、2026-07-28 协议与网关边界。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-05-24</span><a href="/about/" rel="author">XBSTACK · 小白</a><span>5 分钟阅读</span></div></header> <div class="v31-reader-tools" aria-label="阅读工具"> <div class="v31-reader-actions"> <details class="xb-v21-evidence"> <summary> <strong>资料来源</strong> <span>5 条资料</span>  <span aria-hidden="true">⌄</span> </summary> <div class="xb-v21-evidence-links">  <a href="https://developers.openai.com/api/docs/guides/function-calling" target="_blank" rel="noopener noreferrer">developers.openai.com ↗</a><a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io ↗</a><a href="https://github.com/google/adk-python/issues/7060" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://github.com/xbstack/google-adk-mcp-stale-session-scale-to-zero-repro" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener noreferrer">blog.modelcontextprotocol.io ↗</a> </div> </details> <details class="xb-v21-mobile-toc"> <summary>本文目录 <span aria-hidden="true">⌄</span></summary> <nav aria-label="本文目录"><a href="#选型的核心不是工具数量而是谁维护适配契约">选型的核心不是工具数量，而是谁维护适配契约</a><a href="#用适配矩阵计算复用收益">用适配矩阵计算复用收益</a><a href="#多一层协议就多一处需要验收的失败边界">多一层协议，就多一处需要验收的失败边界</a><a href="#不能用工具数量推导-token-优势">不能用工具数量推导 Token 优势</a><a href="#组合架构的验收条件">组合架构的验收条件</a></nav> </details> <button class="v35-mobile-copy" type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> </div> <div class="v31-reader-links"> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题"><a href="/ai/mcp/">所属专题：MCP 协议与工程实践 →</a></nav> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本"> <span>当前 URL 为中文版本。</span> <a href="/en/ai/mcp-vs-function-calling/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400">Read this article in English →</a> </nav> </div> </div>  <div class="prose prose-tech markdown-content max-w-none">  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / MCP Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">从 MCP 协议走向远程部署与安全治理</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/mcp/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 MCP 专题 →</a> <a href="/ai/mcp-security-best-practices/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看安全治理清单</a> </div> </div> </aside><h2 id="选型的核心不是工具数量而是谁维护适配契约">选型的核心不是工具数量，而是谁维护适配契约</h2>
+<p>Function Calling 是模型与应用之间的调用表达机制。模型提出工具名和结构化参数，应用判断是否授权并执行；MCP 是 Host 与能力服务之间的标准连接。一个 Host 可以把 MCP 工具映射为模型侧的函数调用，二者没有必然替代关系。API Gateway 则处理真实后端的请求治理，不能依据模型提出的工具名直接授予业务权限。参见 <a href="https://developers.openai.com/api/docs/guides/function-calling" rel="nofollow noopener noreferrer" target="_blank">OpenAI Function Calling</a> 与 <a href="https://modelcontextprotocol.io/specification/2026-07-28" rel="nofollow noopener noreferrer" target="_blank">MCP 2026-07-28 规范</a>。</p>
+<p>比如一个内部订单接口只服务单个 App，跨进程部署 MCP 不一定带来价值。反过来，IDE、桌面助理、后台 Agent 都要接同一套八种能力，接口字段、用户角色或失败码变化后，由谁负责使三个客户端保持一致，才是需要计算的成本。</p>
+<h2 id="用适配矩阵计算复用收益">用适配矩阵计算复用收益</h2>
+<p>将每个 Host 对每组独立能力的接入适配视为一个维护项，假设三个 Host、八种能力都需要复用，各能力的业务契约相同：</p>
 
-同一组工具要被多个 AI Host 复用，或需要连接文件、数据库与代码仓库
-→ MCP + Function Calling
 
-后端还涉及企业鉴权、限流、租户与审计
-→ MCP Server 后面继续保留 API Gateway
-</code></pre>
-<p>不要因为工具数量从 5 个变成 10 个就立刻迁移 MCP。真正的分界线是<strong>能力是否需要跨客户端复用、是否存在独立资源边界、连接生命周期是否需要协议化管理</strong>。模型侧仍然可以使用结构化 Function Calling；Host 再把选中的动作路由到 MCP Client。</p>
-<p>只做一个天气查询、订单查询或内部接口调用时，Function Calling 已经足够。你把函数的名称、说明和 JSON Schema 交给模型，模型生成调用参数，应用执行函数，再把结果送回模型。</p>
-<p>当项目逐渐出现这些需求时，MCP 才开始体现价值：</p>
-<ul>
-<li>同一组工具要被 IDE、桌面客户端、内部 Agent 和自动化系统复用。</li>
-<li>工具不只是一组 HTTP API，还包含本地文件、代码仓库、SQLite、NAS 或企业知识库。</li>
-<li>不同工具由不同进程、团队或服务维护。</li>
-<li>客户端需要发现工具、Resources 和 Prompts，并协商双方支持的能力。</li>
-<li>需要把连接生命周期、通知、订阅和远程认证放进统一协议。</li>
-</ul>
-<p>但有三个边界必须先说清楚：</p>
-<ol>
-<li><strong>MCP 不是天然沙箱。</strong> Server 可以作为本地进程或远程服务运行，真正的进程隔离、文件权限和网络隔离仍要靠操作系统、容器和部署策略。</li>
-<li><strong>MCP 不会自动完成授权和人工确认。</strong> 规范要求 Host 管理权限、同意与授权决策，并建议敏感工具调用提供确认界面，但具体能力必须由产品实现。</li>
-<li><strong>MCP 不保证自动节省 Token。</strong> 它提供工具与资源发现机制，最终向模型加载多少 Schema 和上下文，仍由 Host 的路由与上下文策略决定。</li>
-</ol>
-<h2 id="一张表看懂-function-callingmcp-和-api-gateway">一张表看懂 Function Calling、MCP 和 API Gateway</h2>
 
 
 
@@ -1028,6 +1006,11 @@ const analyticsRequiresHumanInteraction = false;
 
 
 
+<table><thead><tr><th>结构</th><th align="right">应用侧适配项</th><th align="right">能力侧适配项</th></tr></thead><tbody><tr><td>无共享层，各 Host 直接对接</td><td align="right">3×8=24</td><td align="right">0（已存在能力不计）</td></tr><tr><td>统一 MCP 能力服务及通用 Host adapter</td><td align="right">3</td><td align="right">8</td></tr></tbody></table>
+<p>这一算例从24个关系变成11个，不是13个工程人日的节省，也没有包含 SDK 升级、安全测试、进程、认证与运维成本。直接 Function Calling 也可以共享内部工具库；若三个 Host 可共用同一个 SDK，未必需要网络协议。一个 Host 的八组直接适配只需要8项，协议版至少9项；此时只有动态资源接入、生命周期隔离、第三方兼容等真实需求才可能抵消额外成本。</p>
+<p>可以把每次变更的实际工时记为 D（直接接入）、S（能力服务）、H（Host 通用适配），另将双向版本兼容、部署及安全治理计入 G。对 N 个 Host、M 组能力，用 N×M×D 与 M×S+N×H+G 作为同一维护周期的估算起点。D、S、H 必须从实际团队历史记录取得；若每个 Host 的接口策略不同或能力要按权限独立实现，不应把原本不同的多个适配强行算成一个。这是明确假设的关系数量与成本模型，并非实际实测或业界平均值。</p>
+<h2 id="多一层协议就多一处需要验收的失败边界">多一层协议，就多一处需要验收的失败边界</h2>
+<p>2026-09-17 的本地 Streamable HTTP Harness 对 Google ADK 2.7.1、2.8.0、2.9.1 重现了 <a href="https://github.com/google/adk-python/issues/7060" rel="nofollow noopener noreferrer" target="_blank">#7060</a> 的故障形态。HTTP 服务保持在线，只清除服务端内存中的旧 MCP 会话记录。</p>
 
 
 
@@ -1061,6 +1044,14 @@ const analyticsRequiresHumanInteraction = false;
 
 
 
+<table><thead><tr><th>Google ADK</th><th>首次调用</th><th>原会话失效</th><th>同 Manager 重建</th><th>新 Manager</th></tr></thead><tbody><tr><td>2.7.1</td><td>成功</td><td>Session terminated</td><td>复用旧会话、失败</td><td>成功</td></tr><tr><td>2.8.0</td><td>成功</td><td>Session terminated</td><td>复用旧会话、失败</td><td>成功</td></tr><tr><td>2.9.1</td><td>成功</td><td>Session terminated</td><td>复用旧会话、失败</td><td>成功</td></tr></tbody></table>
+<p><a href="https://github.com/xbstack/google-adk-mcp-stale-session-scale-to-zero-repro" rel="nofollow noopener noreferrer" target="_blank">公开复现仓库及日志</a>保留了三组机器记录；Issue 内也有本站的复现反馈。实验验证的是特定版本客户端缓存边界，不是 Cloud Run 的实际部署测试。该 Issue 截至12月29日已关闭，页面未列关联合并 PR，不据此认定新版本修复，本轮没有重跑新版。</p>
+<p>这个问题发生于旧会话模型：网络连接可达不能证明协议会话有效。明确会话失效后，应丢弃旧缓存并重建，再仅重试已知可安全重放的操作。普通参数错误不应触发无条件重连；写操作的业务身份、原子去重和未知结果核对必须独立于连接恢复。</p>
+<p>新版 <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" rel="nofollow noopener noreferrer" target="_blank">2026-07-28 官方发布说明</a>将核心改为自描述无会话请求，取消旧 initialize/initialized 与 Mcp-Session-Id，server/discover 可选。这减少了旧式协议会话的跨实例绑定，不意味着后端业务没有状态、所有 SDK 都已迁移，或重放写操作天然安全。现在比较协议方案，首先应确认双方支持的版本及需要的扩展，而不是直接套用旧版 Session 对照。</p>
+<h2 id="不能用工具数量推导-token-优势">不能用工具数量推导 Token 优势</h2>
+<p>如果八种工具的声明在模型上下文平均占300 token，全部加载就是约2400 token。如果某次只需两个，且两套方案都能先筛选，则工具声明都约600 token，理论减少1800，不应将差异归功于 MCP。这只是给定假设下的乘法，没有执行模型请求；实际 tokenizer、工具搜索开销、输出、缓存计费都应另测。OpenAI API 的 <a href="https://developers.openai.com/api/docs/guides/function-calling" rel="nofollow noopener noreferrer" target="_blank">函数调用文档</a>也提供兼容模型上的工具搜索与延迟加载。MCP 可以让能力描述标准化发现，但是否把描述和 Resources 送给模型由 Host 决定；协议缓存也不等同于模型 Token 缓存。</p>
+<h2 id="组合架构的验收条件">组合架构的验收条件</h2>
+<p>模型提出调用；Host 将受权的动作映射到 MCP Client 或直接调用业务工具；需要后端治理时，由 MCP Server 或直接适配器通过 API Gateway 到达真实业务服务。使用同一个业务权限规则、同样的拒绝、审计及未知结果保留策略，才能比较两条路径，而不是让 MCP 适配器持有一个超级令牌。网关也不能取代业务系统对具体对象的权限校验。</p>
 
 
 
@@ -1075,286 +1066,20 @@ const analyticsRequiresHumanInteraction = false;
 
 
 
-<table><thead><tr><th>对比项</th><th>Function Calling</th><th>MCP</th><th>API Gateway</th></tr></thead><tbody><tr><td>主要解决什么</td><td>模型如何输出结构化工具调用</td><td>AI Host 如何连接并发现 Tools、Resources、Prompts</td><td>后端 API 如何统一鉴权、限流、路由和审计</td></tr><tr><td>核心参与者</td><td>模型、应用、业务函数</td><td>Host、Client、Server</td><td>调用方、网关、后端服务</td></tr><tr><td>常见描述格式</td><td>JSON Schema / Custom Tool</td><td>MCP Schema + JSON-RPC 消息</td><td>OpenAPI、HTTP、RPC、网关策略</td></tr><tr><td>工具发现</td><td>应用在请求或工具搜索阶段提供</td><td>Client 通过 <code>tools/list</code> 查询 Server</td><td>不负责模型工具发现</td></tr><tr><td>资源模型</td><td>通常把数据包装成函数结果</td><td>原生区分 Tools、Resources、Prompts</td><td>只暴露 API，不定义模型上下文语义</td></tr><tr><td>会话与连接</td><td>由模型 API 和应用管理</td><td>2025-era MCP 可采用有状态会话；2026-07-28 核心协议为无会话请求模型</td><td>通常处理无状态或业务层会话</td></tr><tr><td>权限责任</td><td>应用自己实现</td><td>Host、Client、Server 分层实现</td><td>网关和后端服务实现</td></tr><tr><td>部署成本</td><td>最低</td><td>中等，需维护 Host/Client/Server</td><td>中高，面向服务治理</td></tr><tr><td>最合适场景</td><td>少量固定工具、单应用、快速上线</td><td>多客户端复用、本地资源、多能力服务器</td><td>企业服务、外部 API、配额和访问治理</td></tr></tbody></table>
-<h2 id="选型规则先看复杂度不要先看概念热度">选型规则：先看复杂度，不要先看概念热度</h2>
-<h3 id="优先-function-calling-的情况">优先 Function Calling 的情况</h3>
-<p>满足下面大部分条件时，不需要为了“架构先进”额外搭 MCP：</p>
-<ul>
-<li>只有一个应用使用这些工具。</li>
-<li>工具数量少，接口稳定。</li>
-<li>工具主要是现有 HTTP API 或业务函数。</li>
-<li>不需要把工具共享给其他 AI Host。</li>
-<li>团队更关注尽快上线，而不是协议复用。</li>
-</ul>
-<p>典型例子：</p>
-<ul>
-<li>App 内查询天气、物流和订单。</li>
-<li>客服助手调用三到五个固定业务接口。</li>
-<li>内容工具调用搜索、摘要和发布接口。</li>
-<li>后台系统让模型生成结构化筛选条件。</li>
-</ul>
-<h3 id="优先考虑-mcp-的情况">优先考虑 MCP 的情况</h3>
-<p>出现下面两到三项后，引入 MCP 才有明显收益：</p>
-<ul>
-<li>同一工具要同时接入多个 AI 客户端。</li>
-<li>工具由不同语言或独立进程实现。</li>
-<li>需要接入文件、代码库、数据库 Schema 等 Resources。</li>
-<li>工具列表会持续变化，希望客户端动态发现。</li>
-<li>需要本地 stdio 与远程 HTTP 两种接入形态。</li>
-<li>需要统一处理能力协商、通知和连接生命周期。</li>
-</ul>
-<p>典型例子：</p>
-<ul>
-<li>Cursor、桌面助手和内部 Agent 共用同一套代码审查工具。</li>
-<li>AI Host 需要读取限定目录内的项目文件和 NAS 文档。</li>
-<li>多个部门分别维护财报、合同、知识库和工单 MCP Server。</li>
-<li>一个 Host 同时连接本地 Server 与远程企业服务。</li>
-</ul>
-<h3 id="api-gateway-仍然不可少的情况">API Gateway 仍然不可少的情况</h3>
-<p>只要 MCP Server 后面连接的是正式业务服务，API Gateway 依然有价值：</p>
-<ul>
-<li>OAuth 或企业身份认证。</li>
-<li>限流、配额和计费。</li>
-<li>多租户隔离。</li>
-<li>WAF、审计和请求追踪。</li>
-<li>后端服务路由与版本治理。</li>
-</ul>
-<p>MCP 不应该绕过现有服务治理。更稳的做法是让 MCP Server 成为受控适配层，后端 API 继续经过网关。</p>
-<h2 id="function-calling-的真实调用链">Function Calling 的真实调用链</h2>
-<p>以 OpenAI Function Calling 为例，基础流程是：</p>
-<ol>
-<li>应用把可调用工具及参数 Schema 提供给模型。</li>
-<li>模型返回工具调用名称和参数。</li>
-<li>应用校验参数并执行对应代码。</li>
-<li>应用把工具结果返回模型。</li>
-<li>模型结合结果生成最终回答，或继续调用其他工具。</li>
-</ol>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">用户请求
-   ↓
-模型判断是否调用工具
-   ↓
-返回 tool call + arguments
-   ↓
-应用校验并执行函数
-   ↓
-把结果返回模型
-   ↓
-生成答案或继续调用
-</code></pre>
-<p>Function Calling 的优势在于简单直接。应用完全掌握工具执行、权限检查、超时、重试和结果处理，不需要额外协议层。</p>
-<p>为了提高参数可靠性，应优先使用严格的 JSON Schema 约束。OpenAI 官方文档建议启用 strict mode，使函数调用尽可能符合提供的 Schema。工具很多时，也不必把所有工具无差别放进每次推理：官方 API 已提供 deferred tool loading、tool search 和 allowed tools 等机制，用来缩小当前可调用工具范围。</p>
-<p>参考：</p>
-<ul>
-<li><a href="https://developers.openai.com/api/docs/guides/function-calling" rel="nofollow noopener noreferrer" target="_blank">OpenAI Function Calling Guide</a></li>
-<li><a href="https://developers.openai.com/api/docs/guides/tools" rel="nofollow noopener noreferrer" target="_blank">OpenAI Tools Guide</a></li>
-</ul>
-<h2 id="mcp-的真实架构host-才是协调者">MCP 的真实架构：Host 才是协调者</h2>
-<p>MCP 使用 Client-Host-Server 架构，并建立在 JSON-RPC 之上。</p>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">AI Host
-├── MCP Client A ── MCP Server A
-├── MCP Client B ── MCP Server B
-└── 模型与用户界面
-</code></pre>
-<p>其中：</p>
-<ul>
-<li><strong>Host</strong>：管理多个 Client、模型接入、上下文聚合、权限策略、用户授权和确认流程。</li>
-<li><strong>Client</strong>：通常连接单个 Server，负责能力发现和消息调用。2025-era 协议使用 <code>initialize</code>/<code>initialized</code> 握手并可维护 Session；2026-07-28 规范改为无会话请求，按需使用 <code>server/discover</code>，不能把旧版初始化过程写成所有版本通用要求。</li>
-<li><strong>Server</strong>：暴露聚焦的 Tools、Resources 和 Prompts，可以是本地进程，也可以是远程服务。</li>
-</ul>
-<p>官方架构明确把安全策略、同意要求和用户授权决策放在 Host 侧，而不是宣称 Server 自动安全。一个 Host 通常为每个 Server 创建独立 Client 连接，减少 Server 之间直接共享上下文的机会。</p>
-<p>参考：<a href="https://modelcontextprotocol.io/specification/2025-06-18/architecture" rel="nofollow noopener noreferrer" target="_blank">MCP Architecture</a></p>
-<h2 id="mcp-tools可以发现和调用但不等于可以无条件执行">MCP Tools：可以发现和调用，但不等于可以无条件执行</h2>
-<p>支持 Tools 的 MCP Server 需要声明 <code>tools</code> capability。Client 可以通过 <code>tools/list</code> 获取工具列表，再通过 <code>tools/call</code> 调用工具。</p>
-<pre class="language-json" data-language="json"><code is:raw="" class="language-json"><span class="token punctuation">{</span>
-  <span class="token property">"jsonrpc"</span><span class="token operator">:</span> <span class="token string">"2.0"</span><span class="token punctuation">,</span>
-  <span class="token property">"id"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
-  <span class="token property">"method"</span><span class="token operator">:</span> <span class="token string">"tools/list"</span><span class="token punctuation">,</span>
-  <span class="token property">"params"</span><span class="token operator">:</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
-<span class="token punctuation">}</span>
-</code></pre>
-<p>工具定义包含名称、描述、输入 Schema，也可以包含输出 Schema。Server 应校验工具输入、执行访问控制、限流并清理输出；Client 对敏感操作应展示参数、请求用户确认、设置超时并记录审计日志。</p>
-<p>这里最容易被误解的一点是：<strong>规范建议提供 Human-in-the-loop，不代表所有 MCP 客户端都自动实现了相同确认流程。</strong> 产品仍需明确哪些工具只读、哪些写入、哪些必须审批。</p>
-<p>参考：<a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools" rel="nofollow noopener noreferrer" target="_blank">MCP Tools Specification</a></p>
-<h2 id="mcp-resources是标准化上下文不是自动挂载整块硬盘">MCP Resources：是标准化上下文，不是自动挂载整块硬盘</h2>
-<p>Resources 用于让 Server 以 URI 暴露文件、数据库 Schema 或应用数据。Client 可以使用 <code>resources/list</code> 发现资源，用 <code>resources/read</code> 获取内容。</p>
-<pre class="language-json" data-language="json"><code is:raw="" class="language-json"><span class="token punctuation">{</span>
-  <span class="token property">"jsonrpc"</span><span class="token operator">:</span> <span class="token string">"2.0"</span><span class="token punctuation">,</span>
-  <span class="token property">"id"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span>
-  <span class="token property">"method"</span><span class="token operator">:</span> <span class="token string">"resources/read"</span><span class="token punctuation">,</span>
-  <span class="token property">"params"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"uri"</span><span class="token operator">:</span> <span class="token string">"file:///project/src/main.ts"</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">}</span>
-</code></pre>
-<p>但 Resources 是 <strong>application-driven</strong> 的：由 Host 决定如何展示、搜索、筛选和加入模型上下文。协议没有规定“发现资源后自动全部发送给模型”。</p>
-<p>订阅和资源列表变更通知也是可选能力，只有 Server 声明支持后才能使用。因此，不能把 Resources 写成“模型天然拥有整个本地文件系统”。真正可访问的目录和数据必须由 Server 白名单、操作系统权限和 Host 策略共同限定。</p>
-<p>参考：<a href="https://modelcontextprotocol.io/specification/2025-06-18/server/resources" rel="nofollow noopener noreferrer" target="_blank">MCP Resources Specification</a></p>
-<h2 id="旧版远程-mcp-的-session-生命周期问题2025-era-协议">旧版远程 MCP 的 Session 生命周期问题（2025-era 协议）</h2>
-<p><strong>版本边界：这一段描述的是 2025-era MCP Streamable HTTP 会话模型以及指定 Google ADK 实现，不是 2026-07-28 MCP 协议的普遍要求。</strong> 2026-07-28 规范将核心改为无会话、请求自描述模型，不再依赖 <code>initialize</code> 与 <code>Mcp-Session-Id</code>。旧版远程 MCP 实现可能仍面对协议 Session 与基础设施实例生命周期不一致：Server 因扩缩容或重启丢失内存会话，而 Client 仍缓存旧 Session，可能出现 HTTP 可连但旧 Session 已失效的情况。<a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" rel="nofollow noopener noreferrer" target="_blank">MCP 2026-07-28 官方发布说明</a>。</p>
-<p>XBSTACK 在 2026-09-17 用本地 Streamable HTTP Harness 对 Google ADK <code>2.7.1</code>、<code>2.8.0</code>、<code>2.9.1</code> 做了同一复现：首次 Tool Call 成功；只清除 Server 端 Session 状态后，旧调用返回 <code>McpError: Session terminated</code>；同一个 <code>MCPSessionManager.create_session()</code> 仍复用已缓存的旧 <code>ClientSession</code>，下一次调用继续失败；新建 Session Manager 后则恢复成功。这个实验对应 Google ADK 的公开 Issue <code>#7060</code>，但本地 Harness 只验证客户端 stale-session 缓存边界，不宣称完整模拟每一种 Cloud Run 网络行为。</p>
-<p>这意味着生产环境里不能把“自动重试”当成完整恢复机制。更稳的恢复链是：</p>
-<ol>
-<li>区分正常 Tool Error 与协议 Session 丢失；</li>
-<li>识别 Session 丢失后主动废弃缓存 Session；</li>
-<li>建立新 Session 后再重试；</li>
-<li>对写操作保留幂等键和副作用保护；</li>
-<li>把 Session 重建次数、失败原因和 Server 实例变化写入 Observability。</li>
-</ol>
-<p>完整复现实验保存在 <code>experiments/google-adk-mcp-stale-session-scale-to-zero-repro/</code>，结果只适用于所列版本和复现条件。对于 2026-07-28 无会话核心协议，仍需检查网络超时、授权、重试与副作用幂等，但不能直接套用该旧 Session 恢复流程。比较 Function Calling 与 MCP 时，应按具体协议版本、Client/Server SDK 和部署方式评估连接与运维成本。</p>
-<h2 id="mcp-是否比-function-calling-更省-token">MCP 是否比 Function Calling 更省 Token</h2>
-<p>不能只根据协议名称下结论。</p>
-<p>Function Calling 的 Token 成本取决于：</p>
-<ul>
-<li>当前请求向模型提供了多少工具定义。</li>
-<li>Schema 是否过长。</li>
-<li>是否使用工具搜索、允许列表和提示缓存。</li>
-<li>工具结果是否被过量塞回上下文。</li>
-</ul>
-<p>MCP 的 Token 成本取决于：</p>
-<ul>
-<li>Host 是否把所有 MCP 工具都转换后交给模型。</li>
-<li>是否先按 Server、任务和权限筛选工具。</li>
-<li>Resources 是按需读取还是整批注入。</li>
-<li>工具结果是否经过裁剪、摘要和结构化。</li>
-</ul>
-<p>因此，MCP 的优势是提供标准化发现与连接，不是保证“Schema 只传一次”或“Token 自动下降数倍”。真正降低成本的是路由、延迟加载、结果裁剪和上下文治理。</p>
-<h2 id="mcp-是否天然更安全">MCP 是否天然更安全</h2>
-<p>同样不能。</p>
-<p>MCP 提供了更清晰的角色边界，但安全仍然是系统工程：</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
-
-
-
-
-<table><thead><tr><th>层级</th><th>必须做的控制</th></tr></thead><tbody><tr><td>Host</td><td>可信 Server 清单、敏感操作确认、上下文隔离、结果校验</td></tr><tr><td>Client</td><td>超时、取消、消息校验、连接生命周期和审计</td></tr><tr><td>Server</td><td>输入校验、访问控制、限流、输出清理、最小权限</td></tr><tr><td>操作系统</td><td>目录权限、用户权限、容器隔离、网络出口限制</td></tr><tr><td>远程服务</td><td>OAuth、Token 生命周期、TLS、网关策略和租户隔离</td></tr></tbody></table>
-<p>不要因为用了 stdio 就认为进程天然安全，也不要因为用了远程 MCP 就把 OAuth Token 直接交给第三方 Server。未受信任的 Server 应放进独立用户、容器或沙箱环境，写操作默认关闭。</p>
-<h2 id="最稳的组合架构">最稳的组合架构</h2>
-<p>真实项目不必在 MCP 和 Function Calling 之间二选一。常见组合是：</p>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">用户
-  ↓
-AI Host / Agent Runtime
-  ↓
-模型选择工具（Function Calling）
-  ↓
-Host 路由到 MCP Client
-  ↓
-MCP Server
-  ↓
-API Gateway / 数据库 / 文件系统 / SaaS
-</code></pre>
-<p>在这套架构里：</p>
-<ul>
-<li>Function Calling 负责模型侧的结构化选择。</li>
-<li>MCP 负责 Host 与能力服务器之间的标准化连接。</li>
-<li>API Gateway 负责正式后端服务治理。</li>
-<li>Host 负责把用户权限、模型决策和 Server 能力连接起来。</li>
-</ul>
-<p>这比“全部改成 MCP”更符合生产系统的分层原则。</p>
-<h2 id="三个具体场景怎么选">三个具体场景怎么选</h2>
-<h3 id="场景一app-内查询天气和订单">场景一：App 内查询天气和订单</h3>
-<p>选择：<strong>Function Calling</strong>。</p>
-<p>原因：工具少、接口固定、只服务一个 App。直接在应用中完成参数校验、用户身份校验和 API 调用，复杂度最低。</p>
-<h3 id="场景二ide桌面助手和内部-agent-共用代码工具">场景二：IDE、桌面助手和内部 Agent 共用代码工具</h3>
-<p>选择：<strong>MCP + Function Calling</strong>。</p>
-<p>原因：代码搜索、文件读取、测试执行等能力需要被多个 Host 复用。MCP Server 提供统一能力，Host 再决定哪些工具暴露给模型。</p>
-<h3 id="场景三企业财报分析与内部数据">场景三：企业财报分析与内部数据</h3>
-<p>选择：<strong>MCP + API Gateway + 人工审批</strong>。</p>
-<p>原因：MCP Server 负责把财报解析、知识库和审计工具标准化；API Gateway 负责身份、配额和审计；涉及写入、导出和敏感数据访问时由 Host 发起确认。</p>
-<h2 id="从-function-calling-迁移到-mcp-的顺序">从 Function Calling 迁移到 MCP 的顺序</h2>
-<p>不要一次重构全部工具，按下面顺序更稳：</p>
-<ol>
-<li>先统计现有工具的调用方、权限和数据来源。</li>
-<li>把只服务一个应用的简单工具留在 Function Calling。</li>
-<li>选择一组确实需要跨客户端复用的只读工具做 MCP Server。</li>
-<li>给 Server 配置目录白名单、输入校验、超时和审计日志。</li>
-<li>在 Host 中建立可信 Server 清单与敏感操作确认策略。</li>
-<li>再处理远程认证、OAuth 和 API Gateway 对接。</li>
-<li>最后才迁移写文件、执行命令和修改生产数据等高风险工具。</li>
-</ol>
-<h2 id="常见错误">常见错误</h2>
-<h3 id="错误一把-mcp-当作新的模型工具调用格式">错误一：把 MCP 当作新的模型工具调用格式</h3>
-<p>MCP 不替代模型 API 中的 Function Calling。它定义的是 Host、Client、Server 之间的协议连接。Host 仍需要把可用能力以模型能理解的形式提供给模型。</p>
-<h3 id="错误二把-mcp-server-当作安全沙箱">错误二：把 MCP Server 当作安全沙箱</h3>
-<p>Server 只是独立能力提供者。它是否隔离，取决于进程用户、容器、目录权限和网络策略，而不是协议名称。</p>
-<h3 id="错误三把所有-server-的工具全部交给模型">错误三：把所有 Server 的工具全部交给模型</h3>
-<p>这会重新制造工具过多、描述相似和上下文膨胀的问题。Host 应先根据任务、用户权限和 Server 信任级别筛选工具。</p>
-<h3 id="错误四让-mcp-绕过现有后端鉴权">错误四：让 MCP 绕过现有后端鉴权</h3>
-<p>MCP Server 不应该持有不受约束的超级权限。访问企业 API 时，仍应经过 OAuth、API Gateway、租户隔离和审计。</p>
-<h3 id="错误五把-resources-自动塞满上下文">错误五：把 Resources 自动塞满上下文</h3>
-<p>Resources 应按需读取。先列目录和元数据，再读取必要内容；大文件应分页、分段或通过检索定位，避免一次性注入。</p>
-<h2 id="最终决策表">最终决策表</h2>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>你的项目情况</th><th>建议</th></tr></thead><tbody><tr><td>一个应用，1-5 个固定 API</td><td>Function Calling</td></tr><tr><td>一个应用，工具较多但仍由同一代码库维护</td><td>Function Calling + 工具搜索/允许列表</td></tr><tr><td>多个 AI 客户端复用同一组能力</td><td>MCP</td></tr><tr><td>需要标准化接入文件、代码库、数据库 Schema</td><td>MCP Resources / Tools</td></tr><tr><td>正式企业 API、配额、租户和审计</td><td>API Gateway，必要时外接 MCP</td></tr><tr><td>高风险写操作或命令执行</td><td>MCP 或 Function Calling 都必须加审批与最小权限</td></tr><tr><td>想降低 Token 成本</td><td>先做工具筛选、延迟加载和结果裁剪，不要只换协议</td></tr></tbody></table>
-<h2 id="继续阅读">继续阅读</h2>
-<ul>
-<li><a href="/ai/mcp/">MCP 专题：从协议边界到生产治理</a></li>
-<li><a href="/ai/mcp-protocol-guide/">MCP 协议指南：先理解边界，再开始接工具</a></li>
-<li><a href="/ai/mcp-function-calling-api-gateway-architecture/">MCP 与 Function Calling、API Gateway 的组合架构</a></li>
-<li><a href="/ai/mcp-vs-semantic-kernel/">MCP 和 Semantic Kernel 有什么区别？协议、Plugin 与 Agent 编排</a></li>
-<li><a href="/ai/mcp-oauth-authentication/">MCP OAuth 认证：远程 Server 怎么做授权</a></li>
-<li><a href="/ai/mcp-server-production-governance/">MCP Server 生产治理：权限、审计与生命周期</a></li>
-<li><a href="/ai/mcp-security-best-practices/">MCP 安全实践：allowedRoots、最小权限与提示注入</a></li>
-</ul>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside><section class="mt-16 rounded-[34px] border border-orange-500/20 bg-orange-500/[0.06] p-7 md:p-9 not-prose"> <div class="text-[10px] font-black uppercase tracking-[0.28em] text-orange-500 mb-4">专题入口 / MCP Hub</div> <h2 class="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-4">从 MCP 协议走向远程部署与安全治理</h2> <p class="text-sm font-bold leading-7 text-slate-600 dark:text-slate-400 max-w-3xl">了解协议后，可按本地 Server、远程传输、OAuth 与权限治理逐层验证；遇到 stdio 或 JSON-RPC 错误，直接查对应排障指南。</p> <div class="mt-7 flex flex-wrap gap-3"> <a href="/ai/mcp/" class="rounded-full bg-orange-500 px-6 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 transition-colors">进入 MCP 专题 →</a> <a href="/ai/mcp-security-best-practices/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">查看安全治理清单</a> <a href="/newsletter/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">订阅</a> </div> </section> </div> <aside class="xb-source-card" aria-label="本站发布与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>发布于：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>本站原文链接：</span> <a href="https://www.xbstack.com/ai/mcp-vs-function-calling/" data-astro-cid-m7zhpdos>MCP 和 Function Calling 有什么区别？真实项目选型、API Gateway 与组合架构</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/mcp/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="/about/#editorial-policy" data-astro-cid-m7zhpdos>编辑与更正规范</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end"> <div class="mb-2 flex items-center justify-between gap-4"><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]">下一步：把 MCP 推进到生产边界</h2><a href="/ai/mcp/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400">完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]">从协议现象继续走到 Transport、Authorization、Security 与生产治理，而不是只修一次调用。</p> <div class="xb-article-related"><a href="/ai/mcp-vs-semantic-kernel/" data-related-link data-related-reason="继续处理工具与协议边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">继续处理工具与协议边界</span><span class="font-bold text-[var(--xb-ink)]">MCP 和 Semantic Kernel 有什么区别？协议、Agent 编排与企业项目选型</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">MCP 和 Semantic Kernel 有什么区别：直接对比 MCP 与 Microsoft Semantic Kernel：MCP 负责标准化连接工具、资源和提示，Semantic Kernel 负责在应用内部组织插件、Function Calling 与 Agent 编排，并说明两者如何组合使用。</span></a><a href="/ai/mcp-filesystem-server/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">MCP Filesystem Server 实战：让 Claude / Cursor 安全读取本地文件</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">MCP Filesystem Server 实战：实战讲解如何构建 MCP Filesystem Server，让 Claude / Cursor 安全读取本地文件，并通过路径白名单、Roots、Tool Scope、只读权限和 Prompt Injection 防护控制风险。</span></a><a href="/ai/mcp-server-sqlite/" data-related-link data-related-reason="继续处理工具与协议边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">继续处理工具与协议边界</span><span class="font-bold text-[var(--xb-ink)]">MCP Server 实战：让 Claude 访问本地 SQLite 的 5 个步骤与避坑手册</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">MCP Server 实战：手把手教你编写连接本地 SQLite 数据库的 MCP Server，实现真正的私有财务账本 AI 审计与数据主权锁定。包含 SQL 黑白名单过滤、安全分页查询设计及大数据量摘要回传策略。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28"> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]"><span>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]"></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/mcp-vs-function-calling/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航"> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录"> <a href="#先给结论两者不是替代关系而是不同层级">先给结论：两者不是替代关系，而是不同层级</a><a href="#30-秒选型" class="xb-v21-toc-nested">30 秒选型</a><a href="#一张表看懂-function-callingmcp-和-api-gateway">一张表看懂 Function Calling、MCP 和 API Gateway</a><a href="#选型规则先看复杂度不要先看概念热度">选型规则：先看复杂度，不要先看概念热度</a><a href="#优先-function-calling-的情况" class="xb-v21-toc-nested">优先 Function Calling 的情况</a><a href="#优先考虑-mcp-的情况" class="xb-v21-toc-nested">优先考虑 MCP 的情况</a><a href="#api-gateway-仍然不可少的情况" class="xb-v21-toc-nested">API Gateway 仍然不可少的情况</a><a href="#function-calling-的真实调用链">Function Calling 的真实调用链</a><a href="#mcp-的真实架构host-才是协调者">MCP 的真实架构：Host 才是协调者</a><a href="#mcp-tools可以发现和调用但不等于可以无条件执行">MCP Tools：可以发现和调用，但不等于可以无条件执行</a><a href="#mcp-resources是标准化上下文不是自动挂载整块硬盘">MCP Resources：是标准化上下文，不是自动挂载整块硬盘</a><a href="#旧版远程-mcp-的-session-生命周期问题2025-era-协议">旧版远程 MCP 的 Session 生命周期问题（2025-era 协议）</a><a href="#mcp-是否比-function-calling-更省-token">MCP 是否比 Function Calling 更省 Token</a><a href="#mcp-是否天然更安全">MCP 是否天然更安全</a><a href="#最稳的组合架构">最稳的组合架构</a><a href="#三个具体场景怎么选">三个具体场景怎么选</a><a href="#场景一app-内查询天气和订单" class="xb-v21-toc-nested">场景一：App 内查询天气和订单</a><a href="#场景二ide桌面助手和内部-agent-共用代码工具" class="xb-v21-toc-nested">场景二：IDE、桌面助手和内部 Agent 共用代码工具</a><a href="#场景三企业财报分析与内部数据" class="xb-v21-toc-nested">场景三：企业财报分析与内部数据</a><a href="#从-function-calling-迁移到-mcp-的顺序">从 Function Calling 迁移到 MCP 的顺序</a><a href="#常见错误">常见错误</a><a href="#错误一把-mcp-当作新的模型工具调用格式" class="xb-v21-toc-nested">错误一：把 MCP 当作新的模型工具调用格式</a><a href="#错误二把-mcp-server-当作安全沙箱" class="xb-v21-toc-nested">错误二：把 MCP Server 当作安全沙箱</a><a href="#错误三把所有-server-的工具全部交给模型" class="xb-v21-toc-nested">错误三：把所有 Server 的工具全部交给模型</a><a href="#错误四让-mcp-绕过现有后端鉴权" class="xb-v21-toc-nested">错误四：让 MCP 绕过现有后端鉴权</a><a href="#错误五把-resources-自动塞满上下文" class="xb-v21-toc-nested">错误五：把 Resources 自动塞满上下文</a><a href="#最终决策表">最终决策表</a><a href="#继续阅读">继续阅读</a> </nav> </section> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">文章工具</h2> <div class="xb-v21-toc"> <button type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> <a href="/ai/mcp/">返回专题 →</a> </div> </section> </aside> </div> <script>
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>选型及验收</th></tr></thead><tbody><tr><td>单应用固定接口</td><td>Function Calling；验证参数、用户与业务对象授权，失败能否追踪</td></tr><tr><td>多 Host 复用及资源发现</td><td>MCP + 模型工具调用；验证版本、工具重名、可变 Schema、旧会话或请求超时</td></tr><tr><td>正式业务接口</td><td>两种调用方式均可经网关；按真实租户、速率预算与审计对照，写操作审批/幂等独立</td></tr><tr><td>本地文件、数据库</td><td>MCP 或直接适配；最小操作系统权限与数据传输授权，不能假设 stdio 等于沙箱</td></tr></tbody></table>
+<p>迁移时先选确实跨客户端的只读能力；将上述三组 ADK 历史复现对应的失效场景纳入依赖版本回归，不把未测的新版本标为可交付。等授权、重复提交、历史版本兼容的对照通过后再考虑写操作。详细治理设计见<a href="/ai/mcp-server-production-governance/">远程 MCP 生产治理</a>与<a href="/ai/mcp-streamable-http-deployment/">远程 MCP 部署</a>，而非重复定义协议。</p>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]" aria-label="GitHub 公开验证"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-sm font-black text-slate-900 dark:text-white">GitHub 公开验证</p> <p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">查看本文使用的公开最小复现、测试夹具、日志或验证资产，可自行复跑核对。</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="https://github.com/xbstack/google-adk-mcp-stale-session-scale-to-zero-repro" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 dark:border-white/15 dark:text-slate-200 dark:hover:border-white/40 dark:hover:text-white"> 打开 GitHub 验证 ↗
+</a> </div> </div> </aside><aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside><section class="mt-16 rounded-[34px] border border-orange-500/20 bg-orange-500/[0.06] p-7 md:p-9 not-prose"> <div class="text-[10px] font-black uppercase tracking-[0.28em] text-orange-500 mb-4">专题入口 / MCP Hub</div> <h2 class="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-4">从 MCP 协议走向远程部署与安全治理</h2> <p class="text-sm font-bold leading-7 text-slate-600 dark:text-slate-400 max-w-3xl">了解协议后，可按本地 Server、远程传输、OAuth 与权限治理逐层验证；遇到 stdio 或 JSON-RPC 错误，直接查对应排障指南。</p> <div class="mt-7 flex flex-wrap gap-3"> <a href="/ai/mcp/" class="rounded-full bg-orange-500 px-6 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 transition-colors">进入 MCP 专题 →</a> <a href="/ai/mcp-security-best-practices/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">查看安全治理清单</a> <a href="/newsletter/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">订阅</a> </div> </section> </div> <aside class="xb-source-card" aria-label="本站发布与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>发布于：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>本站原文链接：</span> <a href="https://www.xbstack.com/ai/mcp-vs-function-calling/" data-astro-cid-m7zhpdos>MCP 和 Function Calling 有什么区别？真实项目选型、API Gateway 与组合架构</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/mcp/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="/about/#editorial-policy" data-astro-cid-m7zhpdos>编辑与更正规范</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end"> <div class="mb-2 flex items-center justify-between gap-4"><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]">下一步：把 MCP 推进到生产边界</h2><a href="/ai/mcp/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400">完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]">从协议现象继续走到 Transport、Authorization、Security 与生产治理，而不是只修一次调用。</p> <div class="xb-article-related"><a href="/ai/mcp-vs-semantic-kernel/" data-related-link data-related-reason="继续处理工具与协议边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">继续处理工具与协议边界</span><span class="font-bold text-[var(--xb-ink)]">MCP 和 Semantic Kernel 有什么区别？协议、Agent 编排与企业项目选型</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">MCP与Semantic Kernel选型：核对2026-07-28无状态协议，比较三客户端四服务的适配数量及远程CRM权限和恢复边界。</span></a><a href="/ai/mcp-filesystem-server/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">MCP Filesystem Server 实战：让 Claude / Cursor 安全读取本地文件</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">六项本地构造路径测试复现目录前缀误判，区分MCP Roots、系统权限、官方版本修复和只读验收边界。</span></a><a href="/ai/mcp-server-sqlite/" data-related-link data-related-reason="继续处理工具与协议边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">继续处理工具与协议边界</span><span class="font-bold text-[var(--xb-ink)]">MCP Server 实战：让 Claude 访问本地 SQLite 的 5 个步骤与避坑手册</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">用固定 SQL、SQLite authorizer 与主键分页限制 MCP 数据访问，附 11 组本地合成用例及 WAL、客户端验收边界。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28"> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]"><span>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]"></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/mcp-vs-function-calling/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航"> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录"> <a href="#选型的核心不是工具数量而是谁维护适配契约">选型的核心不是工具数量，而是谁维护适配契约</a><a href="#用适配矩阵计算复用收益">用适配矩阵计算复用收益</a><a href="#多一层协议就多一处需要验收的失败边界">多一层协议，就多一处需要验收的失败边界</a><a href="#不能用工具数量推导-token-优势">不能用工具数量推导 Token 优势</a><a href="#组合架构的验收条件">组合架构的验收条件</a> </nav> </section> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">文章工具</h2> <div class="xb-v21-toc"> <button type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> <a href="/ai/mcp/">返回专题 →</a> </div> </section> </aside> </div> <script>
   const bindArticleTools=()=>{document.querySelectorAll('[data-copy-article]').forEach((button)=>{if(button.dataset.ready)return;button.dataset.ready='1';const label=button.querySelector('span');const original=label?.textContent||'';let restore;button.addEventListener('click',async()=>{let status=button.dataset.copyFailed;try{await navigator.clipboard.writeText(window.location.href);status=button.dataset.copyDone}catch{};if(label)label.textContent=status||original;clearTimeout(restore);restore=setTimeout(()=>{if(label)label.textContent=original},1200)})})};
   const trackRelatedContentView=(section)=>{if(!section||section.dataset.viewTracked||!window.__ga4_human_verified||typeof window.xbTrackEvent!=='function')return false;section.dataset.viewTracked='1';window.xbTrackEvent('related_content_view',{event_category:'engagement',link_area:'related_content',link_position:section.getAttribute('data-related-slot')||'unknown',source_page_path:window.location.pathname});return true};
   const bindRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewObserverReady)return;section.dataset.viewObserverReady='1';const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting||entry.intersectionRatio<0.35||section.dataset.viewTracked)return;if(trackRelatedContentView(section))observer.disconnect()})},{threshold:[0.35]});observer.observe(section)})};

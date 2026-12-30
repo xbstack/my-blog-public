@@ -1,64 +1,39 @@
 # MCP -32700 Parse Error：30 秒排查卡
 
-适用于本地 `stdio` MCP Server 出现以下问题：
+适用于本地 stdio MCP Server 的解析错误、Tool list failed 或启动失败。
 
-- `-32700 Parse Error`
-- `Unexpected non-JSON line`
-- `Tool list failed`
-- Server 在 Claude Desktop、Cursor 等客户端中无法完成初始化
+## 先定位故障层
 
-## 先判断故障发生在哪一层
+- 进程启动失败：核对 stderr 中的路径、权限和依赖问题；不要先判定为 JSON 解析失败。
+- 协议流解析失败：核对 stdout 是否混有普通日志、banner、截断消息和非法编码。
+- JSON 合法但方法失败：按实际 MCP 版本核对生命周期与方法 Schema（旧版 initialize 与新版自描述请求不能混用）。
 
-```text
-进程无法启动
-  └─ 先看 stderr：路径、PATH、权限、ImportError、module not found、SDK 主版本
+## 私有合成捕获的基础筛查
 
-进程能够启动，但客户端解析失败
-  └─ 检查 stdout：普通日志、banner、warning、截断 JSON、未转义换行
+只用隔离测试实例、无真实数据的已授权请求。用受信客户端分别捕获 stdout 和 stderr 的原始字节，放在只有当前账户可访问的私有目录。不要将生产日志、凭据、私人路径或业务结果上传；捕获结束后再校验，不要在文件仍写入时判断。以下路径仅示意：
 
-initialize 成功，但 tools/list 失败
-  └─ 检查 capabilities、tools/list 返回结构、协议版本和客户端兼容性
-```
-
-## macOS / Linux
+macOS / Linux：
 
 ```bash
-/usr/local/bin/node /absolute/path/server.js \
-  1>/tmp/mcp-stdout.log \
-  2>/tmp/mcp-stderr.log
-
-python3 mcp-stdout-validator.py /tmp/mcp-stdout.log
+python3 mcp-stdout-validator.py --version
+python3 mcp-stdout-validator.py "/path/to/private-test/stdout.log"
 ```
 
-Python Server：
-
-```bash
-/usr/bin/python3 /absolute/path/server.py \
-  1>/tmp/mcp-stdout.log \
-  2>/tmp/mcp-stderr.log
-
-python3 mcp-stdout-validator.py /tmp/mcp-stdout.log
-```
-
-## Windows PowerShell
+Windows PowerShell：
 
 ```powershell
-& "C:\Program Files\nodejs\node.exe" "C:\absolute\path\server.js" `
-  1> "$env:TEMP\mcp-stdout.log" `
-  2> "$env:TEMP\mcp-stderr.log"
-
-python .\mcp-stdout-validator.py "$env:TEMP\mcp-stdout.log"
+python .\mcp-stdout-validator.py --version
+python .\mcp-stdout-validator.py "C:\path\to\private-test\stdout.log"
 ```
 
-## 通过标准
+确保捕获方式保留原始字节，不使用文本重编码或复制终端。2.0 校验器只读本地文件、不联网、不启动 Server，不回显日志正文、路径或异常原文；失败仅打印行号及固定分类。已存在的私有日志仍需要访问控制和保留策略。
 
-- stdout 中的每一条非空行都能解析为 JSON；
-- 每条协议消息都包含 `"jsonrpc": "2.0"`；
-- 普通日志、调试输出、版权声明和 warning 只出现在 stderr 或独立日志文件；
-- 启动命令、脚本路径和工作目录使用可验证的绝对路径；
-- SDK 升级后先检查锁文件和官方迁移指南，不把启动期依赖错误误判为 Parse Error。
+- 退出码 0：非空且通过基础 UTF-8、分帧、JSON 和 MCP envelope 校验；不等于生命周期、授权或业务成功。
+- 退出码 1：空/空白、未终止帧、结构或本地大小限制失败（8 MiB 单行、64 MiB 总量，不是协议限额）。
+- 退出码 2：参数或文件处理错误。
 
-完整排查说明：
+合法的 error 消息也可能通过。若 Server 仍在运行但捕获为空，应核实是否发了正确版本的请求，再捕获；不能认定健康，也不能直接认定故障。分别验证请求响应关联、目标协议 Schema 和权限，在私有环境清理捕获文件。
 
-- 中文：https://www.xbstack.com/ai/mcp-json-rpc-parse-error/?utm_source=github&utm_medium=referral&utm_campaign=mcp_parse_error_fix&utm_content=diagnostic_readme
-- English: https://www.xbstack.com/en/ai/mcp-json-rpc-parse-error/?utm_source=github&utm_medium=referral&utm_campaign=mcp_parse_error_fix&utm_content=diagnostic_readme
+2026-12-29：2.0 双语下载脚本各通过 31 项本地合成回归（共 62），不是生产 Server 实测。
+
+完整说明：[MCP Parse Error](https://www.xbstack.com/ai/mcp-json-rpc-parse-error/?utm_source=github&utm_medium=referral&utm_campaign=mcp_parse_error_fix&utm_content=diagnostic_readme)；[English](https://www.xbstack.com/en/ai/mcp-json-rpc-parse-error/?utm_source=github&utm_medium=referral&utm_campaign=mcp_parse_error_fix&utm_content=diagnostic_readme)。

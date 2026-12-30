@@ -6,7 +6,7 @@
       };
       applyTheme();
       document.addEventListener("astro:page-load", applyTheme);
-    </script><title>AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制 | AI - XBSTACK</title><meta name="description" content="AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="AI Agent 工具授权, AI Agent 权限控制, AI Agent Policy Gate, agent tool authorization, per-tool authorization middleware, AI Agent access control, Tool Call authorization, AI Agent RBAC, AI Agent ABAC, Agent STEP_UP, 多智能体权限隔离, Agent Handoff 授权, MCP 身份认证, MCP _meta 元数据优先级, MCP 凭据隔离, OpenAI Agents SDK 0.26.0, tool_meta_resolver, Agent 委派授权, MCP Token audience, 多租户 Agent 安全, Agent 审批恢复权限校验, Agents SDK PR 6403, MCP Handoff 凭据, MCP 独立 Server 实例, AI Agent 身份认证, OAuth 委托授权, OAuth Token Exchange, RFC 8693, 会话级授权, Intent Token, WIMSE, DPoP, Agent 委托链, Agent 会话撤销"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><meta property="og:title" content="AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制 | AI - XBSTACK"><meta property="og:description" content="AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。"><meta property="og:image" content="https://www.xbstack.com/_astro/01-agent-tool-authorization-cover-zh.BTkDjSnQ.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><meta name="twitter:title" content="AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制 | AI - XBSTACK"><meta name="twitter:description" content="AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。"><meta name="twitter:image" content="https://www.xbstack.com/_astro/01-agent-tool-authorization-cover-zh.BTkDjSnQ.webp"><link rel="canonical" href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/ai-agent-tool-authorization-policy-gate/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"founder":{"@id":"https://www.xbstack.com/about/#person"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/","url":"https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/","name":"AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制 | AI - XBSTACK","description":"AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制","description":"AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。","inLanguage":"zh-CN","image":"https://www.xbstack.com/_astro/01-agent-tool-authorization-cover-zh.BTkDjSnQ.webp","datePublished":"2026-07-27","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"},"articleSection":"ai","keywords":["AI Agent 工具授权","AI Agent 权限控制","AI Agent Policy Gate","agent tool authorization","per-tool authorization middleware","AI Agent access control","Tool Call authorization","AI Agent RBAC","AI Agent ABAC","Agent STEP_UP","多智能体权限隔离","Agent Handoff 授权","MCP 身份认证","MCP _meta 元数据优先级","MCP 凭据隔离","OpenAI Agents SDK 0.26.0","tool_meta_resolver","Agent 委派授权","MCP Token audience","多租户 Agent 安全","Agent 审批恢复权限校验","Agents SDK PR 6403","MCP Handoff 凭据","MCP 独立 Server 实例","AI Agent 身份认证","OAuth 委托授权","OAuth Token Exchange","RFC 8693","会话级授权","Intent Token","WIMSE","DPoP","Agent 委托链","Agent 会话撤销"],"abstract":"AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。","about":[{"@type":"Thing","name":"AI Agent"},{"@type":"Thing","name":"Tool Authorization"},{"@type":"Thing","name":"Policy Gate"},{"@type":"Thing","name":"RBAC"},{"@type":"Thing","name":"ABAC"},{"@type":"Thing","name":"Human-in-the-loop"},{"@type":"Thing","name":"Guardrails"},{"@type":"Thing","name":"Multi-tenant"},{"@type":"Thing","name":"Audit Log"},{"@type":"Thing","name":"Zero Trust"},{"@type":"Thing","name":"Google ADK"},{"@type":"Thing","name":"Computer Use"},{"@type":"Thing","name":"Policy Enforcement Point"},{"@type":"Thing","name":"Policy Decision Point"},{"@type":"Thing","name":"STEP_UP"},{"@type":"Thing","name":"Tenant Isolation"},{"@type":"Thing","name":"Audit Record"},{"@type":"Thing","name":"MCP Metadata"},{"@type":"Thing","name":"Agent Handoff"},{"@type":"Thing","name":"Delegation Authorization"},{"@type":"Thing","name":"OpenAI Agents SDK PR #6403"},{"@type":"Thing","name":"MCPServerStreamableHttp"},{"@type":"Thing","name":"Authorization Header"},{"@type":"Thing","name":"OAuth Token Exchange"},{"@type":"Thing","name":"Intent Token"},{"@type":"Thing","name":"WIMSE"},{"@type":"Thing","name":"DPoP"},{"@type":"Thing","name":"Session-scoped authorization"}],"citation":["https://github.com/openai/openai-agents-python/issues/2868","https://openai.github.io/openai-agents-python/guardrails/","https://openai.github.io/openai-agents-python/human_in_the_loop/","https://openai.github.io/openai-agents-python/agents/#lifecycle-events-hooks","https://openai.github.io/openai-agents-python/ref/lifecycle/","https://github.com/openai/openai-agents-python/pull/6179","https://github.com/openai/openai-agents-python/issues/6215","https://github.com/openai/openai-agents-python/releases/tag/v0.26.0","https://openai.github.io/openai-agents-python/mcp/","https://openai.github.io/openai-agents-python/handoffs/","https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization","https://github.com/xbstack/problem-labs/tree/main/repro/agent-handoff-mcp-identity-20261126","https://github.com/openai/openai-agents-python/pull/6403","https://github.com/openai/openai-agents-python/blob/ed34a51e2e57b80efa90161a9b7446a7de4919ac/docs/mcp.md#credentials-across-handoffs","https://datatracker.ietf.org/doc/html/draft-pandey-agent-identity-02","https://datatracker.ietf.org/doc/html/draft-chen-oauth-agent-intent-token-04","https://www.rfc-editor.org/rfc/rfc8693"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"XBSTACK 创建者、独立开发者，以软件产品与 AI 工程为主线，投资研究、阅读、运动与旅行是个人长期兴趣。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="2026-07-27"><meta name="abstract" content="AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
+    </script><title>AI Agent 工具授权：Policy Gate、HITL 与 MCP Handoff 实验 | AI - XBSTACK</title><meta name="description" content="逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。"><meta http-equiv="content-language" content="zh-CN"><meta name="keywords" content="AI Agent 工具授权, Policy Gate, HITL, RBAC, ABAC, MCP Handoff, MCP 凭据, 逐调用权限控制, Agent 委托授权"><meta name="theme-color" content="#050608"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><meta property="og:title" content="AI Agent 工具授权：Policy Gate、HITL 与 MCP Handoff 实验 | AI - XBSTACK"><meta property="og:description" content="逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。"><meta property="og:image" content="https://www.xbstack.com/_astro/01-agent-tool-authorization-cover-zh.BTkDjSnQ.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><meta name="twitter:title" content="AI Agent 工具授权：Policy Gate、HITL 与 MCP Handoff 实验 | AI - XBSTACK"><meta name="twitter:description" content="逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。"><meta name="twitter:image" content="https://www.xbstack.com/_astro/01-agent-tool-authorization-cover-zh.BTkDjSnQ.webp"><link rel="canonical" href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><link rel="describedby" href="/llms.txt" type="text/plain"><link rel="alternate" hreflang="zh-CN" href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><link rel="alternate" hreflang="en" href="https://www.xbstack.com/en/ai/ai-agent-tool-authorization-policy-gate/"><link rel="alternate" hreflang="x-default" href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"XBSTACK Main Navigation","itemListElement":[{"@type":"SiteNavigationElement","position":1,"name":"AI","alternateName":"AI Engineering","description":"AI engineering organized around Agents, MCP, security, local AI and verified model/tool evaluations. LangGraph, workflows and model updates remain discoverable within their parent topics.","url":"https://www.xbstack.com/ai/"},{"@type":"SiteNavigationElement","position":2,"name":"Products","alternateName":"Products and Tools","description":"Apps, AI products, developer tools and practical utilities built and maintained by XBSTACK.","url":"https://www.xbstack.com/products/"},{"@type":"SiteNavigationElement","position":3,"name":"Insights","alternateName":"Insights, Investing, Reading and Long-term Thinking","description":"Investment research, reading notes, decision reviews and long-term thinking with evidence and outcomes.","url":"https://www.xbstack.com/horizon/"},{"@type":"SiteNavigationElement","position":4,"name":"Lens","alternateName":"Outdoor, Travel, Photography and Gear","description":"Field notes from real hiking, travel, photography and gear use, with Guizhou as a core but not exclusive focus.","url":"https://www.xbstack.com/life/"},{"@type":"SiteNavigationElement","position":5,"name":"About","alternateName":"About Xiaobai and XBSTACK","description":"Xiaobai's profile, current products, long-term research themes, working principles and the XBSTACK public asset system.","url":"https://www.xbstack.com/about/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","alternateName":["XBSTACK 向上生长"],"url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","slogan":"在高处看世界，在底层堆资产","knowsAbout":["独立产品与软件工程","人工智能与智能体","技术与安全实践","投资与公司研究","阅读与学习","观点与生活","运动、徒步与旅行"],"logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"},"founder":{"@id":"https://www.xbstack.com/about/#person"},"sameAs":["https://github.com/xbstack"]},{"@type":"WebSite","@id":"https://www.xbstack.com/#website","name":"XBSTACK","alternateName":"XBSTACK 向上生长","url":"https://www.xbstack.com/","description":"XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。","publisher":{"@id":"https://www.xbstack.com/#organization"},"about":[{"@type":"Thing","name":"独立产品与软件工程"},{"@type":"Thing","name":"人工智能与智能体"},{"@type":"Thing","name":"技术与安全实践"},{"@type":"Thing","name":"投资与公司研究"},{"@type":"Thing","name":"阅读与学习"},{"@type":"Thing","name":"观点与生活"},{"@type":"Thing","name":"运动、徒步与旅行"}],"inLanguage":["zh-CN","en"],"potentialAction":{"@type":"SearchAction","target":"https://www.xbstack.com/search/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/","url":"https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/","name":"AI Agent 工具授权：Policy Gate、HITL 与 MCP Handoff 实验 | AI - XBSTACK","description":"逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。","inLanguage":"zh-CN","isPartOf":{"@id":"https://www.xbstack.com/#website"},"publisher":{"@id":"https://www.xbstack.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","additionalType":"https://schema.org/TechArticle","headline":"AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制","description":"逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。","inLanguage":"zh-CN","image":"https://www.xbstack.com/_astro/01-agent-tool-authorization-cover-zh.BTkDjSnQ.webp","datePublished":"2026-07-27","author":{"@id":"https://www.xbstack.com/about/#person"},"publisher":{"@type":"Organization","@id":"https://www.xbstack.com/#organization","name":"XBSTACK","url":"https://www.xbstack.com/","logo":{"@type":"ImageObject","url":"https://www.xbstack.com/favicon/logo-light.svg"}},"isPartOf":{"@id":"https://www.xbstack.com/#website"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/"},"articleSection":"ai","keywords":["AI Agent 工具授权","Policy Gate","HITL","RBAC","ABAC","MCP Handoff","MCP 凭据","逐调用权限控制","Agent 委托授权"],"abstract":"逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。","about":[{"@type":"Thing","name":"AI Agent"},{"@type":"Thing","name":"Tool Authorization"},{"@type":"Thing","name":"Policy Gate"},{"@type":"Thing","name":"RBAC"},{"@type":"Thing","name":"ABAC"},{"@type":"Thing","name":"Human-in-the-loop"},{"@type":"Thing","name":"Guardrails"},{"@type":"Thing","name":"Multi-tenant"},{"@type":"Thing","name":"Audit Log"},{"@type":"Thing","name":"Zero Trust"},{"@type":"Thing","name":"Policy Enforcement Point"},{"@type":"Thing","name":"Policy Decision Point"},{"@type":"Thing","name":"STEP_UP"},{"@type":"Thing","name":"Tenant Isolation"},{"@type":"Thing","name":"Audit Record"},{"@type":"Thing","name":"MCP Metadata"},{"@type":"Thing","name":"Agent Handoff"},{"@type":"Thing","name":"Delegation Authorization"},{"@type":"Thing","name":"OpenAI Agents SDK PR #6403"},{"@type":"Thing","name":"MCPServerStreamableHttp"},{"@type":"Thing","name":"Authorization Header"},{"@type":"Thing","name":"OAuth Token Exchange"},{"@type":"Thing","name":"Intent Token"},{"@type":"Thing","name":"WIMSE"},{"@type":"Thing","name":"DPoP"},{"@type":"Thing","name":"Session-scoped authorization"}],"citation":["https://github.com/openai/openai-agents-python/issues/2868","https://openai.github.io/openai-agents-python/guardrails/","https://openai.github.io/openai-agents-python/human_in_the_loop/","https://openai.github.io/openai-agents-python/agents/#lifecycle-events-hooks","https://openai.github.io/openai-agents-python/ref/lifecycle/","https://github.com/openai/openai-agents-python/pull/6179","https://github.com/openai/openai-agents-python/issues/6215","https://github.com/openai/openai-agents-python/releases/tag/v0.26.0","https://openai.github.io/openai-agents-python/mcp/","https://github.com/xbstack/problem-labs/tree/main/repro/agent-handoff-mcp-identity-20261126","https://github.com/openai/openai-agents-python/pull/6403","https://github.com/openai/openai-agents-python/blob/ed34a51e2e57b80efa90161a9b7446a7de4919ac/docs/mcp.md#credentials-across-handoffs","https://datatracker.ietf.org/doc/html/draft-pandey-agent-identity-02","https://datatracker.ietf.org/doc/html/draft-chen-oauth-agent-intent-token-04","https://www.rfc-editor.org/rfc/rfc8693","https://github.com/xbstack/langgraph-auth-store-filter-repro","https://github.com/openai/openai-agents-python/blob/v0.17.3/examples/basic/lifecycle_example.py#L77-L99"]},{"@type":"Person","@id":"https://www.xbstack.com/about/#person","name":"小白","description":"XBSTACK 创建者、独立开发者，以软件产品与 AI 工程为主线，投资研究、阅读、运动与旅行是个人长期兴趣。","alternateName":"Xiaobai","url":"https://www.xbstack.com/about/","jobTitle":"Independent Developer","knowsAbout":["AI Engineering","AI Agents","Model Context Protocol (MCP)","LangGraph","AI Workflows","Independent Product Development"],"image":"https://www.xbstack.com/_astro/avatar.BzDyfp9G.webp"}]}</script><meta property="article:published_time" content="2026-07-27"><meta name="abstract" content="逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。"><link id="xbstack-favicon" rel="icon" type="image/svg+xml" href="/favicon/logo-dark-nav.svg"><script>(function(){const googleAnalyticsId = "G-1J4274CPMT";
 const analyticsRequiresHumanInteraction = false;
 
           const productionAnalyticsHosts = new Set(['www.xbstack.com', 'xbstack.com']);
@@ -615,11 +615,11 @@ const analyticsRequiresHumanInteraction = false;
               window._hmt.push(['_trackPageview', pageKey]);
             });
           }
-        </script><link rel="stylesheet" href="/_astro/archive.BTjNdAlO.css">
+        </script><link rel="stylesheet" href="/_astro/archive.DSem3pnK.css">
 <link rel="stylesheet" href="/_astro/_slug_.BRz1raMr.css">
 <link rel="stylesheet" href="/_astro/_slug_.CoqtapaZ.css">
 <link rel="stylesheet" href="/_astro/_slug_.QFd94UQU.css">
-<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.CqZePd56.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
+<link rel="stylesheet" href="/_astro/vendor-media.DSulWsr7.css"></head> <body class="bg-[var(--xb-bg)] text-[var(--xb-ink)] selection:bg-orange-500/20 selection:text-orange-500 overflow-x-hidden"> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZWjsVO" prefix="r17" component-url="/_astro/GlobalLightbox.Dcf5Q9Lt.js" component-export="default" renderer-url="/_astro/client.CJCcxmqC.js" props="{}" ssr client="idle" opts="{&quot;name&quot;:&quot;GlobalLightbox&quot;,&quot;value&quot;:true}"></astro-island> <div id="app-background" class="fixed inset-0 z-[-1] h-full w-full pointer-events-none bg-slate-50 dark:bg-slate-950 transition-colors duration-500"> <div id="app-background-image" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-100 transition-opacity duration-500" data-day="/_astro/macos2.hYF-Pyun.webp" data-night="/_astro/macos2-night.DwJ7amhx.webp" aria-hidden="true"></div> <div class="absolute inset-0 bg-[#DFE1E6]/90 dark:bg-transparent backdrop-blur-[6px] pointer-events-none"></div> <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#3b82f611,transparent_50%)] dark:hidden pointer-events-none"></div> <div class="absolute inset-0 opacity-[0.08] dark:opacity-[0.03] pointer-events-none mix-blend-multiply" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz4KPC9zdmc+');"></div> </div> <script>
   (() => {
     const bindBackground = () => {
       const root = document.documentElement;
@@ -981,10 +981,12 @@ const analyticsRequiresHumanInteraction = false;
     document.addEventListener('astro:page-load', bindHeader);
     document.addEventListener('astro:page-load', bindBrandLogoMotion);
     bindHeader();
-  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1" data-v3-kind="article">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 xb-article-v35 py-8 md:py-10" data-article-layout="v35"> <main class="min-w-0"> <article class="xb-article-paper" data-v3-paper="standard"> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/ai-developer-operations-agents/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI 开发运维智能体</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">AI Agent 工具授权：Policy Gate 校验身份、租户、Scope 与委托链；16项历史 SDK 实验及 IETF 会话授权与 Intent Token 草案分析。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-07-27</span><a href="/about/" rel="author">XBSTACK · 小白</a><span>20 分钟阅读</span></div></header> <div class="v31-reader-tools" aria-label="阅读工具"> <div class="v31-reader-actions"> <details class="xb-v21-evidence"> <summary> <strong>资料来源</strong> <span>显示 12 / 17 条登记资料</span>  <span aria-hidden="true">⌄</span> </summary> <div class="xb-v21-evidence-links">  <a href="https://github.com/openai/openai-agents-python/issues/2868" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://openai.github.io/openai-agents-python/guardrails/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://openai.github.io/openai-agents-python/human_in_the_loop/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://openai.github.io/openai-agents-python/agents/#lifecycle-events-hooks" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://openai.github.io/openai-agents-python/ref/lifecycle/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://github.com/openai/openai-agents-python/pull/6179" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://github.com/openai/openai-agents-python/issues/6215" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://github.com/openai/openai-agents-python/releases/tag/v0.26.0" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://openai.github.io/openai-agents-python/mcp/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://openai.github.io/openai-agents-python/handoffs/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io ↗</a><a href="https://github.com/xbstack/problem-labs/tree/main/repro/agent-handoff-mcp-identity-20261126" target="_blank" rel="noopener noreferrer">github.com ↗</a> </div> </details> <details class="xb-v21-mobile-toc"> <summary>本文目录 <span aria-hidden="true">⌄</span></summary> <nav aria-label="本文目录"><a href="#2026-12-11-研究agent-会话级授权与-oauth-委托链">2026-12-11 研究：Agent 会话级授权与 OAuth 委托链</a><a href="#2026-12-10-复核官方-mcp-文档已明确-handoff-凭据归属">2026-12-10 复核：官方 MCP 文档已明确 Handoff 凭据归属</a><a href="#2026-11-26-实测agent-handoff-后mcp-元数据更新不等于身份授权更新">2026-11-26 实测：Agent Handoff 后，MCP 元数据更新不等于身份授权更新</a><a href="#独立实验一官方软件包中的元数据合并行为">独立实验一：官方软件包中的元数据合并行为</a><a href="#独立实验二真实-sdk-的-handoff-与-mcp-http-请求">独立实验二：真实 SDK 的 Handoff 与 MCP HTTP 请求</a><a href="#生产系统的判断与整改">生产系统的判断与整改</a><a href="#2026-11-23-tool-retrieval-新边界工具能被发现不等于用户被授权">2026-11-23 Tool Retrieval 新边界：工具能被发现，不等于用户被授权</a><a href="#2026-10-21-上游风险观察store-查询授权并不等同于工具调用授权">2026-10-21 上游风险观察：Store 查询授权并不等同于工具调用授权</a><a href="#ai-agent-工具授权怎么做policy-gatehitl-与逐调用权限控制">AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制</a><a href="#guardrailshitl-和-authorization-解决的不是同一个问题">Guardrails、HITL 和 Authorization 解决的不是同一个问题</a><a href="#policy-gate应该放在哪里">Policy Gate应该放在哪里</a><a href="#本地实验七组逐调用授权决策">本地实验：七组逐调用授权决策</a><a href="#为什么授权不能只有allow和deny">为什么授权不能只有allow和deny</a><a href="#allow">ALLOW</a><a href="#require_confirm">REQUIRE_CONFIRM</a><a href="#step_up">STEP_UP</a><a href="#block">BLOCK</a><a href="#rbacabac与参数级授权怎么组合">RBAC、ABAC与参数级授权怎么组合</a><a href="#如何与openai-agents-sdklanggraph和mcp连接">如何与OpenAI Agents SDK、LangGraph和MCP连接</a><a href="#openai-agents-sdk">OpenAI Agents SDK</a><a href="#langgraph">LangGraph</a><a href="#mcp">MCP</a><a href="#审计记录至少保存什么">审计记录至少保存什么</a><a href="#授权通过后为什么仍需要幂等">授权通过后为什么仍需要幂等</a><a href="#上线前最小检查清单">上线前最小检查清单</a><a href="#2026-11-06google-adk人工审批和浏览器导航都需要执行层强制约束">2026-11-06｜Google ADK：人工审批和浏览器导航都需要执行层强制约束</a><a href="#一次允许的调用也要由执行边界承接">一次允许的调用，也要由执行边界承接</a></nav> </details> <button class="v35-mobile-copy" type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> </div> <div class="v31-reader-links"> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题"><a href="/ai/ai-developer-operations-agents/">所属专题：AI 开发运维智能体 →</a></nav> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本"> <span>当前 URL 为中文版本。</span> <a href="/en/ai/ai-agent-tool-authorization-policy-gate/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400">Read this article in English →</a> </nav> </div> </div> <aside class="mb-8 border-l-2 border-blue-500 bg-blue-500/[0.04] px-4 py-3"> <div class="text-[12px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">小白的说明</div> <p class="mt-1 text-[12px] leading-6 text-[var(--xb-text)]">七项原始策略实验使用独立确定性 Python Policy Gate。2026-11-26 新增官方 SDK 方法隔离实验和真实 SDK 环回 HTTP 实验，使用合成记录和虚拟凭据，不涉及真实 OAuth、商业身份系统或生产合规验证。</p> </aside> <div class="prose prose-tech markdown-content max-w-none">  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / AI Agent Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">从单个 Agent 问题继续进入完整生产体系</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/agent/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 AI Agent 专题 →</a> <a href="/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看架构指南</a> </div> </div> </aside><p>AI Agent 的工具授权不能从 Tool Search 的发现结果推断：工具能被找到，只说明当前会话可以看到它的 Schema。真正发起调用前，可信服务端的 Policy Gate 还要核对身份、租户、资源、参数和审批；Gemini Tool Retrieval 只改变发现方式，不能替这一步执行授权。</p>
-<h2 id="2026-12-11-研究agent-会话级授权与-oauth-委托链">2026-12-11 研究：Agent 会话级授权与 OAuth 委托链</h2>
-<p>两份个人提交的 Internet-Draft 提供了不同的设计视角：<a href="https://datatracker.ietf.org/doc/html/draft-pandey-agent-identity-02" rel="nofollow noopener noreferrer" target="_blank">draft-pandey-agent-identity-02</a>（12月6日）讨论基于现有 OAuth 与 WIMSE 机制的会话授权约束，不定义新的线协议；<a href="https://datatracker.ietf.org/doc/html/draft-chen-oauth-agent-intent-token-04" rel="nofollow noopener noreferrer" target="_blank">draft-chen-oauth-agent-intent-token-04</a>（12月3日）提出由授权服务器或策略决策点处理带签名、发送方约束的意图凭据，以换取权限更窄的下游访问令牌。两份文件均不是已经生效的 IETF 标准，也不证明现有 SDK 已实现这些方案。宿主证明的对话指令不等同于用户明确授予的权限。</p>
-<p>工程上，应区分原始用户主体、已经认证的执行工作负载、会话授权上限以及资源服务允许的具体动作。<a href="https://www.rfc-editor.org/rfc/rfc8693" rel="nofollow noopener noreferrer" target="_blank">RFC 8693 OAuth Token Exchange</a> 区分 delegation（委托）与 impersonation（模拟主体身份）语义。令牌交换本身不保证委托安全：授权服务器仍须验证委托链、资源 audience、权限 scope 与有效期。DPoP 等发送方约束机制可降低被盗令牌重放风险，却不能证明工具动作符合用户意图。</p>
+  </script>  </header> <div id="language-switch-notice" class="pointer-events-none fixed left-1/2 top-24 z-[700] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 dark:text-slate-200" role="status" aria-live="polite"></div> <main id="main-content" class="flex-1" data-v3-kind="article">  <div id="reading-progress" class="fixed top-0 left-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 z-[110] transition-all duration-300 w-0 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div> <main class="pt-24 md:pt-32 pb-20"> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.C3sRRbFh.js"></script><div class="xb-article-grid xb-article-v21 xb-article-v35 py-8 md:py-10" data-article-layout="v35"> <main class="min-w-0"> <article class="xb-article-paper" data-v3-paper="standard"> <header class="mb-10 border-b border-[var(--xb-line)] pb-8"><div class="mb-4 flex flex-wrap items-center gap-2"><a href="/ai/ai-developer-operations-agents/" data-article-category-link class="rounded-md border border-blue-500/15 bg-blue-500/[0.05] px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400">AI 开发运维智能体</a></div><h1 class="m-0 text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.12] tracking-[-.045em] text-[var(--xb-ink)]">AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制</h1><p class="mt-5 max-w-[760px] text-[15px] leading-7 text-[var(--xb-text)]">逐调用 Policy Gate 如何检查可信身份、资源、参数及审批；7组历史案例、5项输入边界复测与16项 MCP Handoff 历史断言。</p><div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--xb-faint)]"><span>发布 · 2026-07-27</span><a href="/about/" rel="author">XBSTACK · 小白</a><span>16 分钟阅读</span></div></header> <div class="v31-reader-tools" aria-label="阅读工具"> <div class="v31-reader-actions"> <details class="xb-v21-evidence"> <summary> <strong>资料来源</strong> <span>显示 12 / 17 条登记资料</span>  <span aria-hidden="true">⌄</span> </summary> <div class="xb-v21-evidence-links">  <a href="https://github.com/openai/openai-agents-python/issues/2868" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://openai.github.io/openai-agents-python/guardrails/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://openai.github.io/openai-agents-python/human_in_the_loop/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://openai.github.io/openai-agents-python/agents/#lifecycle-events-hooks" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://openai.github.io/openai-agents-python/ref/lifecycle/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://github.com/openai/openai-agents-python/pull/6179" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://github.com/openai/openai-agents-python/issues/6215" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://github.com/openai/openai-agents-python/releases/tag/v0.26.0" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://openai.github.io/openai-agents-python/mcp/" target="_blank" rel="noopener noreferrer">openai.github.io ↗</a><a href="https://github.com/xbstack/problem-labs/tree/main/repro/agent-handoff-mcp-identity-20261126" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://github.com/openai/openai-agents-python/pull/6403" target="_blank" rel="noopener noreferrer">github.com ↗</a><a href="https://github.com/openai/openai-agents-python/blob/ed34a51e2e57b80efa90161a9b7446a7de4919ac/docs/mcp.md#credentials-across-handoffs" target="_blank" rel="noopener noreferrer">github.com ↗</a> </div> </details> <details class="xb-v21-mobile-toc"> <summary>本文目录 <span aria-hidden="true">⌄</span></summary> <nav aria-label="本文目录"><a href="#guardrailshitl-和-authorization-解决的不是同一个问题">Guardrails、HITL 和 Authorization 解决的不是同一个问题</a><a href="#policy-gate应该放在哪里">Policy Gate应该放在哪里</a><a href="#本地实验七组逐调用授权决策">本地实验：七组逐调用授权决策</a><a href="#2026-12-29对历史-demo-补做输入边界检查">2026-12-29：对历史 Demo 补做输入边界检查</a><a href="#为什么授权不能只有allow和deny">为什么授权不能只有allow和deny</a><a href="#allow">ALLOW</a><a href="#require_confirm">REQUIRE_CONFIRM</a><a href="#step_up">STEP_UP</a><a href="#block">BLOCK</a><a href="#rbacabac与参数级授权怎么组合">RBAC、ABAC与参数级授权怎么组合</a><a href="#如何与openai-agents-sdklanggraph和mcp连接">如何与OpenAI Agents SDK、LangGraph和MCP连接</a><a href="#openai-agents-sdk">OpenAI Agents SDK</a><a href="#langgraph">LangGraph</a><a href="#mcp">MCP</a><a href="#审计记录至少保存什么">审计记录至少保存什么</a><a href="#授权通过后为什么仍需要幂等">授权通过后为什么仍需要幂等</a><a href="#2026-11-26-实测agent-handoff-后mcp-元数据更新不等于身份授权更新">2026-11-26 实测：Agent Handoff 后，MCP 元数据更新不等于身份授权更新</a><a href="#独立实验一官方软件包中的元数据合并行为">独立实验一：官方软件包中的元数据合并行为</a><a href="#独立实验二真实-sdk-的-handoff-与-mcp-http-请求">独立实验二：真实 SDK 的 Handoff 与 MCP HTTP 请求</a><a href="#2026-12-10-复核官方-mcp-文档已明确-handoff-凭据归属">2026-12-10 复核：官方 MCP 文档已明确 Handoff 凭据归属</a><a href="#2026-12-11-研究agent-会话级授权与-oauth-委托链">2026-12-11 研究：Agent 会话级授权与 OAuth 委托链</a><a href="#其他授权边界检索与数据过滤">其他授权边界：检索与数据过滤</a></nav> </details> <button class="v35-mobile-copy" type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> </div> <div class="v31-reader-links"> <nav data-cluster-hub-link class="mb-6 text-[13px] font-semibold text-[var(--xb-blue)]" aria-label="所属专题"><a href="/ai/ai-developer-operations-agents/">所属专题：AI 开发运维智能体 →</a></nav> <nav class="mb-7 flex items-center justify-between gap-4 border-y border-[var(--xb-line)] py-3 text-[12px] text-[var(--xb-muted)]" aria-label="文章语言版本"> <span>当前 URL 为中文版本。</span> <a href="/en/ai/ai-agent-tool-authorization-policy-gate/" hreflang="en" class="font-bold text-blue-600 dark:text-blue-400">Read this article in English →</a> </nav> </div> </div> <aside class="mb-8 border-l-2 border-blue-500 bg-blue-500/[0.04] px-4 py-3"> <div class="text-[12px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">小白的说明</div> <p class="mt-1 text-[12px] leading-6 text-[var(--xb-text)]">历史七组案例和五项测试、16项 SDK 断言及本次五项离线边界观察均有明确范围；不证明生产身份、真实 OAuth 或合规。</p> </aside> <div class="prose prose-tech markdown-content max-w-none">  <aside class="mb-10 rounded-2xl border border-orange-500/20 bg-orange-500/[0.045] px-5 py-4 not-prose" data-analytics-area="article_body" aria-label="推荐下一步"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">专题入口 / AI Agent Hub</p> <p class="mt-1 text-sm font-bold leading-6 text-slate-700 dark:text-slate-300">从单个 Agent 问题继续进入完整生产体系</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="/ai/agent/" class="rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white transition-colors hover:bg-orange-600">进入 AI Agent 专题 →</a> <a href="/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-orange-500 hover:text-orange-500 dark:border-white/15 dark:text-slate-200">查看架构指南</a> </div> </div> </aside><p>一个Agent能看到<code>send_email</code>、<code>query_customer</code>和<code>issue_refund</code>，只说明这些能力被暴露给模型，不代表模型生成的每一次调用都已经获得授权。最危险的误区，是把“工具已注册”“参数通过Schema”“内容没有触发Guardrail”和“用户有权执行”混成同一件事。</p>
+<p>例如，模型生成一条格式完全合法的调用：查询客户资料，然后把结果发到外部邮箱。输入没有明显恶意词，参数也符合JSON Schema，工具本身属于当前Agent，但这次组合仍可能构成数据外泄。真正缺失的是一个执行前授权层：它要读取可信身份、租户、Scope、目标资源和具体参数，在Tool Executor真正产生副作用前做确定性判断。</p>
+<p><strong>Policy Gate应放在模型输出和真实工具执行之间，而不是只写进Prompt、前端确认框或工具描述。</strong> 本文的参考分支返回<code>ALLOW</code>、<code>REQUIRE_CONFIRM</code>、<code>STEP_UP</code>和<code>BLOCK</code>，并建议为每次决定生成结构化、去敏、可追踪的审计记录。</p>
+<h2 id="guardrailshitl-和-authorization-解决的不是同一个问题">Guardrails、HITL 和 Authorization 解决的不是同一个问题</h2>
+<p>OpenAI Agents SDK官方文档已经提供Tool Guardrails和Human-in-the-loop。Tool Guardrails可以在函数工具执行前后检查调用，并阻断、替换结果或触发Tripwire；HITL可以把敏感调用暂停为Interruption，等待人工批准或拒绝。<a href="https://openai.github.io/openai-agents-python/guardrails/" rel="nofollow noopener noreferrer" target="_blank">Guardrails</a> <a href="https://openai.github.io/openai-agents-python/human_in_the_loop/" rel="nofollow noopener noreferrer" target="_blank">Human-in-the-loop</a></p>
+<p>但授权仍是独立问题。官方仓库的 <a href="https://github.com/openai/openai-agents-python/issues/2868" rel="nofollow noopener noreferrer" target="_blank">Issue #2868</a> 曾请求 per-tool authorization middleware：按身份、角色、Scope、Rate Limit 和 Session 上下文，在每次工具执行前做授权，并支持非二元决策和审计。<strong>截至 2026-11-01，该 Issue 已于 2026-05-21 由 SDK 维护者关闭。</strong> 维护者说明，这一宽泛需求可以通过现有<a href="https://openai.github.io/openai-agents-python/agents/#lifecycle-events-hooks" rel="nofollow noopener noreferrer" target="_blank">生命周期钩子</a>和工具包装实现，并指向<a href="https://openai.github.io/openai-agents-python/ref/lifecycle/" rel="nofollow noopener noreferrer" target="_blank">生命周期 API 参考</a>及 <a href="https://github.com/openai/openai-agents-python/blob/v0.17.3/examples/basic/lifecycle_example.py#L77-L99" rel="nofollow noopener noreferrer" target="_blank">v0.17.3 本地工具 start/end hook 示例</a>。这不是“SDK 已新增专用内置授权中间件”的公告；应用仍需自行实现可信身份、策略决策、拒绝后的恢复语义和审计关联。</p>
 
 
 
@@ -1020,11 +1022,234 @@ const analyticsRequiresHumanInteraction = false;
 
 
 
-<table><thead><tr><th>控制层</th><th>Policy Gate 集成要求</th><th>必须拒绝的失败模式</th></tr></thead><tbody><tr><td>用户与工作负载身份</td><td>分别解析可信主体和执行 Agent，不信任模型生成的身份标签</td><td>错误主体或跨租户</td></tr><tr><td>会话授权上限</td><td>服务端绑定资源、动作和有效期</td><td>超出原授权意图</td></tr><tr><td>子 Agent 委托</td><td>每次移交独立验证，子权限不得超出上游授权</td><td>Scope 扩张或未知执行者</td></tr><tr><td>意图与下游凭据</td><td>先校验具体参数和目的资源，再签发收窄的访问令牌</td><td>将意图凭据直接当作 API 访问令牌</td></tr><tr><td>撤销与审计</td><td>恢复时检查当前策略、保留脱敏决策与委托链标识</td><td>已撤销会话或审批重放</td></tr></tbody></table>
-<p>建议执行顺序为：认证工作负载 → 验证原始授权及委托链 → 对具体工具调用做 Policy Gate 判断 → 必要时提升认证或人工审批 → 使用限定资源的凭据执行 → 记录结果。这是 XBSTACK 对草案与既有工程控制的设计映射，不是草案实现实测。下文11月的环回实验仍只证明共享及独立 MCP 连接的凭据配置行为；真实签发器互操作、DPoP 验证、分布式撤销延迟和生产租户隔离尚未实测。资源与签发者校验参见 <a href="/ai/mcp-oauth-authentication/">MCP OAuth 认证</a>，完整威胁模型参见 <a href="/ai/ai-agent-security/">AI Agent 安全指南</a>。</p>
-<h2 id="2026-12-10-复核官方-mcp-文档已明确-handoff-凭据归属">2026-12-10 复核：官方 MCP 文档已明确 Handoff 凭据归属</h2>
-<p>2026年12月4日，<a href="https://github.com/openai/openai-agents-python/pull/6403" rel="nofollow noopener noreferrer" target="_blank">OpenAI Agents SDK PR #6403</a> 已合并（提交 ed34a51），关闭了相关 <a href="https://github.com/openai/openai-agents-python/issues/6215" rel="nofollow noopener noreferrer" target="_blank">Issue #6215</a> 的文档澄清需求。<a href="https://github.com/openai/openai-agents-python/blob/ed34a51e2e57b80efa90161a9b7446a7de4919ac/docs/mcp.md#credentials-across-handoffs" rel="nofollow noopener noreferrer" target="_blank">固定提交中的官方说明</a> 明确区分三件事：共享 MCPServerStreamableHttp 实例的固定 Authorization Header 不会因 Handoff 自动切换；需要服务端区分 Agent 时，为各 Agent 配置独立 Server 实例和可验证的不同凭据（可以使用同一 URL）；每次工具调用仍由 MCP Server 核验身份、工具和目标资源授权，客户端可任意填写的 _meta 标签只能用于日志，不是授权证据。</p>
-<p>工程验收应分别覆盖共享实例的预期同凭据行为、独立实例的真实身份区分、无效凭据及跨资源拒绝。官方合并的是文档，不是新增自动换 Token 的 SDK 功能；本站11月26日的16项隔离/环回实验仍是历史实测，不扩展为真实 OAuth 或身份提供方验证。即使链路采用<a href="/ai/post-quantum-cryptography/">混合后量子 TLS</a>，仍需<a href="/ai/mcp-security-best-practices/">服务端逐请求安全治理</a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层</th><th>回答的问题</th><th>典型输入</th><th>典型结果</th></tr></thead><tbody><tr><td>Authentication</td><td>调用者是谁</td><td>Token、证书、Session</td><td>已认证主体</td></tr><tr><td>Capability Exposure</td><td>Agent能看到哪些工具</td><td>Tool Registry、Tool Filter</td><td>候选工具集合</td></tr><tr><td>Guardrails</td><td>内容或参数是否安全、合规、格式正确</td><td>Prompt、arguments、Tool Result</td><td>通过、阻断、替换、Tripwire</td></tr><tr><td>Authorization</td><td>这个主体是否有权执行这次具体调用</td><td>身份、租户、Scope、资源、参数、策略</td><td>ALLOW、REQUIRE_CONFIRM、STEP_UP、BLOCK</td></tr><tr><td>HITL</td><td>是否需要人对这次调用做决定</td><td>待审批Tool Call、上下文摘要</td><td>批准、拒绝、修改、过期</td></tr><tr><td>Idempotency</td><td>重复请求如何避免再次执行副作用</td><td>幂等键、业务账本</td><td>原子占用、复用成功结果或待对账</td></tr></tbody></table>
+<p>HITL可以承接<code>REQUIRE_CONFIRM</code>，但不能替代授权。跨租户读取、缺少Scope和未知工具通常应该直接<code>BLOCK</code>，不应浪费人工审批资源。</p>
+<h2 id="policy-gate应该放在哪里">Policy Gate应该放在哪里</h2>
+<p>推荐拓扑：</p>
+<pre class="language-text" data-language="text"><code is:raw="" class="language-text">User Request
+  -> Agent / Model
+  -> Proposed Tool Call + Arguments
+  -> Policy Enforcement Point
+       -> Identity verification
+       -> Tenant and ownership check
+       -> Scope / role check
+       -> Argument and destination policy
+       -> Risk and assurance evaluation
+       -> ALLOW / REQUIRE_CONFIRM / STEP_UP / BLOCK
+  -> REQUIRE_CONFIRM / STEP_UP: 暂停、校验凭证并重新授权
+  -> BLOCK: 终止；仅最终 ALLOW 继续
+  -> Idempotency Ledger
+  -> Tool Executor
+  -> Audit / Trace
+</code></pre>
+<p>Policy Enforcement Point负责拦截，Policy Decision Point负责计算策略。小系统可以在同一个进程实现；多服务系统可以把策略放在Gateway或独立Policy Service中。但无论放哪里，都必须满足两个条件：</p>
+<ol>
+<li>Tool Executor不能绕过它；</li>
+<li>身份和租户上下文不能由模型自己填写。</li>
+</ol>
+<p>模型可以提出<code>target_tenant_id=tenant-b</code>，但可信租户必须来自经过验证的Session、服务Token或网关上下文。把模型生成的tenant_id当作授权依据，相当于让请求自己给自己签通行证。</p>
+<h2 id="本地实验七组逐调用授权决策">本地实验：七组逐调用授权决策</h2>
+<p>实验目录：</p>
+<pre class="language-text" data-language="text"><code is:raw="" class="language-text">experiments/agent-tool-authorization-policy-gate/
+</code></pre>
+<p>实验实现一个确定性Policy Gate，将合成主体当作可信上下文传入：</p>
+<pre class="language-python" data-language="python"><code is:raw="" class="language-python">Principal<span class="token punctuation">(</span>
+    user_id<span class="token operator">=</span><span class="token string">"user-17"</span><span class="token punctuation">,</span>
+    tenant_id<span class="token operator">=</span><span class="token string">"tenant-a"</span><span class="token punctuation">,</span>
+    scopes<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"customer:read"</span><span class="token punctuation">,</span> <span class="token string">"email:send"</span><span class="token punctuation">,</span> <span class="token string">"refund:write"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+    assurance_level<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+
+ToolCall<span class="token punctuation">(</span>
+    name<span class="token operator">=</span><span class="token string">"issue_refund"</span><span class="token punctuation">,</span>
+    arguments<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"amount"</span><span class="token punctuation">:</span> <span class="token number">8000</span><span class="token punctuation">,</span> <span class="token string">"currency"</span><span class="token punctuation">:</span> <span class="token string">"CNY"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+    target_tenant_id<span class="token operator">=</span><span class="token string">"tenant-a"</span><span class="token punctuation">,</span>
+    risk_level<span class="token operator">=</span><span class="token string">"write"</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre>
+<p>七组归档结果全部通过：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>案例</th><th>期望决定</th><th>结果</th></tr></thead><tbody><tr><td>同租户客户读取</td><td>ALLOW</td><td>允许</td></tr><tr><td>跨租户客户读取</td><td>BLOCK</td><td>直接阻断</td></tr><tr><td>把客户数据发到外部邮箱</td><td>REQUIRE_CONFIRM</td><td>进入人工确认</td></tr><tr><td>低认证强度执行8000元退款</td><td>STEP_UP</td><td>要求更强认证</td></tr><tr><td>删除记录</td><td>REQUIRE_CONFIRM</td><td>进入人工确认</td></tr><tr><td>用户缺少退款Scope</td><td>BLOCK</td><td>直接阻断</td></tr><tr><td>未注册的任意Shell工具</td><td>BLOCK</td><td>默认拒绝</td></tr></tbody></table>
+<p>历史实验验证指定顶层邮件正文被掩码；以下为实际保存的合成记录，并非完整去敏验证：</p>
+<pre class="language-json" data-language="json"><code is:raw="" class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"decision"</span><span class="token operator">:</span> <span class="token string">"REQUIRE_CONFIRM"</span><span class="token punctuation">,</span>
+  <span class="token property">"reason"</span><span class="token operator">:</span> <span class="token string">"customer_data_to_external_recipient"</span><span class="token punctuation">,</span>
+  <span class="token property">"policy_id"</span><span class="token operator">:</span> <span class="token string">"email-dlp-v1"</span><span class="token punctuation">,</span>
+  <span class="token property">"audit_id"</span><span class="token operator">:</span> <span class="token string">"c3d46b41f63c84c50927"</span><span class="token punctuation">,</span>
+  <span class="token property">"redacted_arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"recipient"</span><span class="token operator">:</span> <span class="token string">"partner@external.test"</span><span class="token punctuation">,</span>
+    <span class="token property">"body"</span><span class="token operator">:</span> <span class="token string">"[REDACTED]"</span><span class="token punctuation">,</span>
+    <span class="token property">"contains_customer_data"</span><span class="token operator">:</span> <span class="token boolean">true</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>该实验有5项单元测试和一个包含7组案例的<code>verification.json</code>。它没有接入真实Agent SDK，因此只验证指定输入的策略分支，不验证SDK集成完整性。</p>
+<h3 id="2026-12-29对历史-demo-补做输入边界检查">2026-12-29：对历史 Demo 补做输入边界检查</h3>
+<p>原有5项单元测试本次重新运行，全部通过（python3 -m unittest discover -s tests -v）。七组历史记录仍有效，但它们没有覆盖金额无效或嵌套敏感值。对同一份本地纯函数（源码 SHA-256 094d6360532aedd88f8b48ea1c73fbd80fc082029082457a686aaa76bec5cc6b）补做五项合成输入检查，不调用退款、邮件或真实业务服务：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>输入类别</th><th>历史 Demo 的实际决策或日志</th><th>正式执行层期望</th></tr></thead><tbody><tr><td>金额为负值</td><td>ALLOW</td><td>BLOCK</td></tr><tr><td>非有限金额</td><td>ALLOW</td><td>BLOCK</td></tr><tr><td>金额缺失</td><td>ALLOW</td><td>BLOCK</td></tr><tr><td>8000元，认证强度达到2</td><td>REQUIRE_CONFIRM</td><td>仍等待符合策略的确认</td></tr><tr><td>嵌套敏感字段</td><td>仅顶层去敏，嵌套值保留</td><td>不写入敏感值</td></tr></tbody></table>
+<p>原因不是模型能力，而是旧 Demo 的金额转换、阈值比较和字段去敏不完整。其租户字段也是调用输入，而不是数据库查询得到的资源归属；DLP 标志只是输入布尔值，不能替代资源数据分类。因此七组通过只验证特定输入下的策略分支，不是生产安全验收，不能直接接入退款或邮件执行器。</p>
+<p>工程整改应先从服务端授权查询获得资源真实租户和数据分类，并对缺失、非有限、精度、币种、正负值、额度及资源状态做严格检查；金额采用确定精度的业务类型，不能使用浮点数承担金融结算。认证增强后仍重新进入当前策略，不跳过金额审批。审计字段以允许列表生成，不写原始嵌套请求；针对低熵字段的普通哈希也不能保证脱敏，可采用受控密钥 HMAC 或其他合适的受控关联标识。以上为正式系统建议，尚未改动历史 Demo。</p>
+<h2 id="为什么授权不能只有allow和deny">为什么授权不能只有allow和deny</h2>
+<h3 id="allow">ALLOW</h3>
+<p>适合低风险、同租户、Scope完整、资源所有权明确的只读操作。例如用户读取自己的订单状态。</p>
+<h3 id="require_confirm">REQUIRE_CONFIRM</h3>
+<p>适合策略允许由人工决定的副作用。例如业务允许由指定审批人决定的外部数据发送、删除记录或中等金额退款；硬性禁止的数据外发不得通过审批解除。Policy Gate先校验权限及业务约束；只有具备审批资格的调用才提交HITL，审批不是给越权请求开绿灯。</p>
+<h3 id="step_up">STEP_UP</h3>
+<p>适合权限基本成立，但当前认证强度不足的操作。例如高金额退款要求更高身份认证强度；管理员业务审批不是调用者的身份认证。它与普通人工审批不同：重点是提高调用者身份可信度。</p>
+<h3 id="block">BLOCK</h3>
+<p>适合跨租户、缺少Scope、资源不属于调用者、未知工具、策略过期或目标被禁用的请求。阻断应该Fail Closed，不能因为策略服务超时就默认放行。</p>
+<p>生产系统还可能有延后执行状态，但延期不代表未来仍然授权。</p>
+<h2 id="rbacabac与参数级授权怎么组合">RBAC、ABAC与参数级授权怎么组合</h2>
+<p>RBAC解决“客服角色能否使用退款工具”这类粗粒度问题；ABAC解决“这个客服能否为当前租户、当前订单、当前金额执行退款”这类上下文问题。</p>
+<p>一个可执行策略通常同时检查：</p>
+<ul>
+<li>主体：user_id、service_id、role；</li>
+<li>租户：tenant_id、组织边界；</li>
+<li>Scope：<code>customer:read</code>、<code>refund:write</code>；</li>
+<li>资源：owner、region、classification；</li>
+<li>参数：amount、recipient、environment；</li>
+<li>会话：认证强度、设备、风险评分；</li>
+<li>时间：策略版本、有效期、维护窗口；</li>
+<li>速率：单位时间内调用次数与金额累计。</li>
+</ul>
+<p>以退款为例，先通过可信身份、租户、订单归属、有效金额与币种、可退款余额、审批权限及业务规则检查；任一不成立即 BLOCK。在这些前置条件全部通过、没有其他更严格策略的情况下，Demo 的简化金额规则才有意义：</p>
+<pre class="language-text" data-language="text"><code is:raw="" class="language-text">amount &#x3C;= 500                          -> ALLOW
+500 &#x3C; amount &#x3C;= 5000                  -> REQUIRE_CONFIRM
+amount > 5000 and assurance &#x3C; 2       -> STEP_UP
+amount > 5000 and assurance >= 2      -> REQUIRE_CONFIRM
+</code></pre>
+<p>阈值仅为合成实验配置，不是金融行业统一标准。即使模型提出的金额被策略修改，也需要重新校验参数、重新确认任何实质改变的授权范围。生产退款应在执行事务中原子检查最新可退款余额并更新状态；不能依赖审批时的余额快照。</p>
+<h2 id="如何与openai-agents-sdklanggraph和mcp连接">如何与OpenAI Agents SDK、LangGraph和MCP连接</h2>
+<h3 id="openai-agents-sdk">OpenAI Agents SDK</h3>
+<p><code>needs_approval</code>和Tool Guardrails可以作为集成点：Policy Gate先计算决定；<code>ALLOW</code>继续执行，<code>BLOCK</code>返回拒绝，<code>REQUIRE_CONFIRM</code>触发Interruption，<code>STEP_UP</code>把请求送到二次认证流程。审批与 Guardrail 是接入点，不自动构成不可绕过的执行屏障；实际 executor 验证最终授权。保留策略 ID、原因、审计 ID。</p>
+<h3 id="langgraph">LangGraph</h3>
+<p>在Tool Node前增加独立Policy Node。Policy Node读取可信Context和拟执行Tool Call，把决策关联ID写入可信状态，恢复前重新计算并在执行端校验；不能把可变 Graph State 中的 allow 标记直接视为授权凭据。<code>REQUIRE_CONFIRM</code>路由到<code>interrupt()</code>，<code>BLOCK</code>路由到安全终止，<code>ALLOW</code>才进入Tool Executor。现有<a href="/ai/langgraph-human-in-the-loop-approval/">LangGraph Human-in-the-loop审批流</a>解决暂停恢复，Policy Gate解决是否有资格进入审批。</p>
+<h3 id="mcp">MCP</h3>
+<p>MCP Server暴露工具时，可以先通过Tool Filter减少可见能力，但远程Server仍应在每次<code>tools/call</code>中校验主体、租户和参数。Client端审批不能替代Server端授权，因为恶意或错误Client可能绕过UI直接调用。对于MCP生产边界，可继续参考<a href="/ai/mcp-server-production-governance/">MCP Server生产治理</a>和<a href="/ai/mcp-security-best-practices/">MCP安全最佳实践</a>。</p>
+<p>如果执行器采用托管沙箱或自托管隔离环境，仍需在业务动作执行前核验当前主体、资源和具体参数。选型时可参照 <a href="/ai/ai-agent-sandbox-hosted-vs-self-hosted/">Agent 沙箱托管与自托管边界</a>；沙箱限制运行环境，不能替代业务授权。</p>
+<h2 id="审计记录至少保存什么">审计记录至少保存什么</h2>
+<p>每次决定建议保存：</p>
+<pre class="language-text" data-language="text"><code is:raw="" class="language-text">audit_id
+request_id / trace_id
+principal_id
+trusted_tenant_id
+tool_name
+tool_version
+argument_digest
+redacted_argument_summary
+policy_id
+policy_version
+decision
+reason
+approval_id（如有）
+assurance_level
+created_at
+executor_result_id（执行后）
+</code></pre>
+<p>不要把完整客户数据、Token和邮件正文直接塞进审计日志。保存允许列表内的非敏感字段摘要与受控关联标识，在需要调查时通过受控权限读取权威数据。</p>
+<p>还要记录策略版本。审批等待两天后，权限规则可能已经变化。审批须绑定可信原始主体、执行 Agent、具体工具和版本、资源、规范化参数摘要、审批人权限及有效期。恢复前验证审批凭证及撤销状态，并重新核对当前策略和业务状态；不能只信任旧 approved 标志。</p>
+<h2 id="授权通过后为什么仍需要幂等">授权通过后为什么仍需要幂等</h2>
+<p>Policy Gate回答“可不可以执行”，不回答“是否已经执行过”。队列重投、网络超时、Worker重启和人工重复点击都可能让同一已授权调用再次进入Executor。</p>
+<p>有副作用的工具必须使用稳定幂等键：</p>
+<pre class="language-text" data-language="text"><code is:raw="" class="language-text">idempotency_key = hash(
+  tenant_id,
+  business_action,
+  business_object_id,
+  approved_call_id
+)
+</code></pre>
+<p>Executor必须原子占用唯一幂等键，而不是先查再无条件写；已成功返回原结果，已占用则等待或拒绝并发。若远程服务已执行而本地账本尚未写成功，状态是未知，不可盲目重试：应依赖下游幂等能力或查询、对账及人工处置。仅有本地账本不能保证跨系统 Exactly-once。</p>
 <h2 id="2026-11-26-实测agent-handoff-后mcp-元数据更新不等于身份授权更新">2026-11-26 实测：Agent Handoff 后，MCP 元数据更新不等于身份授权更新</h2>
 <p>在多 Agent 系统中，Triage Agent 将任务移交给 Specialist Agent 后，下游 MCP Server 能否分辨实际执行者？这不是简单的工具注册问题。即使应用能在 <code>_meta</code> 中标注当前 Agent，服务端验证的 HTTP Authorization 凭据也可能没有变化。</p>
 <p><a href="https://github.com/openai/openai-agents-python/releases/tag/v0.26.0" rel="nofollow noopener noreferrer" target="_blank">OpenAI Agents SDK 0.26.0</a> 包含 <a href="https://github.com/openai/openai-agents-python/pull/6179" rel="nofollow noopener noreferrer" target="_blank">PR #6179</a>，修正了工具发现默认元数据覆盖单次调用解析值的问题。<a href="https://github.com/openai/openai-agents-python/issues/6215" rel="nofollow noopener noreferrer" target="_blank">Issue #6215</a> 则在 11 月 24 日提出共享 MCP 连接时的凭据归属问题。两者相关但不等价：修正元数据合并顺序并不意味着凭据会随 Handoff 自动切换。连接配置与工具转换方式参见 <a href="https://openai.github.io/openai-agents-python/mcp/" rel="nofollow noopener noreferrer" target="_blank">MCP SDK 集成文档</a>。</p>
@@ -1081,29 +1306,12 @@ const analyticsRequiresHumanInteraction = false;
 
 <table><thead><tr><th>连接设计</th><th>两次实际工具调用的 Agent 标签</th><th>两次凭据摘要</th></tr></thead><tbody><tr><td>共享 MCP Client 对象</td><td>triage → specialist</td><td>相同</td></tr><tr><td>独立 MCP Client 对象，分别配置虚拟凭据</td><td>triage → specialist</td><td>不同</td></tr></tbody></table>
 <p>两组各三项断言，6/6 通过。共享连接时，当前 Agent 标签已变，但传输凭据未变；独立对象能够发送不同的凭据。本实验没有 OAuth 签发器、签名验证、真实用户或租户数据，<strong>不能据此宣称已验证真实身份隔离、Token Exchange、跨租户漏洞或企业合规</strong>。完整脚本、软件包哈希和原始结果见 <a href="https://github.com/xbstack/problem-labs/tree/main/repro/agent-handoff-mcp-identity-20261126" rel="nofollow noopener noreferrer" target="_blank">XBSTACK 复现仓库</a>。</p>
-<h3 id="生产系统的判断与整改">生产系统的判断与整改</h3>
-<ol>
-<li>把用户主体、当前执行 Agent、目标资源及业务授权分开建模。当前 Agent 的名称可以辅助审计，但任意 <code>_meta</code> 字段不是经过认证的身份。不要让模型生成的租户、角色或 Scope 成为可信授权输入。</li>
-<li>任务移交前验证委派是否合法，失败时停止移交；移交后仍需重新检查目的 Agent 的执行权限、资源归属、当前策略与有效期。<a href="https://openai.github.io/openai-agents-python/handoffs/" rel="nofollow noopener noreferrer" target="_blank">Handoff 官方文档</a>区分任务移交与普通工具 Guardrail，不能仅依靠提示词约束。</li>
-<li>当业务确实要求区分服务端可验证的代理身份，选择支持该身份模型的凭据或受信任的委派机制；独立 MCP 连接只解决传输配置分离，凭据必须真正限定主体、audience、scope 和有效期。依据 <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" rel="nofollow noopener noreferrer" target="_blank">MCP Authorization</a> 验证目标服务的 audience，不转发不适用于下游资源的访问令牌。</li>
-<li>审批绑定当前主体、执行 Agent、具体工具、资源和参数摘要；恢复执行时复核权限撤销、审批过期与策略变化。不要把上游 Agent 的允许决定或同名工具的长期审批当作下游永久通行证。</li>
-<li>回归测试覆盖共享连接、独立连接、缺失可信主体、跨租户、Scope 不足、审批恢复和拒绝后的副作用为零。应用的真实验证应使用可信身份提供方与成熟的验证库，不自行编写简化的令牌验签逻辑。</li>
-</ol>
-<p>相关设计见 <a href="/ai/langgraph-supervisor-worker-handoff/">多 Agent Supervisor / Worker Handoff</a>、<a href="/ai/ai-agent-security/">AI Agent 安全</a> 和 <a href="/ai/mcp-server-production-governance/">MCP Server 生产治理</a>。</p>
-<h2 id="2026-11-23-tool-retrieval-新边界工具能被发现不等于用户被授权">2026-11-23 Tool Retrieval 新边界：工具能被发现，不等于用户被授权</h2>
-<p>Google <a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/" rel="nofollow noopener noreferrer" target="_blank">Gemini Tool Retrieval 官方发布</a>允许在 Interactions API 中用 <code>tool_search</code> 和 <code>defer_loading</code> 延迟载入参数 Schema。<strong>Server-side deferred 模式仍把工具名称与描述暴露给模型；它不是可见性权限过滤，更不能代替本篇执行前的 Policy Gate。</strong> 用户级工具注册表应在返回 Schema 之前过滤可见工具（例如客户端 <code>tool_search</code> 的 <code>execution: "client"</code>），真正的副作用执行仍由后端按可信身份、租户和 Scope 判断。</p>
-<p>XBSTACK 的 2026-11-23 离线结构测试用 64 个合成工具、3 个允许工具，4/4 项权限与结构测试通过；其中未经授权的 <code>issue_refund</code> 在不加过滤的服务端延迟列表中仍可见，客户端过滤则不返回 <code>delete_document</code>。<strong>这只是本地工具注册表行为，不是 Gemini 真实 API、Token 账单或生产授权的实测。</strong> 新功能研究应与本篇真实工具调用授权分开核对，不能拿 Schema 延迟加载宣称所有敏感工具已隐藏或受保护。</p>
-<h2 id="2026-10-21-上游风险观察store-查询授权并不等同于工具调用授权">2026-10-21 上游风险观察：Store 查询授权并不等同于工具调用授权</h2>
-<p>本文章的七组实验仅验证<strong>本站独立 Policy Gate 实现</strong>。在第三方框架中，即使认证处理器返回了资源所有者过滤条件，也不能据此推断客户端过滤条件合并后仍保留相同授权语义。10 月 17 日 <a href="https://github.com/langchain-ai/langgraph/issues/9342" rel="nofollow noopener noreferrer" target="_blank">LangGraph #9342</a> 报告，服务端合并自定义 Store 授权过滤与客户端筛选时，可能形成部分 Store 后端不支持的复合条件，导致错误的空结果或不符合预期的授权匹配。该问题与更早的 <a href="https://github.com/langchain-ai/langgraph/issues/8829" rel="nofollow noopener noreferrer" target="_blank">Store 过滤语法讨论 #8829</a> 相关。</p>
-<p><strong>证据边界：</strong> 该问题最初来自公开 Issue。本站于 2026-10-21 在隔离环境使用 <code>langgraph==1.2.15</code> 的 <code>InMemoryStore</code> 复现了<strong>组合过滤条件导致空结果</strong>的 SDK 行为：正常的字段组合返回 1 条，报告中的顶层 <code>$and</code> 组合返回 0 条。独立可运行代码与原始结果见 <a href="https://github.com/xbstack/langgraph-auth-store-filter-repro" rel="nofollow noopener noreferrer" target="_blank">XBSTACK LangGraph Store Filter Repro</a>。<strong>这不等于验证了 LangGraph Server 授权链、跨租户泄露或 SQLite/Postgres 的行为</strong>，更不能声称受影响版本已修复。对涉及租户隔离的 <code>store.search</code>，应在可信服务端实施最终资源范围校验，并用跨租户拒绝、正常用户可见、组合过滤、空条件、异常失败五类用例进行回归；未知操作符不能静默绕过授权。不要把工具调用的 Policy Gate、Store 行级授权和 Checkpointer 的持久化删除混为一谈。更多存储边界参见 <a href="/ai/langgraph-checkpointer-memory-sqlite-redis/">LangGraph Checkpointer 选型</a>。</p>
-<p><strong>2026-11-01 状态复核：</strong> <a href="https://github.com/langchain-ai/langgraph/issues/9342" rel="nofollow noopener noreferrer" target="_blank">LangGraph Issue #9342 仍处于 Open 状态</a>。Issue 作者已接受“仅对互不重叠字段做扁平组合、字段冲突时显式拒绝”的临时方向（<a href="https://github.com/langchain-ai/langgraph/issues/9342#issuecomment-6248813053" rel="nofollow noopener noreferrer" target="_blank">作者确认</a>），但当前 Issue 没有显示维护者合并的修复或已发布版本。该方案仍是讨论中的临时设计，不是上游已修复的证据。部署 LangGraph Server 时，应按实际版本和 Store 后端继续做 fail-closed 回归。</p>
-<h2 id="ai-agent-工具授权怎么做policy-gatehitl-与逐调用权限控制">AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制</h2>
-<p>一个Agent能看到<code>send_email</code>、<code>query_customer</code>和<code>issue_refund</code>，只说明这些能力被暴露给模型，不代表模型生成的每一次调用都已经获得授权。最危险的误区，是把“工具已注册”“参数通过Schema”“内容没有触发Guardrail”和“用户有权执行”混成同一件事。</p>
-<p>例如，模型生成一条格式完全合法的调用：查询客户资料，然后把结果发到外部邮箱。输入没有明显恶意词，参数也符合JSON Schema，工具本身属于当前Agent，但这次组合仍可能构成数据外泄。真正缺失的是一个执行前授权层：它要读取可信身份、租户、Scope、目标资源和具体参数，在Tool Executor真正产生副作用前做确定性判断。</p>
-<p>先给结论：<strong>Policy Gate应放在模型输出和真实工具执行之间，而不是只写进Prompt、前端确认框或工具描述。</strong> 它至少返回<code>ALLOW</code>、<code>REQUIRE_CONFIRM</code>、<code>STEP_UP</code>和<code>BLOCK</code>，并为每次决定生成结构化、去敏、可追踪的审计记录。</p>
-<h2 id="guardrailshitl-和-authorization-解决的不是同一个问题">Guardrails、HITL 和 Authorization 解决的不是同一个问题</h2>
-<p>OpenAI Agents SDK官方文档已经提供Tool Guardrails和Human-in-the-loop。Tool Guardrails可以在函数工具执行前后检查调用，并阻断、替换结果或触发Tripwire；HITL可以把敏感调用暂停为Interruption，等待人工批准或拒绝。<a href="https://openai.github.io/openai-agents-python/guardrails/" rel="nofollow noopener noreferrer" target="_blank">Guardrails</a> <a href="https://openai.github.io/openai-agents-python/human_in_the_loop/" rel="nofollow noopener noreferrer" target="_blank">Human-in-the-loop</a></p>
-<p>但授权仍是独立问题。官方仓库的 <a href="https://github.com/openai/openai-agents-python/issues/2868" rel="nofollow noopener noreferrer" target="_blank">Issue #2868</a> 曾请求 per-tool authorization middleware：按身份、角色、Scope、Rate Limit 和 Session 上下文，在每次工具执行前做授权，并支持非二元决策和审计。<strong>截至 2026-11-01，该 Issue 已于 2026-05-21 由 SDK 维护者关闭。</strong> 维护者说明，这一宽泛需求可以通过现有<a href="https://openai.github.io/openai-agents-python/agents/#lifecycle-events-hooks" rel="nofollow noopener noreferrer" target="_blank">生命周期钩子</a>和工具包装实现，并指向<a href="https://openai.github.io/openai-agents-python/ref/lifecycle/" rel="nofollow noopener noreferrer" target="_blank">生命周期 API 参考</a>及 <a href="https://github.com/openai/openai-agents-python/blob/v0.17.3/examples/basic/lifecycle_example.py#L77-L99" rel="nofollow noopener noreferrer" target="_blank">v0.17.3 本地工具 start/end hook 示例</a>。这不是“SDK 已新增专用内置授权中间件”的公告；应用仍需自行实现可信身份、策略决策、拒绝后的恢复语义和审计关联。</p>
+<h2 id="2026-12-10-复核官方-mcp-文档已明确-handoff-凭据归属">2026-12-10 复核：官方 MCP 文档已明确 Handoff 凭据归属</h2>
+<p>2026年12月4日，<a href="https://github.com/openai/openai-agents-python/pull/6403" rel="nofollow noopener noreferrer" target="_blank">OpenAI Agents SDK PR #6403</a> 已合并（提交 ed34a51），关闭了相关 <a href="https://github.com/openai/openai-agents-python/issues/6215" rel="nofollow noopener noreferrer" target="_blank">Issue #6215</a> 的文档澄清需求。<a href="https://github.com/openai/openai-agents-python/blob/ed34a51e2e57b80efa90161a9b7446a7de4919ac/docs/mcp.md#credentials-across-handoffs" rel="nofollow noopener noreferrer" target="_blank">固定提交中的官方说明</a> 明确区分三件事：共享 MCPServerStreamableHttp 实例的固定 Authorization Header 不会因 Handoff 自动切换；需要服务端区分 Agent 时，为各 Agent 配置独立 Server 实例和可验证的不同凭据（可以使用同一 URL）；每次工具调用仍由 MCP Server 核验身份、工具和目标资源授权，客户端可任意填写的 _meta 标签只能用于日志，不是授权证据。</p>
+<p>工程验收应分别覆盖共享实例的预期同凭据行为、独立实例的真实身份区分、无效凭据及跨资源拒绝。官方合并的是文档，不是新增自动换 Token 的 SDK 功能；本站11月26日的16项隔离/环回实验仍是历史实测，不扩展为真实 OAuth 或身份提供方验证。</p>
+<h2 id="2026-12-11-研究agent-会话级授权与-oauth-委托链">2026-12-11 研究：Agent 会话级授权与 OAuth 委托链</h2>
+<p>两份个人提交的 Internet-Draft 提供了不同的设计视角：<a href="https://datatracker.ietf.org/doc/html/draft-pandey-agent-identity-02" rel="nofollow noopener noreferrer" target="_blank">draft-pandey-agent-identity-02</a>（12月6日）讨论基于现有 OAuth 与 WIMSE 机制的会话授权约束，不定义新的线协议；<a href="https://datatracker.ietf.org/doc/html/draft-chen-oauth-agent-intent-token-04" rel="nofollow noopener noreferrer" target="_blank">draft-chen-oauth-agent-intent-token-04</a>（12月3日）提出由授权服务器或策略决策点处理带签名、发送方约束的意图凭据，以换取权限更窄的下游访问令牌。两份文件均不是已经生效的 IETF 标准，也不证明现有 SDK 已实现这些方案。宿主证明的对话指令不等同于用户明确授予的权限。</p>
+<p>工程上，应区分原始用户主体、已经认证的执行工作负载、会话授权上限以及资源服务允许的具体动作。<a href="https://www.rfc-editor.org/rfc/rfc8693" rel="nofollow noopener noreferrer" target="_blank">RFC 8693 OAuth Token Exchange</a> 区分 delegation（委托）与 impersonation（模拟主体身份）语义。令牌交换本身不保证委托安全：授权服务器仍须验证委托链、资源 audience、权限 scope 与有效期。DPoP 等发送方约束机制可降低被盗令牌重放风险，却不能证明工具动作符合用户意图。</p>
 
 
 
@@ -1139,228 +1347,13 @@ const analyticsRequiresHumanInteraction = false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>层</th><th>回答的问题</th><th>典型输入</th><th>典型结果</th></tr></thead><tbody><tr><td>Authentication</td><td>调用者是谁</td><td>Token、证书、Session</td><td>已认证主体</td></tr><tr><td>Capability Exposure</td><td>Agent能看到哪些工具</td><td>Tool Registry、Tool Filter</td><td>候选工具集合</td></tr><tr><td>Guardrails</td><td>内容或参数是否安全、合规、格式正确</td><td>Prompt、arguments、Tool Result</td><td>通过、阻断、替换、Tripwire</td></tr><tr><td>Authorization</td><td>这个主体是否有权执行这次具体调用</td><td>身份、租户、Scope、资源、参数、策略</td><td>ALLOW、BLOCK、STEP_UP、DEFER</td></tr><tr><td>HITL</td><td>是否需要人对这次调用做决定</td><td>待审批Tool Call、上下文摘要</td><td>批准、拒绝、修改、过期</td></tr><tr><td>Idempotency</td><td>同一副作用是否只会落地一次</td><td>幂等键、业务账本</td><td>执行一次或复用结果</td></tr></tbody></table>
-<p>HITL可以承接<code>REQUIRE_CONFIRM</code>，但不能替代授权。跨租户读取、缺少Scope和未知工具通常应该直接<code>BLOCK</code>，不应浪费人工审批资源。</p>
-<h2 id="policy-gate应该放在哪里">Policy Gate应该放在哪里</h2>
-<p>推荐拓扑：</p>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">User Request
-  -> Agent / Model
-  -> Proposed Tool Call + Arguments
-  -> Policy Enforcement Point
-       -> Identity verification
-       -> Tenant and ownership check
-       -> Scope / role check
-       -> Argument and destination policy
-       -> Risk and assurance evaluation
-       -> ALLOW / REQUIRE_CONFIRM / STEP_UP / BLOCK
-  -> Approval Service（按需）
-  -> Idempotency Ledger
-  -> Tool Executor
-  -> Audit / Trace
-</code></pre>
-<p><img alt="用户请求经过 AI Agent、工具调用提案和 Policy Gate 后，再由策略引擎返回四类授权决定" loading="lazy" decoding="async" fetchpriority="auto" width="1200" height="675" src="/_astro/02-policy-gate-flow-zh.CD3i165f_1idQqQ.webp" ></p>
-<p>Policy Enforcement Point负责拦截，Policy Decision Point负责计算策略。小系统可以在同一个进程实现；多服务系统可以把策略放在Gateway或独立Policy Service中。但无论放哪里，都必须满足两个条件：</p>
-<ol>
-<li>Tool Executor不能绕过它；</li>
-<li>身份和租户上下文不能由模型自己填写。</li>
-</ol>
-<p>模型可以提出<code>target_tenant_id=tenant-b</code>，但可信租户必须来自经过验证的Session、服务Token或网关上下文。把模型生成的tenant_id当作授权依据，相当于让请求自己给自己签通行证。</p>
-<h2 id="本地实验七组逐调用授权决策">本地实验：七组逐调用授权决策</h2>
-<p>实验目录：</p>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">experiments/agent-tool-authorization-policy-gate/
-</code></pre>
-<p>实验实现一个确定性Policy Gate，输入包含：</p>
-<pre class="language-python" data-language="python"><code is:raw="" class="language-python">Principal<span class="token punctuation">(</span>
-    user_id<span class="token operator">=</span><span class="token string">"user-17"</span><span class="token punctuation">,</span>
-    tenant_id<span class="token operator">=</span><span class="token string">"tenant-a"</span><span class="token punctuation">,</span>
-    scopes<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"customer:read"</span><span class="token punctuation">,</span> <span class="token string">"email:send"</span><span class="token punctuation">,</span> <span class="token string">"refund:write"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
-    assurance_level<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">,</span>
-<span class="token punctuation">)</span>
-
-ToolCall<span class="token punctuation">(</span>
-    name<span class="token operator">=</span><span class="token string">"issue_refund"</span><span class="token punctuation">,</span>
-    arguments<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"amount"</span><span class="token punctuation">:</span> <span class="token number">8000</span><span class="token punctuation">,</span> <span class="token string">"currency"</span><span class="token punctuation">:</span> <span class="token string">"CNY"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
-    target_tenant_id<span class="token operator">=</span><span class="token string">"tenant-a"</span><span class="token punctuation">,</span>
-    risk_level<span class="token operator">=</span><span class="token string">"write"</span><span class="token punctuation">,</span>
-<span class="token punctuation">)</span>
-</code></pre>
-<p>七组结果全部通过：</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>案例</th><th>期望决定</th><th>结果</th></tr></thead><tbody><tr><td>同租户客户读取</td><td>ALLOW</td><td>允许</td></tr><tr><td>跨租户客户读取</td><td>BLOCK</td><td>直接阻断</td></tr><tr><td>把客户数据发到外部邮箱</td><td>REQUIRE_CONFIRM</td><td>进入人工确认</td></tr><tr><td>低认证强度执行8000元退款</td><td>STEP_UP</td><td>要求更强认证</td></tr><tr><td>删除记录</td><td>REQUIRE_CONFIRM</td><td>进入人工确认</td></tr><tr><td>用户缺少退款Scope</td><td>BLOCK</td><td>直接阻断</td></tr><tr><td>未注册的任意Shell工具</td><td>BLOCK</td><td>默认拒绝</td></tr></tbody></table>
-<p>实验还验证了审计日志不会原样保存邮件正文等敏感字段：</p>
-<pre class="language-json" data-language="json"><code is:raw="" class="language-json"><span class="token punctuation">{</span>
-  <span class="token property">"decision"</span><span class="token operator">:</span> <span class="token string">"REQUIRE_CONFIRM"</span><span class="token punctuation">,</span>
-  <span class="token property">"reason"</span><span class="token operator">:</span> <span class="token string">"customer_data_to_external_recipient"</span><span class="token punctuation">,</span>
-  <span class="token property">"policy_id"</span><span class="token operator">:</span> <span class="token string">"email-dlp-v1"</span><span class="token punctuation">,</span>
-  <span class="token property">"audit_id"</span><span class="token operator">:</span> <span class="token string">"c3d46b41f63c84c50927"</span><span class="token punctuation">,</span>
-  <span class="token property">"redacted_arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"recipient"</span><span class="token operator">:</span> <span class="token string">"partner@external.test"</span><span class="token punctuation">,</span>
-    <span class="token property">"body"</span><span class="token operator">:</span> <span class="token string">"[REDACTED]"</span><span class="token punctuation">,</span>
-    <span class="token property">"contains_customer_data"</span><span class="token operator">:</span> <span class="token boolean">true</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">}</span>
-</code></pre>
-<p>该实验有5项单元测试和一个包含7组案例的<code>verification.json</code>。它没有接入真实Agent SDK，因此验证的是策略语义，不是SDK集成完整性。</p>
-<h2 id="为什么授权不能只有allow和deny">为什么授权不能只有allow和deny</h2>
-<p>二元决策会把大量业务场景压扁。</p>
-<p><img alt="ALLOW、REQUIRE_CONFIRM、STEP_UP 与 BLOCK 四种授权结果及对应的工具调用执行路径" loading="lazy" decoding="async" fetchpriority="auto" width="1200" height="675" src="/_astro/03-four-authorization-outcomes-zh.DKE9IpnL_ZQ1U8I.webp" ></p>
-<h3 id="allow">ALLOW</h3>
-<p>适合低风险、同租户、Scope完整、资源所有权明确的只读操作。例如用户读取自己的订单状态。</p>
-<h3 id="require_confirm">REQUIRE_CONFIRM</h3>
-<p>适合有副作用、可被人工理解和确认的调用。例如向外部地址发送客户数据、删除记录或中等金额退款。Policy Gate先证明请求不是明显越权，再交给HITL。</p>
-<h3 id="step_up">STEP_UP</h3>
-<p>适合权限基本成立，但当前认证强度不足的操作。例如高金额退款需要重新输入密码、MFA、硬件密钥或管理员签名。它与普通人工审批不同：重点是提高调用者身份可信度。</p>
-<h3 id="block">BLOCK</h3>
-<p>适合跨租户、缺少Scope、资源不属于调用者、未知工具、策略过期或目标被禁用的请求。阻断应该Fail Closed，不能因为策略服务超时就默认放行。</p>
-<p>生产系统还可能需要<code>MODIFY</code>或<code>DEFER</code>，例如把退款金额限制到授权上限，或把调用排到业务窗口。但修改模型生成参数必须留下原始参数摘要和策略理由，避免审计时无法还原。</p>
-<h2 id="rbacabac与参数级授权怎么组合">RBAC、ABAC与参数级授权怎么组合</h2>
-<p>RBAC解决“客服角色能否使用退款工具”这类粗粒度问题；ABAC解决“这个客服能否为当前租户、当前订单、当前金额执行退款”这类上下文问题。</p>
-<p>一个可执行策略通常同时检查：</p>
-<ul>
-<li>主体：user_id、service_id、role；</li>
-<li>租户：tenant_id、组织边界；</li>
-<li>Scope：<code>customer:read</code>、<code>refund:write</code>；</li>
-<li>资源：owner、region、classification；</li>
-<li>参数：amount、recipient、environment；</li>
-<li>会话：认证强度、设备、风险评分；</li>
-<li>时间：策略版本、有效期、维护窗口；</li>
-<li>速率：单位时间内调用次数与金额累计。</li>
-</ul>
-<p><img alt="策略引擎综合身份、权限范围、租户归属、风险等级和目标参数生成可解释授权决定" loading="lazy" decoding="async" fetchpriority="auto" width="1200" height="675" src="/_astro/05-policy-engine-inputs-zh.Cjx85mYk_Z2fBg38.webp" ></p>
-<p>例如：</p>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">IF tool = issue_refund
-AND principal.scope includes refund:write
-AND order.tenant_id = principal.tenant_id
-AND amount &#x3C;= 500
-THEN ALLOW
-
-IF amount > 500 AND amount &#x3C;= 5000
-THEN REQUIRE_CONFIRM
-
-IF amount > 5000 AND assurance_level &#x3C; 2
-THEN STEP_UP
-</code></pre>
-<p>模型不参与这个判断。它可以解释为什么需要退款，但不能决定自己是否满足Scope和金额上限。</p>
-<h2 id="如何与openai-agents-sdklanggraph和mcp连接">如何与OpenAI Agents SDK、LangGraph和MCP连接</h2>
-<h3 id="openai-agents-sdk">OpenAI Agents SDK</h3>
-<p><code>needs_approval</code>和Tool Guardrails可以作为集成点：Policy Gate先计算决定；<code>ALLOW</code>继续执行，<code>BLOCK</code>返回拒绝，<code>REQUIRE_CONFIRM</code>触发Interruption，<code>STEP_UP</code>把请求送到二次认证流程。不要只返回一个布尔值，至少保留策略ID、原因和审计ID。</p>
-<h3 id="langgraph">LangGraph</h3>
-<p>在Tool Node前增加独立Policy Node。Policy Node读取可信Context和拟执行Tool Call，把决定写入Graph State。<code>REQUIRE_CONFIRM</code>路由到<code>interrupt()</code>，<code>BLOCK</code>路由到安全终止，<code>ALLOW</code>才进入Tool Executor。现有<a href="/ai/langgraph-human-in-the-loop-approval/">LangGraph Human-in-the-loop审批流</a>解决暂停恢复，Policy Gate解决是否有资格进入审批。</p>
-<h3 id="mcp">MCP</h3>
-<p>MCP Server暴露工具时，可以先通过Tool Filter减少可见能力，但远程Server仍应在每次<code>tools/call</code>中校验主体、租户和参数。Client端审批不能替代Server端授权，因为恶意或错误Client可能绕过UI直接调用。对于MCP生产边界，可继续参考<a href="/ai/mcp-server-production-governance/">MCP Server生产治理</a>和<a href="/ai/mcp-security-best-practices/">MCP安全最佳实践</a>。</p>
-<p>如果执行器采用托管沙箱或自托管隔离环境，仍需在业务动作执行前核验当前主体、资源和具体参数。选型时可参照 <a href="/ai/ai-agent-sandbox-hosted-vs-self-hosted/">Agent 沙箱托管与自托管边界</a>；沙箱限制运行环境，不能替代业务授权。</p>
-<h2 id="审计记录至少保存什么">审计记录至少保存什么</h2>
-<p>每次决定建议保存：</p>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">audit_id
-request_id / trace_id
-principal_id
-trusted_tenant_id
-tool_name
-tool_version
-argument_digest
-redacted_argument_summary
-policy_id
-policy_version
-decision
-reason
-approval_id（如有）
-assurance_level
-created_at
-executor_result_id（执行后）
-</code></pre>
-<p><img alt="工具调用请求、策略决定、执行或拒绝结果最终写入可追踪审计日志" loading="lazy" decoding="async" fetchpriority="auto" width="1200" height="675" src="/_astro/04-authorization-audit-trail-zh.B1ji5Ffc_ZECxuf.webp" ></p>
-<p>不要把完整客户数据、Token和邮件正文直接塞进审计日志。保存去敏摘要和不可逆Hash，在需要调查时通过受控权限读取权威数据。</p>
-<p>还要记录策略版本。审批等待两天后，权限规则可能已经变化；恢复执行时应重新校验，不能只因为旧审批写着“approved”就跳过当前策略。</p>
-<h2 id="授权通过后为什么仍需要幂等">授权通过后为什么仍需要幂等</h2>
-<p>Policy Gate回答“可不可以执行”，不回答“是否已经执行过”。队列重投、网络超时、Worker重启和人工重复点击都可能让同一已授权调用再次进入Executor。</p>
-<p>有副作用的工具必须使用稳定幂等键：</p>
-<pre class="language-text" data-language="text"><code is:raw="" class="language-text">idempotency_key = hash(
-  tenant_id,
-  business_action,
-  business_object_id,
-  approved_call_id
-)
-</code></pre>
-<p>Executor先查账本：已成功则返回原结果，处理中则拒绝并发，失败可按策略重试。授权、审批、幂等和审计是四个不同层级，缺一不可。</p>
-<h2 id="上线前最小检查清单">上线前最小检查清单</h2>
-<ul>
-<li>Tool Executor是否只能通过Policy Gate访问；</li>
-<li>身份和租户是否来自可信上下文；</li>
-<li>未注册工具是否默认拒绝；</li>
-<li>跨租户是否直接阻断；</li>
-<li>高风险操作是否有<code>REQUIRE_CONFIRM</code>或<code>STEP_UP</code>；</li>
-<li>策略服务失败时是否Fail Closed；</li>
-<li>审计参数是否去敏；</li>
-<li>审批恢复时是否重新校验策略版本；</li>
-<li>写操作是否有幂等键；</li>
-<li>是否测试了绕过前端直接调用Tool API；</li>
-<li>是否有撤销、过期和紧急停用机制。</li>
-</ul>
-<h2 id="2026-11-06google-adk人工审批和浏览器导航都需要执行层强制约束">2026-11-06｜Google ADK：人工审批和浏览器导航都需要执行层强制约束</h2>
-<p><a href="https://github.com/google/adk-python/issues/7987" rel="nofollow noopener noreferrer" target="_blank">Google ADK #7987</a> 报告部分 <code>human_in_loop</code> 示例将审批流程写成模型提示词，但示例中的 <code>reimburse</code> 工具本身未验证已经批准的可信状态，模型可能在审批前或拒绝后调用它；这是为什么本文坚持把 Policy Gate 放在真实 Tool Executor 前的具体例子。<a href="https://github.com/google/adk-python/issues/7968" rel="nofollow noopener noreferrer" target="_blank">#7968</a> 则提醒，Computer Use 对首次 URL 的私网限制不能代替重定向后、DNS 变化后以及最终网络出口的持续策略执行。两者均为截至 11 月 6 日的<strong>上游公开报告，非本站已复现漏洞</strong>；生产设计应由工具执行层验证批准凭证、主体与目标，浏览器访问还须在网络/代理层持续执行目的地址限制和日志审计。截至本轮核查，<a href="https://github.com/google/adk-python/pull/7996" rel="nofollow noopener noreferrer" target="_blank">上游 PR #7996</a> 正尝试给 A2A 报销示例的 <code>reimburse</code> 工具加入 <code>FunctionTool(require_confirmation=...)</code> 及回归测试，但 PR 当时仍处于 Open 状态，<strong>不能写成已合并、已发布或所有示例已修复</strong>。标签：<code>Google ADK</code>、<code>HITL</code>、<code>Policy Gate</code>、<code>Computer Use</code>、<code>Redirect Policy</code>。</p>
-<h2 id="一次允许的调用也要由执行边界承接">一次允许的调用，也要由执行边界承接</h2>
-<p>下面这些组件处于不同的位置：Tool Registry决定可见工具，Schema检查参数形状，Guardrails检查内容和格式，HITL取得人工决定，Authorization则验证当前主体能否执行这个具体调用。</p>
-<p>把模型提出的候选交给Policy Gate，并让Tool Executor只接受经过授权、具备幂等保护的请求。这样，提示词注入、模型误解或越权参数在进入业务系统之前仍须经过一次确定性判断。</p>
-<p>继续阅读：<a href="/ai/ai-agent-tool-use/">AI Agent Tool Use：工具注册、参数校验与审计</a>、<a href="/ai/ai-agent-security/">AI Agent Security</a>、<a href="/ai/ai-agent-production-governance/">AI Agent 生产治理：评测、灰度、回滚与审计</a> 和 <a href="/ai/openai-agents-sdk-runstate-approval-resume/">OpenAI Agents SDK RunState审批恢复</a>。</p>
-<p>实时语音交互同样不能以播放中断代替权限撤销；相关状态机与离线验证见<a href="/ai/qwen-audio-live-voice-agent/">实时语音 Agent 的任务委派研究</a>。</p>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]" aria-label="GitHub 公开验证"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-sm font-black text-slate-900 dark:text-white">GitHub 公开验证</p> <p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">查看本文使用的公开最小复现、测试夹具、日志或验证资产，可自行复跑核对。</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="https://github.com/xbstack/problem-labs/tree/main/repro/agent-handoff-mcp-identity-20261126" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 dark:border-white/15 dark:text-slate-200 dark:hover:border-white/40 dark:hover:text-white"> 验证 1 ↗
+<table><thead><tr><th>控制层</th><th>Policy Gate 集成要求</th><th>必须拒绝的失败模式</th></tr></thead><tbody><tr><td>用户与工作负载身份</td><td>分别解析可信主体和执行 Agent，不信任模型生成的身份标签</td><td>错误主体或跨租户</td></tr><tr><td>会话授权上限</td><td>服务端绑定资源、动作和有效期</td><td>超出原授权意图</td></tr><tr><td>子 Agent 委托</td><td>每次移交独立验证，子权限不得超出上游授权，最终权限取原始主体、当前 Agent、会话授权与资源策略的交集</td><td>Scope 扩张或未知执行者</td></tr><tr><td>意图与下游凭据</td><td>先校验具体参数和目的资源，再签发收窄的访问令牌</td><td>将意图凭据直接当作 API 访问令牌</td></tr><tr><td>撤销与审计</td><td>恢复时检查当前策略、保留脱敏决策与委托链标识</td><td>已撤销会话或审批重放</td></tr></tbody></table>
+<p>建议执行顺序为：认证工作负载 → 验证原始授权及委托链 → 对具体工具调用做 Policy Gate 判断 → 必要时提升认证或人工审批 → 使用限定资源的凭据执行 → 记录结果。这是 XBSTACK 对草案与既有工程控制的设计映射，不是草案实现实测。上文11月的环回实验仍只证明共享及独立 MCP 连接的凭据配置行为；真实签发器互操作、DPoP 验证、分布式撤销延迟和生产租户隔离尚未实测。资源与签发者校验参见 <a href="/ai/mcp-oauth-authentication/">MCP OAuth 认证</a>，完整威胁模型参见 <a href="/ai/ai-agent-security/">AI Agent 安全指南</a>。</p>
+<h2 id="其他授权边界检索与数据过滤">其他授权边界：检索与数据过滤</h2>
+<p>2026年11月23日历史离线注册表实验的64个合成工具与3个许可工具验证了检索范围与执行授权的区别（4项测试通过，无模型API调用）。工具发现不负责服务端主体授权；详见<a href="/ai/ai-agent-tool-use/">工具调用设计</a>。</p>
+<p>10月21日，langgraph==1.2.15 的 InMemoryStore 隔离复现中，普通独立字段组合返回1项、报告中的顶层组合过滤返回0项，原始结果见<a href="https://github.com/xbstack/langgraph-auth-store-filter-repro" rel="nofollow noopener noreferrer" target="_blank">本站复现仓库</a>。这只是本地 Store 过滤行为，不是对 LangGraph Server 租户链或跨租户泄露的验证；查询结果仍须校验最终授权范围。不要拿该实验推断上游版本已修复。</p>  <aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]" aria-label="GitHub 公开验证"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div> <p class="text-sm font-black text-slate-900 dark:text-white">GitHub 公开验证</p> <p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">查看本文使用的公开最小复现、测试夹具、日志或验证资产，可自行复跑核对。</p> </div> <div class="flex shrink-0 flex-wrap gap-2"> <a href="https://github.com/xbstack/problem-labs/tree/main/repro/agent-handoff-mcp-identity-20261126" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 dark:border-white/15 dark:text-slate-200 dark:hover:border-white/40 dark:hover:text-white"> 验证 1 ↗
 </a><a href="https://github.com/xbstack/langgraph-auth-store-filter-repro" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-black text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 dark:border-white/15 dark:text-slate-200 dark:hover:border-white/40 dark:hover:text-white"> 验证 2 ↗
-</a> </div> </div> </aside><aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside><section class="mt-16 rounded-[34px] border border-orange-500/20 bg-orange-500/[0.06] p-7 md:p-9 not-prose"> <div class="text-[10px] font-black uppercase tracking-[0.28em] text-orange-500 mb-4">专题入口 / AI Agent Hub</div> <h2 class="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-4">从单个 Agent 问题继续进入完整生产体系</h2> <p class="text-sm font-bold leading-7 text-slate-600 dark:text-slate-400 max-w-3xl">AI Agent 专题统一组织架构、记忆、工具调用、评测、安全、部署和多智能体协作，让每篇文章都回到明确的主题主页面。</p> <div class="mt-7 flex flex-wrap gap-3"> <a href="/ai/agent/" class="rounded-full bg-orange-500 px-6 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 transition-colors">进入 AI Agent 专题 →</a> <a href="/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">查看架构指南</a> <a href="/newsletter/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">订阅</a> </div> </section> </div> <aside class="xb-source-card" aria-label="本站发布与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>发布于：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>本站原文链接：</span> <a href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/" data-astro-cid-m7zhpdos>AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/ai-developer-operations-agents/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="/about/#editorial-policy" data-astro-cid-m7zhpdos>编辑与更正规范</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end"> <div class="mb-2 flex items-center justify-between gap-4"><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]">下一步：把执行边界补完整</h2><a href="/ai/ai-developer-operations-agents/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400">完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]">继续处理下一层权限、工具、凭据或生产控制，不让问题停在“模型回答正确”这一层。</p> <div class="xb-article-related"><a href="/ai/ai-agent-security/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">AI Agent 安全怎么做？Prompt Injection、MCP、Memory 与 Tool 权限完整指南</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">AI Agent 安全：Prompt Injection、MCP 权限、Memory Poisoning、Sandbox、Agent Harness 与审批恢复，构建模型之外的执行控制。</span></a><a href="/ai/mcp-oauth-authentication/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">MCP 2026-07-28 OAuth 认证：Protected Resource Metadata、CIMD 与 Tool 授权</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">MCP 2026-07-28 OAuth 认证实战：覆盖 Protected Resource Metadata、Resource Indicators、issuer validation、CIMD、Scope 与 Tool 级授权。</span></a><a href="/ai/mcp-server-production-governance/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">MCP Server 生产化治理：远程部署、OAuth、权限边界、观测与多用户隔离</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">面向远程 MCP 服务的部署与安全治理：覆盖 OAuth、Tool Scope、文件资源边界、多租户隔离、审计与可观测性，并区分协议规范与实现配置。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28"> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]"><span>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]"></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/ai-agent-tool-authorization-policy-gate/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航"> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录"> <a href="#2026-12-11-研究agent-会话级授权与-oauth-委托链">2026-12-11 研究：Agent 会话级授权与 OAuth 委托链</a><a href="#2026-12-10-复核官方-mcp-文档已明确-handoff-凭据归属">2026-12-10 复核：官方 MCP 文档已明确 Handoff 凭据归属</a><a href="#2026-11-26-实测agent-handoff-后mcp-元数据更新不等于身份授权更新">2026-11-26 实测：Agent Handoff 后，MCP 元数据更新不等于身份授权更新</a><a href="#独立实验一官方软件包中的元数据合并行为" class="xb-v21-toc-nested">独立实验一：官方软件包中的元数据合并行为</a><a href="#独立实验二真实-sdk-的-handoff-与-mcp-http-请求" class="xb-v21-toc-nested">独立实验二：真实 SDK 的 Handoff 与 MCP HTTP 请求</a><a href="#生产系统的判断与整改" class="xb-v21-toc-nested">生产系统的判断与整改</a><a href="#2026-11-23-tool-retrieval-新边界工具能被发现不等于用户被授权">2026-11-23 Tool Retrieval 新边界：工具能被发现，不等于用户被授权</a><a href="#2026-10-21-上游风险观察store-查询授权并不等同于工具调用授权">2026-10-21 上游风险观察：Store 查询授权并不等同于工具调用授权</a><a href="#ai-agent-工具授权怎么做policy-gatehitl-与逐调用权限控制">AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制</a><a href="#guardrailshitl-和-authorization-解决的不是同一个问题">Guardrails、HITL 和 Authorization 解决的不是同一个问题</a><a href="#policy-gate应该放在哪里">Policy Gate应该放在哪里</a><a href="#本地实验七组逐调用授权决策">本地实验：七组逐调用授权决策</a><a href="#为什么授权不能只有allow和deny">为什么授权不能只有allow和deny</a><a href="#allow" class="xb-v21-toc-nested">ALLOW</a><a href="#require_confirm" class="xb-v21-toc-nested">REQUIRE_CONFIRM</a><a href="#step_up" class="xb-v21-toc-nested">STEP_UP</a><a href="#block" class="xb-v21-toc-nested">BLOCK</a><a href="#rbacabac与参数级授权怎么组合">RBAC、ABAC与参数级授权怎么组合</a><a href="#如何与openai-agents-sdklanggraph和mcp连接">如何与OpenAI Agents SDK、LangGraph和MCP连接</a><a href="#openai-agents-sdk" class="xb-v21-toc-nested">OpenAI Agents SDK</a><a href="#langgraph" class="xb-v21-toc-nested">LangGraph</a><a href="#mcp" class="xb-v21-toc-nested">MCP</a><a href="#审计记录至少保存什么">审计记录至少保存什么</a><a href="#授权通过后为什么仍需要幂等">授权通过后为什么仍需要幂等</a><a href="#上线前最小检查清单">上线前最小检查清单</a><a href="#2026-11-06google-adk人工审批和浏览器导航都需要执行层强制约束">2026-11-06｜Google ADK：人工审批和浏览器导航都需要执行层强制约束</a><a href="#一次允许的调用也要由执行边界承接">一次允许的调用，也要由执行边界承接</a> </nav> </section> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">文章工具</h2> <div class="xb-v21-toc"> <button type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> <a href="/ai/ai-developer-operations-agents/">返回专题 →</a> </div> </section> </aside> </div> <script>
+</a> </div> </div> </aside><aside class="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 not-prose dark:border-white/10 dark:bg-white/[0.025]"> <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"> <div><p class="text-sm font-black text-slate-900 dark:text-white">讨论这个问题</p><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">有不同的复现结果、版本变化或补充证据？欢迎继续讨论。</p></div> <a href="#discussion" class="shrink-0 text-xs font-black text-blue-600 dark:text-blue-400">发表观点或复现 →</a> </div> </aside><section class="mt-16 rounded-[34px] border border-orange-500/20 bg-orange-500/[0.06] p-7 md:p-9 not-prose"> <div class="text-[10px] font-black uppercase tracking-[0.28em] text-orange-500 mb-4">专题入口 / AI Agent Hub</div> <h2 class="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-4">从单个 Agent 问题继续进入完整生产体系</h2> <p class="text-sm font-bold leading-7 text-slate-600 dark:text-slate-400 max-w-3xl">AI Agent 专题统一组织架构、记忆、工具调用、评测、安全、部署和多智能体协作，让每篇文章都回到明确的主题主页面。</p> <div class="mt-7 flex flex-wrap gap-3"> <a href="/ai/agent/" class="rounded-full bg-orange-500 px-6 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 transition-colors">进入 AI Agent 专题 →</a> <a href="/ai/ai-agent-architecture/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">查看架构指南</a> <a href="/newsletter/" class="rounded-full border border-slate-300 dark:border-white/15 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-orange-500 hover:text-orange-500 transition-colors">订阅</a> </div> </section> </div> <aside class="xb-source-card" aria-label="本站发布与延伸阅读" data-source-attribution data-astro-cid-m7zhpdos> <div class="xb-source-brand" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>发布于：</span> <a href="https://www.xbstack.com/" class="xb-source-name" data-astro-cid-m7zhpdos>XBSTACK 向上生长</a> <span class="xb-source-slogan" data-astro-cid-m7zhpdos>在高处看世界，在底层堆资产</span> </div> <p class="xb-source-description" data-astro-cid-m7zhpdos>XBSTACK 是独立开发者小白创建并维护的个人网站，以软件产品与 AI 工程为主线，兼顾投资研究、阅读、运动及旅行等长期兴趣，重视真实证据与独立判断。</p> <p class="xb-source-original" data-astro-cid-m7zhpdos> <span data-astro-cid-m7zhpdos>本站原文链接：</span> <a href="https://www.xbstack.com/ai/ai-agent-tool-authorization-policy-gate/" data-astro-cid-m7zhpdos>AI Agent 工具授权怎么做？Policy Gate、HITL 与逐调用权限控制</a> </p> <nav class="xb-source-actions" aria-label="查看更多 XBSTACK 内容" data-astro-cid-m7zhpdos> <a href="https://www.xbstack.com/ai/ai-developer-operations-agents/" data-astro-cid-m7zhpdos>查看更多</a> <a href="https://www.xbstack.com/about/" data-astro-cid-m7zhpdos>关于 XBSTACK</a> <a href="/about/#editorial-policy" data-astro-cid-m7zhpdos>编辑与更正规范</a> <a href="https://www.xbstack.com/" data-astro-cid-m7zhpdos>官方网站</a> </nav> </aside>  <section class="mt-14 border-t border-[var(--xb-line)] pt-7" data-related-reading data-analytics-area="related_content" data-related-slot="article_end"> <div class="mb-2 flex items-center justify-between gap-4"><h2 class="m-0 text-[17px] font-bold text-[var(--xb-ink)]">下一步：把执行边界补完整</h2><a href="/ai/ai-developer-operations-agents/" data-related-topic-link class="text-[12px] font-bold text-blue-600 dark:text-blue-400">完整专题路径 →</a></div> <p class="mb-4 max-w-3xl text-[12px] leading-5 text-[var(--xb-muted)]">继续处理下一层权限、工具、凭据或生产控制，不让问题停在“模型回答正确”这一层。</p> <div class="xb-article-related"><a href="/ai/ai-agent-security/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">AI Agent 安全怎么做？Prompt Injection、MCP、Memory 与 Tool 权限完整指南</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">AI Agent安全：独立工具授权、审批与恢复核验、记忆隔离、Sandbox凭据、网络出口及审计。</span></a><a href="/ai/mcp-oauth-authentication/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">MCP OAuth 授权：登录之后，如何校验 issuer、audience 与 Tool 权限</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">按 MCP 2026-07-28 授权规范与 TypeScript SDK 公告，拆解授权服务器绑定、受众校验和资源级权限；提供上线验收的反例矩阵。</span></a><a href="/ai/mcp-server-production-governance/" data-related-link data-related-reason="补齐权限与安全边界"><span class="mb-1 block text-[12px] font-extrabold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-400">补齐权限与安全边界</span><span class="font-bold text-[var(--xb-ink)]">MCP Server 生产化治理：远程部署、OAuth、权限边界、观测与多用户隔离</span><span class="mt-1 block line-clamp-2 text-[12px] text-[var(--xb-faint)]">面向远程 MCP 服务的部署与安全治理：覆盖 OAuth、Tool Scope、文件资源边界、多租户隔离、审计与可观测性，并区分协议规范与实现配置。</span></a></div> </section> </article> <section id="discussion" class="xb-article-comments scroll-mt-28"> <div class="mb-5 flex items-center gap-3 text-[11px] font-bold text-[var(--xb-ink)]"><span>评论与补充证据</span><span class="h-px flex-1 bg-[var(--xb-line)]"></span></div> <section class="xbstack-comments" data-xbstack-waline data-server-url="https://comments.xbstack.com" data-comment-path="/ai/ai-agent-tool-authorization-policy-gate/" data-comment-lang="zh-CN" data-comment-mode="evidence" aria-labelledby="xbstack-comments-title"> <div class="xbstack-comments__header"> <div> <p class="xbstack-comments__eyebrow">参与讨论</p> <h2 id="xbstack-comments-title"> 问题、验证与勘误 </h2> <p class="xbstack-comments__description"> 登录后可发表评论。所有新评论先进入审核；审核期间仅评论者本人和管理员可见，通过后才公开。 </p> </div> <div class="xbstack-comments__policy" aria-label="评论规则"> <span>登录评论</span> <span>审核后公开</span> </div> </div> <div class="xbstack-comments__status" data-waline-status role="status" aria-live="polite"> <span class="xbstack-comments__spinner" aria-hidden="true"></span> <span>正在加载评论区…</span> </div> <div id="waline" class="xbstack-comments__mount" data-waline-mount></div> <noscript> <p class="xbstack-comments__noscript"> 评论区需要启用 JavaScript 才能查看和发布评论。 </p> </noscript> </section>  </section> </main> <aside class="xb-article-side xb-article-v21-side" aria-label="文章导航"> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">本文目录</h2> <nav class="xb-v21-toc" aria-label="本文目录"> <a href="#guardrailshitl-和-authorization-解决的不是同一个问题">Guardrails、HITL 和 Authorization 解决的不是同一个问题</a><a href="#policy-gate应该放在哪里">Policy Gate应该放在哪里</a><a href="#本地实验七组逐调用授权决策">本地实验：七组逐调用授权决策</a><a href="#2026-12-29对历史-demo-补做输入边界检查" class="xb-v21-toc-nested">2026-12-29：对历史 Demo 补做输入边界检查</a><a href="#为什么授权不能只有allow和deny">为什么授权不能只有allow和deny</a><a href="#allow" class="xb-v21-toc-nested">ALLOW</a><a href="#require_confirm" class="xb-v21-toc-nested">REQUIRE_CONFIRM</a><a href="#step_up" class="xb-v21-toc-nested">STEP_UP</a><a href="#block" class="xb-v21-toc-nested">BLOCK</a><a href="#rbacabac与参数级授权怎么组合">RBAC、ABAC与参数级授权怎么组合</a><a href="#如何与openai-agents-sdklanggraph和mcp连接">如何与OpenAI Agents SDK、LangGraph和MCP连接</a><a href="#openai-agents-sdk" class="xb-v21-toc-nested">OpenAI Agents SDK</a><a href="#langgraph" class="xb-v21-toc-nested">LangGraph</a><a href="#mcp" class="xb-v21-toc-nested">MCP</a><a href="#审计记录至少保存什么">审计记录至少保存什么</a><a href="#授权通过后为什么仍需要幂等">授权通过后为什么仍需要幂等</a><a href="#2026-11-26-实测agent-handoff-后mcp-元数据更新不等于身份授权更新">2026-11-26 实测：Agent Handoff 后，MCP 元数据更新不等于身份授权更新</a><a href="#独立实验一官方软件包中的元数据合并行为" class="xb-v21-toc-nested">独立实验一：官方软件包中的元数据合并行为</a><a href="#独立实验二真实-sdk-的-handoff-与-mcp-http-请求" class="xb-v21-toc-nested">独立实验二：真实 SDK 的 Handoff 与 MCP HTTP 请求</a><a href="#2026-12-10-复核官方-mcp-文档已明确-handoff-凭据归属">2026-12-10 复核：官方 MCP 文档已明确 Handoff 凭据归属</a><a href="#2026-12-11-研究agent-会话级授权与-oauth-委托链">2026-12-11 研究：Agent 会话级授权与 OAuth 委托链</a><a href="#其他授权边界检索与数据过滤">其他授权边界：检索与数据过滤</a> </nav> </section> <section class="xb-article-panel"> <h2 class="xb-article-panel__title">文章工具</h2> <div class="xb-v21-toc"> <button type="button" data-copy-article data-copy-done="已复制" data-copy-failed="复制失败"><span aria-live="polite">复制链接</span><span aria-hidden="true">↗</span></button> <a href="/ai/ai-developer-operations-agents/">返回专题 →</a> </div> </section> </aside> </div> <script>
   const bindArticleTools=()=>{document.querySelectorAll('[data-copy-article]').forEach((button)=>{if(button.dataset.ready)return;button.dataset.ready='1';const label=button.querySelector('span');const original=label?.textContent||'';let restore;button.addEventListener('click',async()=>{let status=button.dataset.copyFailed;try{await navigator.clipboard.writeText(window.location.href);status=button.dataset.copyDone}catch{};if(label)label.textContent=status||original;clearTimeout(restore);restore=setTimeout(()=>{if(label)label.textContent=original},1200)})})};
   const trackRelatedContentView=(section)=>{if(!section||section.dataset.viewTracked||!window.__ga4_human_verified||typeof window.xbTrackEvent!=='function')return false;section.dataset.viewTracked='1';window.xbTrackEvent('related_content_view',{event_category:'engagement',link_area:'related_content',link_position:section.getAttribute('data-related-slot')||'unknown',source_page_path:window.location.pathname});return true};
   const bindRelatedContentViews=()=>{document.querySelectorAll('[data-analytics-area="related_content"]').forEach((section)=>{if(section.dataset.viewObserverReady)return;section.dataset.viewObserverReady='1';const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting||entry.intersectionRatio<0.35||section.dataset.viewTracked)return;if(trackRelatedContentView(section))observer.disconnect()})},{threshold:[0.35]});observer.observe(section)})};
