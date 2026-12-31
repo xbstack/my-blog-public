@@ -985,7 +985,7 @@ const analyticsRequiresHumanInteraction = false;
 <p>XBSTACK 独立技术研究。本文区分发布方评测、固定配置核验、合成文本编码与策略测试；未运行VisionPsy2权重。</p>
 </blockquote>
 <p>2026 年 12 月 3 日，Tether AI Research（QVAC）发布 VisionPsy2 两个不到十亿参数的视觉语言模型。对本地 AI 应用开发者而言，真正值得关注的不是它们在榜单上超过了多少大模型，而是是否能在有限内存中读懂文档、比较图片、输出可信答案，并把这些能力加入现有系统而不破坏隐私、索引和稳定性。</p>
-<p>结论先说：490M 面向极限资源和拉丁文字为主的场景；850M 更值得作为多语言文档理解候选。两者均不是向量检索模型，不能替代 EmbeddingGemma 2。官方在较新的手机上的表现不能证明 iPhone 13 可稳定运行。对真实 App，必须把识别正确性、内存峰值和证据回跳同时纳入选型。</p>
+<p>490M 面向极限资源和拉丁文字为主的场景；850M 更值得作为多语言文档理解候选。两者均不是向量检索模型，不能替代 EmbeddingGemma 2。官方在较新的手机上的表现不能证明 iPhone 13 可稳定运行。对真实 App，必须把识别正确性、内存峰值和证据回跳同时纳入选型。</p>
 <h2 id="1-发布背景与核心结论">1. 发布背景与核心结论</h2>
 <p>本文属于<a href="/ai/local-ai/">端侧 AI 与本地模型专题</a>。QVAC 12月3日发布的 VisionPsy2 让一个原本难以取舍的问题更具体：在内存受限的手机上，中文文档理解是否值得付出更大的模型体积？490M 与 850M 不只是参数量不同，其词表、网络宽度及层数也不同。选择模型之前须先选择任务。</p>
 <p>本文有三类证据：发布方的评估、固定版本配置和本站已执行的合成测试。未加载模型权重，也未在 iPhone 13 进行实际推理，因而不能将发布方成绩称为本站实测。</p>
@@ -1541,8 +1541,10 @@ const analyticsRequiresHumanInteraction = false;
 
 
 <table><thead><tr><th>实验覆盖</th><th>实际结果</th></tr></thead><tbody><tr><td>正确字段、金额、原始引用</td><td>正确候选接受；错误金额、币种、页码、旧版本及伪造引用拒绝</td></tr><tr><td>缺失与异常数字</td><td>空值进入复核；NaN拒绝</td></tr><tr><td>资料权限</td><td>未授权资料拒绝；正确版本可返回，过期/删除版本不返回</td></tr><tr><td>推理路由</td><td>本地就绪优先本地；未同意云端、错误目的地、无选中证据均不回退</td></tr><tr><td>工具调用</td><td>文档内部上传指令不构成用户授权；未经批准工具拒绝</td></tr></tbody></table>
-<p>实验中的核心路由逻辑如下，是本文测试过的合成参考实现片段，而不是生产客户端代码：</p>
+<p>12月31日再次检查历史路由代码，发现 Python 的真值判断会将字符串 <code>"false"</code> 当成真；旧函数在云端同意字段为该字符串时错误地选择云端，在本地就绪字段为该字符串时错误地选择本地。以下修订使四项输入必须为真实布尔值，8项合成对照全部通过，包含本地、合法云端、明确拒绝及异常类型。<code>selected_evidence</code> 在此只代表可信上游已经逐项校验当前证据范围的布尔结果，不接收原始文件清单；真实目的地、授权时效与文件内容仍需执行层核验。未发出网络请求。</p>
 <pre class="language-python" data-language="python"><code is:raw="" class="language-python"><span class="token keyword">def</span> <span class="token function">route</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">,</span> local_ready<span class="token punctuation">,</span> cloud_consent<span class="token punctuation">,</span> allowed_dest<span class="token punctuation">,</span> selected_evidence<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> <span class="token builtin">any</span><span class="token punctuation">(</span><span class="token builtin">type</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token builtin">bool</span> <span class="token keyword">for</span> x <span class="token keyword">in</span> <span class="token punctuation">(</span>local_ready<span class="token punctuation">,</span> cloud_consent<span class="token punctuation">,</span> allowed_dest<span class="token punctuation">,</span> selected_evidence<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> <span class="token string">"LOCAL_UNAVAILABLE"</span>
     <span class="token keyword">if</span> local_ready<span class="token punctuation">:</span>
         <span class="token keyword">return</span> <span class="token string">"LOCAL"</span>
     <span class="token keyword">if</span> cloud_consent <span class="token keyword">and</span> allowed_dest <span class="token keyword">and</span> selected_evidence<span class="token punctuation">:</span>

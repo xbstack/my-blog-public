@@ -1010,6 +1010,8 @@ const analyticsRequiresHumanInteraction = false;
   <span class="token key atrule">n8n-redis</span><span class="token punctuation">:</span>
     <span class="token key atrule">image</span><span class="token punctuation">:</span> redis<span class="token punctuation">:</span>7<span class="token punctuation">-</span>alpine
     <span class="token key atrule">command</span><span class="token punctuation">:</span> redis<span class="token punctuation">-</span>server <span class="token punctuation">-</span><span class="token punctuation">-</span>appendonly yes
+    <span class="token key atrule">volumes</span><span class="token punctuation">:</span>
+      <span class="token punctuation">-</span> redisdata<span class="token punctuation">:</span>/data
 
   <span class="token key atrule">n8n-main</span><span class="token punctuation">:</span>
     <span class="token key atrule">image</span><span class="token punctuation">:</span> docker.n8n.io/n8nio/n8n<span class="token punctuation">:</span>$<span class="token punctuation">{</span>N8N_VERSION<span class="token punctuation">:</span><span class="token punctuation">?</span>pin<span class="token punctuation">-</span>tested<span class="token punctuation">-</span>version<span class="token punctuation">}</span>
@@ -1047,6 +1049,7 @@ const analyticsRequiresHumanInteraction = false;
 
 <span class="token key atrule">volumes</span><span class="token punctuation">:</span>
   <span class="token key atrule">pgdata</span><span class="token punctuation">:</span>
+  <span class="token key atrule">redisdata</span><span class="token punctuation">:</span>
 </code></pre>
 <p>以上示例必须通过 <code>docker compose config</code> 校验，并在隔离环境验证数据库连接、凭据解密、Worker 执行、Webhook 响应及备份恢复。相关官方文档：<a href="https://docs.n8n.io/hosting/scaling/queue-mode/" rel="nofollow noopener noreferrer" target="_blank">Queue Mode</a>、<a href="https://docs.n8n.io/hosting/configuration/configuration-examples/encryption-key/" rel="nofollow noopener noreferrer" target="_blank">加密密钥配置</a>。实际密钥只应通过私有环境配置提供，不得写入公开仓库。</p>
 <h2 id="postgres不要长期依赖-sqlite">Postgres：不要长期依赖 SQLite</h2>
@@ -1120,7 +1123,7 @@ db<span class="token punctuation">.</span>execute<span class="token punctuation"
 <p>队列恢复、缓存错误和 MCP Client 生命周期是三种不同问题，不能用「增加 Worker」统一处理。官方 <a href="https://github.com/n8n-io/n8n/releases/tag/n8n%402.44.5" rel="nofollow noopener noreferrer" target="_blank">2.44.5（10月21日）</a> 的 <a href="https://github.com/n8n-io/n8n/pull/41404" rel="nofollow noopener noreferrer" target="_blank">#41404</a> 修复关闭恢复时的 Job 结果关联；<a href="https://github.com/n8n-io/n8n/releases/tag/n8n%402.44.6" rel="nofollow noopener noreferrer" target="_blank">2.44.6（10月22日）</a> 的 <a href="https://github.com/n8n-io/n8n/pull/41667" rel="nofollow noopener noreferrer" target="_blank">#41667</a> 是 Postgres Node 类型处理问题，不是第二次队列恢复修复。对于 <a href="https://github.com/n8n-io/n8n/issues/40822" rel="nofollow noopener noreferrer" target="_blank">#40822</a> 的 MCP 会话泄漏，<a href="https://github.com/n8n-io/n8n/pull/41128" rel="nofollow noopener noreferrer" target="_blank">#41128</a> 已于10月15日合入：结束工作流 Agent 执行时关闭客户端。对于 <a href="https://github.com/n8n-io/n8n/issues/40806" rel="nofollow noopener noreferrer" target="_blank">#40806</a> 的空 HSET，<a href="https://github.com/n8n-io/n8n/pull/40937" rel="nofollow noopener noreferrer" target="_blank">#40937</a> 已于10月20日合入，跳过空缓存写入。应按实际发布版本确认修复，不将整个集群未压测的表现归功于单项 PR。</p>
 <p>容量判断可先从可复算的上限入手。假设两个 Worker 各5个执行槽，每个流程平均占用30秒，则理想稳定完成率约为10/30×60=20次/分钟。若每分钟到达25次，且耗时与槽位稳定，积压约5次/分钟。再假设每次工作流发起3次模型请求，而服务商只允许45次请求/分钟，则模型侧上限是15次工作流/分钟，此时加 Worker 也不能达到20次。此为明确假设的容量估算，不是 n8n 集群实测；要采集执行ID、入队与领取时间、任务耗时、数据库连接池、供应商请求量及错误后再选拓扑。第三方 API 速率限制需要独立控制，Worker并发不是请求节流器。</p>
 <p>如果业务已完成而执行状态仍显示 Running，请先查成功执行保存策略及数据库记录，再参考 <a href="/ai/n8n-zombie-execution-save-none/">Regular Mode Zombie A/B 复现</a>；它不是 Queue Mode 的实测证据。</p>
-<p>分布式二进制存储要按版本确认：共享数据库、受支持的对象存储或明确共享挂载；不同主机各自的本地目录不能充当共享目录。Redis 持久化不等于业务数据库备份。</p>
+<p>分布式二进制存储按部署版本确认；12月31日查阅的<a href="https://docs.n8n.io/hosting/scaling/queue-mode/" rel="nofollow noopener noreferrer" target="_blank">队列模式指南</a>说明默认使用数据库、其他模式需所有处理节点共同可读。特别注意滚动升级中的大响应：厂商文档明确，低于2.34.0的 main/webhook 实例接收新 Worker 的外置响应体时，可能把原HTTP状态改为200且不清理响应体。因此先升级所有接收端，再开启 Worker 的 <code>N8N_WEBHOOK_RESPONSE_RELAY_OFFLOAD_ENABLED</code>；验收至少包含错误响应状态保留及响应对象清理，不是只验证正文能下载。这是厂商记录的兼容限制，非本站复现。Compose明确声明Redis数据卷，避免重建容器时误用新的临时目录；AOF仍不能取代业务数据库备份及外部对账。</p>
 <h2 id="排错时先保留证据">排错时先保留证据</h2>
 <ul>
 <li>404：验证正确 HTTP 方法、生产工作流是否激活、外部域名和路径是否路由至正确实例；DNS 失败通常还未建立 HTTP 请求。</li>

@@ -1192,17 +1192,7 @@ Registered runner "JS Task Runner"
 <p>If <code>OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS=false</code>, the main instance can execute manual runs itself, so the main instance also needs an appropriate sidecar.</p>
 <h3 id="6-check-capacity-before-assuming-the-runner-crashed">6. Check capacity before assuming the runner crashed</h3>
 <p>The December 29 documentation lists <code>N8N_RUNNERS_MAX_CONCURRENCY</code> defaults separately: JavaScript 10, Python 5. Verify installed-version defaults and overrides. If all runner slots are busy with long tasks, a new request can sit at the broker until its request timeout expires and produce the same high-level message.</p>
-<p>So the same error can reflect:</p>
-<ul>
-<li>runner container not started;</li>
-<li>runner started but never registered;</li>
-<li>auth/network prevents broker connection;</li>
-<li>no matching JavaScript/Python runner type;</li>
-<li>runner capacity is exhausted;</li>
-<li>one worker lacks a sidecar;</li>
-<li>a runner process repeatedly crashes during startup.</li>
-</ul>
-<p>The message tells you <strong>the task was not accepted in time</strong>. It does not, by itself, tell you why.</p>
+<p>The timeout establishes that the wait window expired. Once registration, runner type and worker placement are confirmed, examine actual capacity and queue time.</p>
 <h2 id="why-changing-60-seconds-to-300-seconds-is-not-the-first-fix">Why changing 60 seconds to 300 seconds is not the first fix</h2>
 <p>n8n’s own error text points to:</p>
 <pre class="language-text" data-language="text"><code is:raw="" class="language-text">N8N_RUNNERS_TASK_REQUEST_TIMEOUT

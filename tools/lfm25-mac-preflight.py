@@ -2,6 +2,7 @@
 """Read-only Mac local model memory preflight. Estimates are NOT runtime guarantees."""
 import argparse
 import json
+import math
 import platform
 import subprocess
 from pathlib import Path
@@ -11,6 +12,8 @@ MODEL_GIB = {"mlx-4bit": 13.6 * 1e9 / 1024**3,
              "mlx-8bit": 25.5 * 1e9 / 1024**3}
 
 def report(memory_gib, artifact_gib, reserve_gib):
+    if not all(math.isfinite(v) for v in (memory_gib, artifact_gib, reserve_gib)):
+        raise ValueError("Expected finite capacity values")
     if memory_gib <= 0 or artifact_gib <= 0 or reserve_gib < 0:
         raise ValueError("Expected positive memory and model sizes, nonnegative reserve")
     residual = memory_gib - artifact_gib - reserve_gib
@@ -40,6 +43,6 @@ def main():
                     artifact, args.reserve_gib)
     result["variant"] = args.variant
     result["device_detected"] = args.memory_gib is None
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 if __name__ == "__main__":
     main()

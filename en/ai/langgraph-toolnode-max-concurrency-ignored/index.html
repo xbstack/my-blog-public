@@ -1299,7 +1299,7 @@ asyncio<span class="token punctuation">.</span>run<span class="token punctuation
 <h3 id="locking-the-outer-ainvoke-call">Locking the outer <code>ainvoke()</code> call</h3>
 <p>An outer lock can limit how many whole graph runs overlap. It does not limit four tool calls inside one graph run, which is the behavior reproduced here.</p>
 <h3 id="converting-all-tools-to-sync">Converting all tools to sync</h3>
-<p>The sync path respected the limit in this version, but forcing network I/O into sync execution can block workers and reduce useful throughput. It is a diagnostic control, not a default production design.</p>
+<p>The November 25 matrix measured peak four even for synchronous functions under <code>ainvoke()</code>. Only synchronous <code>invoke()</code> produced 1/2/4. Changing the function signature is not a fix, and sacrificing asynchronous network I/O is not justified by this experiment.</p>
 <h3 id="relying-on-output-ordering">Relying on output ordering</h3>
 <p><code>asyncio.gather()</code> returns results in input order, but ordered output does not mean ordered execution. Every tool can start together while its final result is placed back into the original slot. Side-effect safety depends on the overlap, not only the returned list.</p>
 <h3 id="looking-only-at-average-duration">Looking only at average duration</h3>

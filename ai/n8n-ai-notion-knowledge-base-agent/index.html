@@ -1041,10 +1041,10 @@ const analyticsRequiresHumanInteraction = false;
 
 
 
-<table><thead><tr><th>合成输入</th><th>处理结果</th></tr></thead><tbody><tr><td>同时命中有权与无权页面</td><td>仅保留有权片段</td></tr><tr><td>缓存页面版本已撤销</td><td>无证据</td></tr><tr><td>正文仅空格或只有标题</td><td>无证据</td></tr><tr><td>成功但空结果</td><td>无证据</td></tr><tr><td>403 / 429 / 超时</td><td>服务或权限失败，不当作未命中</td></tr><tr><td>非列表返回</td><td>无效结果</td></tr></tbody></table>
+<table><thead><tr><th>合成输入</th><th>处理结果</th></tr></thead><tbody><tr><td>同时命中有权与无权页面</td><td>仅保留有权片段</td></tr><tr><td>缓存页面版本已撤销</td><td>无证据</td></tr><tr><td>正文仅空格，或上游尚未提取正文块</td><td>无证据</td></tr><tr><td>成功但空结果</td><td>无证据</td></tr><tr><td>403 / 429 / 超时</td><td>服务或权限失败，不当作未命中</td></tr><tr><td>非列表返回</td><td>无效结果</td></tr></tbody></table>
 <p>以上六类检查在本地纯 Python 上验证，未调用 Notion 或 n8n，也未验证真实用户 ACL、索引更新或模型回答质量。实际服务还需绑定查询时授权快照、避免授权撤销后的竞态，并在引用回跳时再次检查权限。查询上限、文本大小、模型输入 Token 预算应独立限制；即使只保留五轮记忆，单轮仍可很大。</p>
 <h2 id="n8n-中怎样落实失败路由">n8n 中怎样落实失败路由</h2>
-<p>用 Chat Trigger 接收请求，先通过可信服务核验登录身份，调用正文索引；根据返回的状态和已验证片段数 用 Switch 控制是否生成带页/块引用的答案。只有授权后的正文证据进入生成节点。未找到证据就说明缺少资料或请求澄清；错误分支单独记录，不能把失败解释成答案不存在。模型提示可要求引用，但引用标识仍需在服务端匹配证据集。</p>
+<p>Chat Trigger 收到请求并完成可信身份验证后，查询正文索引。这里的 Switch 应根据 <code>select_evidence</code> 的状态分流：<code>answer_from_evidence</code> 才进入生成，<code>no_evidence</code> 提示没有可用资料或要求澄清，<code>service_or_access_failure</code> 则进入故障或权限处理。特别是接口超时不能伪装成无结果。模型生成的引用标识必须与实际授权片段匹配；若标题被错误填进 text 字段，这段函数并不能识别，仍需上游保证正文块的来源。</p>
 <p>Notion 集成凭据放在 n8n Credentials，仅授予需要的页面与读权限。官方<a href="https://developers.notion.com/reference/status-codes" rel="nofollow noopener noreferrer" target="_blank">状态码</a>区分：401 令牌无效；403 可能权限不足或资源限制；404 也可能页面没有与连接共享。429 与 529 应参照 <a href="https://developers.notion.com/reference/request-limits" rel="nofollow noopener noreferrer" target="_blank">请求限制</a>及 Retry-After；2026-12-29 官方说明普通套餐每连接每分钟180请求，Business/Enterprise 600，另有工作区共享额度与端点限制。若返回明确的 API 访问限制，不要依靠不断重试。将每个连接与共享工作区预算纳入同步调度。</p>
 <p>公网搜索不是 Notion 空结果的自动替代方案。用户明确选择后，另行审核并最小化拟发送内容，避免查询携带内部资料，且必须标注外部来源。不把内部上下文、凭据或用户原问题自动交给其他服务。</p>
 <h2 id="评估成本与部署边界">评估成本与部署边界</h2>

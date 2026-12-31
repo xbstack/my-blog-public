@@ -1053,7 +1053,7 @@ const analyticsRequiresHumanInteraction = false;
 
 <table><thead><tr><th align="right">零起始帧号</th><th align="right">实测 PTS（ms）</th><th align="right">假设10FPS按帧号换算（ms）</th></tr></thead><tbody><tr><td align="right">0</td><td align="right">0</td><td align="right">0</td></tr><tr><td align="right">1</td><td align="right">100</td><td align="right">100</td></tr><tr><td align="right">2</td><td align="right">400</td><td align="right">200</td></tr><tr><td align="right">3</td><td align="right">900</td><td align="right">300</td></tr></tbody></table>
 <p>在查询区间[350,750)毫秒内，真实 PTS 选择到第2帧；按固定10FPS换算则没有匹配帧。七项断言全部通过，包括四帧计数、像素一致、非等间距 PTS、两处时间错配及两种区间选择。这不是 Clipstral 的语义检索实测，也不能推出所有容器、编码器及VFR视频已经支持。</p>
-<p>工程实现应让视频解码器提供展示时间戳和时基，分段器基于统一时间轴生成半开区间，抽帧记录实际 PTS，而不是只保存采样序号。在原件被编辑或替换时，应比较内容摘要与媒体版本；无法确认时间映射时不得展示伪精确的跳转时间。对媒体回跳功能，测试应同时检查检索候选、实际播放位置、原件版本和时间误差。</p>
+<p>工程实现应让视频解码器提供展示时间戳和时基，分段器基于统一时间轴生成半开区间，抽帧记录实际 PTS，而不是只保存采样序号。另一个容易混淆的条件是「帧起点落入区间」与「帧在区间内显示」。按本例四个PTS，区间[450,500)没有任何帧起点；若假设第2帧持续显示至下一PTS的900毫秒，则与该区间相交的是第2帧。本次以整数区间相交算法复核这两个结果，未测试播放器显示策略；真实素材仍需考虑帧时长、断点及容器编辑时间轴，不能一律以相邻PTS补齐。在原件被编辑或替换时，应比较内容摘要与媒体版本；无法确认时间映射时不得展示伪精确的跳转时间。对媒体回跳功能，测试应同时检查检索候选、实际播放位置、原件版本和时间误差。</p>
 <p>脚本 <code>2026-12-03-clipstral-v6-vfr-probe.py</code> 与对应结果 JSON 已保存在本地研究目录，未使用个人照片、外部视频或任何模型权重。</p>
 <h2 id="3-clipstral-的向量表示与时空编码">3. Clipstral 的向量表示与时空编码</h2>
 <h3 id="clipstral-的双编码器如何工作">Clipstral 的双编码器如何工作</h3>
@@ -1347,7 +1347,7 @@ const analyticsRequiresHumanInteraction = false;
 
 <table><thead><tr><th>条目数</th><th align="right">FP32 (4B)</th><th align="right">FP16 (2B)</th></tr></thead><tbody><tr><td>10,000</td><td align="right">40.96 MB</td><td align="right">20.48 MB</td></tr><tr><td>100,000</td><td align="right">409.6 MB</td><td align="right">204.8 MB</td></tr><tr><td>1,000,000</td><td align="right">4.096 GB</td><td align="right">2.048 GB</td></tr></tbody></table>
 <p>以上十进制单位的算术不包含 ANN 图结构、数据库页、ID、ACL、日志、缩略图、原件及备份。</p>
-<p>对一小时视频使用30秒窗口、15秒步长，完整窗口数 floor((3600-30)/15)+1=239。假设1000个一小时视频，每条一个1024维FP32向量，仅视觉向量约978.944 MB；如果每段另存字幕/文本向量，需要独立计算。窗口长度、重叠率与召回定位精度必须平衡。不能根据模型体积直接推断索引大小或电池消耗。完整窗口公式还可能留下尾段：短视频保留短段，否则最后一个窗口对齐媒体末尾并去重，避免遗漏。</p>
+<p>对一小时视频使用30秒窗口、15秒步长，完整窗口数 floor((3600-30)/15)+1=239。假设1000个一小时视频，每个窗口保存一个1024维FP32向量，仅视觉向量约978.944 MB；如果每段另存字幕/文本向量，需要独立计算。窗口长度、重叠率与召回定位精度必须平衡。不能根据模型体积直接推断索引大小或电池消耗。完整窗口公式还可能留下尾段：短视频保留短段，否则最后一个窗口对齐媒体末尾并去重，避免遗漏。</p>
 <h3 id="模型升级为什么不能直接混用旧向量">模型升级为什么不能直接混用旧向量</h3>
 <p><img alt="从原始资料重新编码、影子索引验收、活动代际切换和回滚示意" loading="lazy" decoding="async" fetchpriority="auto" width="1440" height="1080" src="/_astro/06-index-migration.CIlSe449_Z1mVgds.webp" ></p>
 <p><em>XBSTACK 建议的独立索引代际架构，不是已经通过生产并发或模型迁移验收的实现。</em></p>

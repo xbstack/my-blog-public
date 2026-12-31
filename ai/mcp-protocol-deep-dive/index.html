@@ -1014,7 +1014,7 @@ const analyticsRequiresHumanInteraction = false;
 <table><thead><tr><th>同一张有效 PNG 的读取路径</th><th align="right">源字节</th><th align="right">客户端还原后</th><th>内容类型</th><th>SHA-256 是否相同</th></tr></thead><tbody><tr><td><code>BinaryResource</code>（对照）</td><td align="right">69</td><td align="right">69</td><td><code>BlobResourceContents</code></td><td>是</td></tr><tr><td><code>HttpResource</code>（响应声明 <code>image/png</code>）</td><td align="right">69</td><td align="right"><strong>95</strong></td><td><code>TextResourceContents</code></td><td><strong>否</strong></td></tr></tbody></table>
 <p>原始图片的 PNG Chunk CRC 校验通过；HTTP 端返回的原始正文仍是 69 字节，但 SDK 的 HTTP Resource 转为文本时发生不可逆替换，重新按 UTF-8 编码后变为 95 字节。<strong>这说明「HTTP 200、<code>image/png</code>、MCP 请求成功」不等于图片内容完整。</strong> 同轮另有 6 项本地传输控制测试通过，但那些控制测试不应冒充真实 SDK 的 JSON 分支验证。</p>
 <p>工程上建议增加三处门禁：（1）图像和其他二进制内容必须保留为 bytes/blob，不做容错文本解码；（2）同时检查响应 <code>Content-Type</code>、接收内容类型、字节长度与 SHA-256；（3）修复时<strong>单独回归 <code>application/json</code> 和 Unicode 文本仍走 TextResourceContents</strong>，避免粗暴改成「全部返回 bytes」破坏已有 JSON 客户端。生产中遇到这个版本的问题，可先将可控的二进制资源改走 <code>BinaryResource</code> 等字节保真的实现并测试；**12月29日复核：**历史独立结果也公开在Issue讨论，原记录披露使用AI辅助组装与执行。Issue #3843已于12月14日由<a href="https://github.com/modelcontextprotocol/python-sdk/pull/4105" rel="nofollow noopener noreferrer" target="_blank">PR #4105</a>完成关闭，并合入main。该PR仅在声明为非文本的资源严格解码失败时改走字节路径；若二进制内容恰好能按声明字符集解码，仍可能返回文本。上游报告有真实Client的PNG、JSON及其他文本回归；本轮仍未重跑修复版。不要把关闭Issue等同所有二进制资源已经得到精确完整的保真保证。</p>
-<p><strong>12月30日复核发行记录：</strong> 上游<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" rel="nofollow noopener noreferrer" target="_blank">Python SDK v2.4.0</a>（12月18日发布）明确包含#4105。继任<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.1" rel="nofollow noopener noreferrer" target="_blank">v2.4.1</a>于12月21日发布，但不是本次本地原始实测版本。重要兼容门槛是2.4.0要求Python3.11+并停止支持3.10；在3.10环境pip/uv可能仍安装2.3.0。因此诊断时同时记录解释器版本、实际安装的mcp/mcp-types版本及最终资源类型，不能把更新命令成功当作已修复。上游PR仍有边界：可按声明字符集成功解码的二进制响应仍走文本，未承诺所有内容保真。生产升级前保持同一69字节PNG、JSON与Unicode文本对照，校验原始/还原字节长度及Hash，再验证业务权限；本轮未安装新框架或运行修复版。</p>
+<p><strong>12月30日复核发行记录：</strong> 上游<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" rel="nofollow noopener noreferrer" target="_blank">Python SDK v2.4.0</a>（12月18日发布）明确包含#4105。继任<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.1" rel="nofollow noopener noreferrer" target="_blank">v2.4.1</a>于12月21日发布，但不是本次本地原始实测版本。重要兼容门槛是2.4.0要求Python3.11+并停止支持3.10；在3.10环境pip/uv可能仍安装2.3.0。因此诊断时同时记录解释器版本、实际安装的mcp/mcp-types版本及最终资源类型，不能把更新命令成功当作已修复。上游PR仍有边界：可按声明字符集成功解码的二进制响应仍走文本。12月31日纯Python验证了一个3字节反例 <code>41 ff 80</code>：Latin-1可无损解码及按同编码还原，但客户端若按UTF-8重编码会变成5字节，SHA-256不同。它只是字符集对照，不是新版SDK复跑；即使严格解码成功也必须检查资源类型及最终字节。生产升级前保持同一69字节PNG、JSON与Unicode文本对照，校验原始/还原字节长度及Hash，再验证业务权限；本轮未安装新框架或运行修复版。</p>
 <h2 id="协议代际与文件权限应分别验收">协议代际与文件权限应分别验收</h2>
 <p>2026-07-28规范将协议核心改为无状态请求响应，旧 initialize / initialized 握手和协议级Session ID退休，能力和客户端元数据随请求携带，发现能力可用可选的 server/discover。无状态协议不等于业务无状态，业务仍可使用经过授权的显式句柄和状态存储。Roots已弃用但并非在这一版立即删除；旧有客户端仍需按所用规范兼容。从新服务器的角度，工作区与实际文件授权必须分开。<a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" rel="nofollow noopener noreferrer" target="_blank">官方发布说明</a>介绍了变更与兼容窗口。</p>
 <h2 id="resourcestoolspromptsroots-到底有什么区别">Resources、Tools、Prompts、Roots 到底有什么区别</h2>
@@ -1097,7 +1097,7 @@ write_any_file(path: string, content: string)
 <h3 id="prompts是任务入口不是隐藏的系统后门">Prompts：是任务入口，不是隐藏的系统后门</h3>
 <p>Prompts 是 Server 暴露给 Client 的结构化消息模板，通常由用户在界面中主动选择，例如斜杠命令。它适合把“如何使用 Resources 和 Tools”组织成稳定工作流，但 Prompt 本身不能绕过 Tool 权限，也不应偷偷注入用户不可见的高风险操作。</p>
 <h3 id="roots边界声明必须与-server-校验同时存在">Roots：边界声明必须与 Server 校验同时存在</h3>
-<p>undefined服务端必须独立使用已认证身份、组织政策和文件权限决定可读写目录。旧协议提示即便存在，也不能扩大服务端授权范围。</p>
+<p>服务端必须独立使用已认证身份、组织政策和文件权限决定可读写目录。旧协议提示即便存在，也不能扩大服务端授权范围。</p>
 <p>因此正确关系是：</p>
 <pre class="language-text" data-language="text"><code is:raw="" class="language-text">旧 Roots = 可选上下文提示，不是授权
 服务端身份/租户/路径策略 = 每次请求的可信授权
@@ -1149,7 +1149,7 @@ write_any_file(path: string, content: string)
 <li>本地服务只绑定 <code>127.0.0.1</code>，不要默认监听 <code>0.0.0.0</code>。</li>
 <li>为所有远程连接实施认证与授权。</li>
 <li><strong>按协议代际处理生命周期</strong>：MCP <code>2026-07-28</code> 退休协议级 <code>Mcp-Session-Id</code>，每个请求携带协议版本、Client 信息与能力元数据；只有 legacy <code>2025-11-25</code> 及更早 Streamable HTTP 流程仍涉及 Session。</li>
-<li><code>MCP-Protocol-Version</code>、全部请求的 <code>Mcp-Method</code>、tool/resource/prompt调用对应的 <code>Mcp-Name</code> 与协议要求的请求元数据必须由当前 SDK/Client 正确发送；不要把旧版“初始化后缓存协商结果”的做法套到 2026-07-28。</li>
+<li><code>MCP-Protocol-Version</code>、全部请求的 <code>Mcp-Method</code>、tool/resource/prompt调用对应的 <code>Mcp-Name</code> 与协议要求的请求元数据必须由当前 SDK/Client 正确发送；不要把旧版“初始化后缓存协商结果”的做法套到 2026-07-28。12月31日核对<a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http" rel="nofollow noopener noreferrer" target="_blank">当前传输规范</a>：网关尤其须检查HTTP头与JSON正文相符；例如Mcp-Method为tools/list但正文为resources/read，处理正文的Server应按HeaderMismatch（HTTP 400，JSON-RPC -32020）拒绝。对非ASCII名称要先按规范哨兵Base64解码再比较；头部路由不构成实际资源授权。本篇未执行真实新版Server测试。</li>
 </ul>
 <p>部署细节见：<a href="/ai/mcp-streamable-http-deployment/">MCP Streamable HTTP 实战</a>；授权边界见：<a href="/ai/mcp-oauth-authentication/">MCP OAuth 认证实战</a>。</p>
 <h2 id="常见故障先判断属于哪一层">常见故障：先判断属于哪一层</h2>
